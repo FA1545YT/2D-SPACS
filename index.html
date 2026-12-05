@@ -2870,7 +2870,7 @@ function updateBeamHum(visualRPS, gamma, active) {
   }
   const now = audioCtx.currentTime;
   const crossfade = Math.max(0.0, Math.min(1.0, (visualRPS - 18.0) / 18.0));
-  const targetGain = 0.015 * crossfade;
+  const targetGain = 0.042 * crossfade;
   const rpsNorm = Math.max(0.0, Math.min(1.0, (visualRPS - 18.0) / 42.0));
   const logGammaNorm = Math.max(0.0, Math.min(1.0, Math.log10(Math.max(1.0, gamma)) / 7.0));
   const pitchMix = Math.min(1.0, 0.45 * rpsNorm + 0.55 * logGammaNorm);
@@ -2889,7 +2889,7 @@ function playSpinClick(visualRPS = 1.0) {
   lastClickTime = nowMs;
 
   const fadeOut = visualRPS <= 18.0 ? 1.0 : Math.max(0.0, 1.0 - (visualRPS - 18.0) / 18.0);
-  const peakGain = 0.014 * fadeOut;
+  const peakGain = 0.045 * fadeOut;
   if (peakGain < 0.0004) return;
 
   const rpsFrac = Math.max(0.0, Math.min(1.0, visualRPS / 36.0));
@@ -2902,15 +2902,16 @@ function playSpinClick(visualRPS = 1.0) {
 
   osc.type = "sine";
   osc.frequency.setValueAtTime(startFreq, t0);
-  osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + 0.012);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + 0.015);
 
-  gain.gain.setValueAtTime(peakGain, t0);
-  gain.gain.exponentialRampToValueAtTime(0.00008, t0 + 0.012);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.00008, t0 + 0.015);
 
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start(t0);
-  osc.stop(t0 + 0.0125);
+  osc.stop(t0 + 0.0155);
 }
 
 function playCollisionPuff() {
@@ -2939,7 +2940,7 @@ function playCollisionPuff() {
 
   const gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.001, t0);
-  gain.gain.linearRampToValueAtTime(0.045, t0 + 0.018);
+  gain.gain.linearRampToValueAtTime(0.13, t0 + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
   noise.connect(filter);
@@ -2956,7 +2957,7 @@ function playBreakdownSound() {
 
   const t0 = audioCtx.currentTime;
 
-  // Downward sine chirp (760 Hz -> 210 Hz over 75 ms, peak 0.028 over 0.09 s)
+  // Downward sine chirp (760 Hz -> 210 Hz over 75 ms, peak 0.085 over 0.09 s)
   const osc = audioCtx.createOscillator();
   const chirpGain = audioCtx.createGain();
   osc.type = "sine";
@@ -2964,7 +2965,7 @@ function playBreakdownSound() {
   osc.frequency.exponentialRampToValueAtTime(210.0, t0 + 0.075);
 
   chirpGain.gain.setValueAtTime(0.001, t0);
-  chirpGain.gain.linearRampToValueAtTime(0.028, t0 + 0.006);
+  chirpGain.gain.linearRampToValueAtTime(0.085, t0 + 0.006);
   chirpGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
 
   osc.connect(chirpGain);
