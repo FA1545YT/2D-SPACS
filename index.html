@@ -62,47 +62,25 @@
     gap: 8px;
     overflow-x: hidden;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    font-size: 13px;
-    line-height: 1.4;
-    min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-  button, select, input {
-    font-family: inherit;
-    color: inherit;
-    touch-action: manipulation;
-  }
-  .app-shell {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    max-width: 1920px;
-    margin: 0 auto;
-    padding: 8px;
-    gap: 8px;
-  }
   /* TOP CONTROL BAR */
   .topbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px 12px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+    min-width: 0;
   }
   .brand-box {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
   }
   .brand-title {
     font-family: var(--mono);
@@ -113,6 +91,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
   }
   .sim-accent-s {
     font: inherit;
@@ -137,18 +116,21 @@
     padding: 3px 8px;
     border-radius: 6px;
     border: 1px solid var(--border);
+    white-space: nowrap;
   }
   .mode-tabs {
     display: flex;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
     background: var(--bg);
-    padding: 4px;
+    padding: 3px;
     border-radius: 8px;
     border: 1px solid var(--border);
+    flex-shrink: 0;
   }
   .tab-btn {
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 10px;
     border-radius: 6px;
     border: 1px solid transparent;
     background: transparent;
@@ -158,7 +140,8 @@
     transition: all 0.15s ease;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    white-space: nowrap;
   }
   .tab-btn.active {
     background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(59,130,246,0.22));
@@ -169,25 +152,27 @@
   .playback-group {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
   }
   .btn {
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 10px;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: 12px;
     cursor: pointer;
     transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .btn:hover { border-color: var(--cyan); background: var(--card-alt); }
   .btn.primary {
@@ -219,18 +204,26 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 4px 10px;
-    min-width: 175px;
+    padding: 4px 8px;
+    min-width: 110px;
     min-height: 44px;
+    flex-shrink: 1;
   }
   .top-slider-box label {
     display: flex;
     justify-content: space-between;
-    font-size: 10.5px;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
     color: var(--muted);
     font-family: var(--mono);
+    white-space: nowrap;
   }
   .top-slider-box label span { color: var(--cyan); font-weight: 700; }
+  .top-slider-box input[type="range"] {
+    width: 100%;
+    min-width: 90px;
+  }
   input[type="range"] {
     width: 100%;
     accent-color: var(--cyan);
@@ -240,10 +233,24 @@
   /* MAIN WORKSPACE GRID */
   .workspace {
     display: grid;
-    grid-template-columns: 350px 1fr 1fr;
+    grid-template-columns: 340px 1fr 1fr;
     gap: 8px;
     flex: 1;
-    min-height: 520px;
+    min-height: 0;
+    min-width: 0;
+  }
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100%;
+    min-height: 0;
     min-width: 0;
   }
   .sidebar {
@@ -268,26 +275,6 @@
     flex-direction: column;
     gap: 8px;
     min-width: 0;
-  }
-  .sidebar {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
-    max-height: calc(100vh - 220px);
-  }
-  .ctrl-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
   .card-hdr {
     font-size: 11px;
@@ -387,7 +374,7 @@
     flex-direction: column;
     overflow: hidden;
     position: relative;
-    min-height: 360px;
+    min-height: 0;
     min-width: 0;
   }
   .vp-header {
@@ -401,6 +388,7 @@
     border-bottom: 1px solid var(--border);
     font-family: var(--mono);
     font-size: 11.5px;
+    flex-shrink: 0;
   }
   .vp-title { font-weight: 700; color: var(--cyan); }
   .vp-badge {
@@ -416,7 +404,7 @@
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 320px;
+    min-height: 0;
   }
   canvas {
     position: absolute;
@@ -516,20 +504,27 @@
   /* TELEMETRY BAR */
   .telemetry-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
     min-width: 0;
+    flex-shrink: 0;
   }
   .tele-card {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 8px 12px;
+    padding: 7px 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
+  }
+  .tele-hdr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
   }
   .rad-status-tag {
     display: inline-flex;
@@ -600,61 +595,25 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 7px 12px;
+    padding: 6px 12px;
+    flex-shrink: 0;
   }
-  .ticker-text {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--text);
-    flex: 1;
-    min-width: 240px;
-  }
-  .badge-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .em-badge {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    padding: 3px 6px 3px 8px;
-    border-radius: 5px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    opacity: 0.55;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .em-badge.on {
-    opacity: 1;
-    color: #fff;
-    border-color: var(--cyan);
-    background: rgba(56,189,248,0.2);
-    box-shadow: 0 0 8px rgba(56,189,248,0.3);
-  }
-  /* INTERACTIVE ? HELP BUTTONS & MODAL POPUP */
   .help-q-btn {
-    min-width: 24px;
-    min-height: 24px;
+    min-width: 22px;
+    min-height: 22px;
     padding: 0 5px;
-    border-radius: 50%;
+    border-radius: 6px;
     border: 1px solid rgba(56, 189, 248, 0.5);
     background: rgba(56, 189, 248, 0.12);
     color: #38bdf8;
-    box-shadow: 0 0 6px rgba(56, 189, 248, 0.22);
     font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 10.5px;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1;
     transition: all 0.15s ease;
-    flex-shrink: 0;
   }
   .help-q-btn:hover {
     background: var(--cyan);
@@ -763,20 +722,28 @@
   }
   .exp-btn {
     min-height: 44px;
-    padding: 6px 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px;
     border-radius: 7px;
     border: 1px solid rgba(56, 189, 248, 0.35);
     background: linear-gradient(135deg, rgba(19, 30, 54, 0.95), rgba(24, 38, 68, 0.95));
     color: var(--text);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
     transition: all 0.15s ease;
     text-align: left;
+  }
+  .exp-btn > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
   .exp-btn:hover {
     border-color: var(--amber);
@@ -792,158 +759,166 @@
     padding: 2px 6px;
     border-radius: 4px;
     white-space: nowrap;
+    flex-shrink: 0;
   }
-  .threshold-meter-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .threshold-bar-track {
-    height: 10px;
-    border-radius: 5px;
-    background: #09101d;
-    border: 1px solid var(--border);
-    position: relative;
-    overflow: visible;
-  }
-  .threshold-bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    width: 0%;
-    background: linear-gradient(90deg, #38bdf8 0%, #a855f7 55%, #fbbf24 85%, #fde047 100%);
-    transition: width 0.08s linear;
-  }
-  .threshold-tick {
-    position: absolute;
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    background: #fde047;
-    box-shadow: 0 0 4px #f59e0b;
-  }
-  .threshold-milestones {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 9.5px;
-    color: var(--muted);
-  }
-  .discovery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-  }
-  .disc-badge {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 4px 6px;
+  .chart-icon-btn,
+  .tele-hdr-row .help-q-btn {
+    background: #162842;
+    border: 1px solid #25486e;
+    color: #38bdf8;
     border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    opacity: 0.55;
-    transition: all 0.25s ease;
-  }
-  .disc-badge.unlocked {
-    opacity: 1;
-    color: #fde047;
-    background: rgba(250, 204, 21, 0.16);
-    border: 1px solid #f59e0b;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
-  }
-  .vp-overlay-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 20;
-    min-height: 38px;
-    padding: 0 12px;
-    border-radius: 7px;
-    border: 1px solid var(--cyan);
-    background: rgba(13, 21, 38, 0.88);
-    backdrop-filter: blur(4px);
-    color: #fff;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-    transition: all 0.15s ease;
-  }
-  .vp-overlay-btn:hover {
-    background: var(--cyan);
-    color: #060a12;
-  }
-  .vp-transmute-pill {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(13, 21, 38, 0.92);
-    border: 1px solid #f59e0b;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(245, 158, 11, 0.3);
-    font-family: var(--mono);
+    padding: 2px 7px;
+    font-family: monospace;
     font-size: 11px;
     font-weight: 700;
-    color: #fde047;
-    white-space: nowrap;
-    max-width: 94%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s ease;
   }
-  .vp-guide-footer {
+  .chart-icon-btn:hover,
+  .tele-hdr-row .help-q-btn:hover {
+    background: #1e3a5f;
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
+  .btn-export {
+    border-color: rgba(52, 211, 153, 0.6);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+    color: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+  }
+  .btn-export:hover {
+    background: linear-gradient(135deg, #059669, #0284c7);
+    color: #fff;
+    border-color: #34d399;
+  }
+  .chart-modal-card {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cyan);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), 0 0 24px rgba(56, 189, 248, 0.22);
+    border-radius: 12px;
+    max-width: 820px;
+    width: 100%;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chart-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px 12px;
-    padding: 6px 12px;
-    background: rgba(13, 21, 38, 0.92);
-    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+  .chart-metric-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chart-tab-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
     font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
     cursor: pointer;
+    transition: all 0.15s ease;
   }
-  .vp-guide-footer:hover {
-    background: rgba(24, 38, 68, 0.95);
+  .chart-tab-btn.active {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.18);
+    color: #fff;
   }
-  .vp-legend-items {
+  .chart-canvas-box {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .chart-legend-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
   }
-  .vp-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 4px;
-    vertical-align: middle;
+  .export-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .export-opt-btn {
+    min-height: 64px;
+    padding: 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .export-opt-btn:hover {
+    border-color: var(--cyan);
+    background: var(--card-alt);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
   }
   .hidden { display: none !important; }
-  @media (max-width: 1200px) {
-    .workspace { grid-template-columns: 320px 1fr; }
-    .viewport-panel.vp-b { grid-column: 1 / -1; min-height: 400px; }
-    .telemetry-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  @media (min-width: 900px) {
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .app-shell {
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .workspace {
+      flex: 1;
+      min-height: 0;
+    }
+    .telemetry-grid, .status-footer {
+      flex-shrink: 0;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1280px) {
+    .workspace { grid-template-columns: 310px 1fr 1fr; }
+    .brand-sub { display: none; }
   }
   @media (max-width: 899px) {
+    .topbar {
+      flex-wrap: wrap;
+    }
+    .playback-group {
+      flex-wrap: wrap;
+    }
     .workspace {
       grid-template-columns: 1fr;
     }
@@ -953,8 +928,11 @@
     .viewport-panel {
       min-height: 360px;
     }
+    .canvas-wrap {
+      min-height: 300px;
+    }
     .telemetry-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     }
   }
 </style>
@@ -975,6 +953,7 @@
       <button id="btnStart" class="btn primary" type="button">▶ Start</button>
       <button id="btnPause" class="btn" type="button">⏸ Pause</button>
       <button id="btnReset" class="btn" type="button">↺ Reset</button>
+      <button id="btnExportRun" class="btn btn-export hidden" type="button" title="Export Post-Run Metric Charts (PNG) or Telemetry Data (CSV)">⬇ Export</button>
       <div class="top-slider-box">
         <label>Ramp Duration <span id="lblRampDur">5.0 s</span></label>
         <input id="sldRampDur" type="range" min="1.0" max="30.0" step="0.5" value="5.0">
@@ -1228,7 +1207,13 @@
   <!-- BOTTOM TELEMETRY BAR -->
   <section class="telemetry-grid">
     <div class="tele-card">
-      <div class="tele-lbl">1. Current Speed (v, β, γ)</div>
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">1. Current Speed (v, β, γ)</span>
+        <div style="display:inline-flex;gap:4px;">
+          <button class="chart-icon-btn" data-chart="beta" type="button" title="Open Velocity (β) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>β</span></button>
+          <button class="chart-icon-btn" data-chart="gamma" type="button" title="Open Lorentz Factor (γ) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>γ</span></button>
+        </div>
+      </div>
       <div id="teleSpeedMain" class="tele-main">0.000000 c</div>
       <div class="tele-sub">
         <span id="teleSpeedMs">v = 0.00 m/s</span>
@@ -1236,7 +1221,10 @@
       </div>
     </div>
     <div class="tele-card">
-      <div class="tele-lbl">2. Orbital Revolution Rate</div>
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">2. Orbital Revolution Rate</span>
+        <button class="chart-icon-btn" data-chart="gamma" type="button" title="Open Lorentz Factor (γ) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div id="teleRpmVis" class="tele-main">0.0 RPM (vis)</div>
       <div class="tele-sub">
         <span id="teleRpmTrue">True: 0 RPM</span>
@@ -1244,7 +1232,10 @@
       </div>
     </div>
     <div class="tele-card">
-      <div id="teleCard3Lbl" class="tele-lbl">3. Synchrotron Radiation</div>
+      <div class="tele-hdr-row">
+        <span id="teleCard3Lbl" class="tele-lbl">3. Synchrotron Radiation</span>
+        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div id="teleCard3Main" class="tele-main">0.00 W</div>
       <div class="tele-sub">
         <span id="teleCard3Sub1">0.00 eV/turn</span>
@@ -1252,7 +1243,10 @@
       </div>
     </div>
     <div class="tele-card">
-      <div class="tele-lbl">4. Effective System Temperature</div>
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">4. Effective System Temperature</span>
+        <button class="chart-icon-btn" data-chart="temp" type="button" title="Open Temperature / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div id="teleTempMain" class="tele-main">300 K</div>
       <div class="thermal-bar-bg">
         <div id="thermalMarker" class="thermal-marker" style="left:0%;"></div>
@@ -1264,11 +1258,17 @@
       </div>
     </div>
     <div id="teleRadCard" class="tele-card">
-      <div class="tele-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span>5. Dosimeter (RAD)</span>
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">5. Dosimeter (RAD)</span>
+        <div style="display:inline-flex;align-items:center;gap:5px;">
+          <button class="help-q-btn" data-help="rad_dosimeter" type="button" aria-label="Help: Control Room Dosimeter">?</button>
+          <button class="chart-icon-btn" data-chart="rad" type="button" title="Open Radiation Dosimeter (RAD) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div id="teleRadMain" class="tele-main" style="color:#34d399;">0.12 µSv/h</div>
         <span id="teleRadStatus" class="rad-status-tag">NOMINAL</span>
       </div>
-      <div id="teleRadMain" class="tele-main" style="color:#34d399;">0.12 µSv/h</div>
       <div class="tele-sub">
         <span id="teleRadSub1">Baseline: 0.12 µSv/h</span>
         <span id="teleRadSub2">Geiger: Standby</span>
@@ -1303,6 +1303,63 @@
       <button id="btnCloseScienceHelp" class="science-modal-close" type="button" aria-label="Close Help">✕</button>
     </div>
     <div id="scienceHelpBody" class="science-modal-body"></div>
+  </div>
+</div>
+
+<!-- METRIC × TIME INTERACTIVE DIAGRAM MODAL -->
+<div id="metricChartModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="metricChartTitle">
+  <div class="chart-modal-card">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat" style="color:#38bdf8;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);">Telemetry Time-Series &amp; Key Moments</span>
+        <div id="metricChartTitle" class="science-modal-title">Velocity (β = v/c) × Simulated Lab Time</div>
+      </div>
+      <button id="btnCloseMetricChart" class="science-modal-close" type="button" aria-label="Close Chart">✕</button>
+    </div>
+    <div class="chart-toolbar">
+      <div class="chart-metric-tabs">
+        <button class="chart-tab-btn active" data-metric="beta" type="button">Velocity (β)</button>
+        <button class="chart-tab-btn" data-metric="gamma" type="button">Lorentz (γ)</button>
+        <button class="chart-tab-btn" data-metric="energy" type="button">Energy (MeV)</button>
+        <button class="chart-tab-btn" data-metric="temp" type="button">Temp / Sync Power</button>
+        <button class="chart-tab-btn" data-metric="rad" type="button">Dosimeter (RAD)</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="btnToggleTempPower" class="chart-tab-btn hidden" type="button" title="Switch between Temperature (K) and Synchrotron Power (W)">Mode: Temp (K)</button>
+        <button id="btnChartScaleToggle" class="chart-tab-btn" type="button" title="Toggle Linear / Logarithmic Y-Axis">Y-Axis: Linear</button>
+      </div>
+    </div>
+    <div class="chart-canvas-box" id="wrapMetricChartCanvas">
+      <canvas id="canvasMetricChart"></canvas>
+    </div>
+    <div class="chart-legend-bar">
+      <span id="chartHoverReadout" style="color:var(--cyan);">Hover or drag across the curve to inspect exact values &amp; timestamps.</span>
+      <span id="chartSampleInfo">0 samples • 0 Key Moments</span>
+    </div>
+  </div>
+</div>
+
+<!-- POST-RUN EXPORT MODAL -->
+<div id="exportRunModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="science-modal-card" style="max-width:520px;border-top-color:#34d399;">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat" style="color:#34d399;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);">Post-Run Data &amp; Lab Report Export</span>
+        <div id="exportModalTitle" class="science-modal-title" style="color:#34d399;">Export Simulation Telemetry</div>
+      </div>
+      <button id="btnCloseExportModal" class="science-modal-close" type="button" aria-label="Close Export">✕</button>
+    </div>
+    <div id="exportModalSummary" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);"></div>
+    <div class="export-options-grid">
+      <button id="btnDownloadPNG" class="export-opt-btn" type="button">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#38bdf8;">📊 Download Charts (PNG)</span>
+        <span style="font-size:11px;color:var(--muted);">1200×1400 High-DPI lab report with all 5 Metric × Time graphs &amp; Key Moments log.</span>
+      </button>
+      <button id="btnDownloadCSV" class="export-opt-btn" type="button">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#34d399;">📄 Download Data (CSV)</span>
+        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_or_power, rad_uSv_h, key_event).</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1866,6 +1923,11 @@ const SCIENCE_GLOSSARY = {
     cat: "Superheavy Element (Z=118)", color: "#fde047",
     title: "²⁹⁴Og — Oganesson (Element 118, Heaviest Element)",
     body: "The heaviest element on the Periodic Table (<strong style='color:#fde047;'>Z = 118, Noble Gas group</strong>), synthesized by firing a <strong style='color:#38bdf8;'>Calcium-48 (Z = 20)</strong> beam into a <strong style='color:#fb923c;'>Californium-249 (Z = 98)</strong> target at <strong style='color:#fbbf24;'>~0.11c (5.7 MeV/u)</strong>:\n\n<strong style='color:#fde047;'>⁴⁸Ca + ²⁴⁹Cf → ²⁹⁴Og + 3n⁰</strong>\n\nNote: If you accelerate above <strong style='color:#fb7185;'>0.25c</strong>, the nuclei carry too much angular momentum and excitation energy and shatter into multifragmentation debris rather than fusing!"
+  },
+  rad_dosimeter: {
+    cat: "Radiation Telemetry", color: "#34d399",
+    title: "RAD — Control Room Radiation Dosimeter",
+    body: "Monitors the equivalent ionizing radiation dose rate (<strong style='color:#34d399;'>µSv/h → mSv/h → Sv/h</strong>) outside the synchrotron vacuum chamber:\n\n• <strong style='color:#34d399;'>NOMINAL (&lt; 1 mSv/h)</strong>: Natural ambient background (<strong style='color:#34d399;'>0.12 µSv/h</strong>) plus low-energy infrared/visible synchrotron emission.\n• <strong style='color:#fbbf24;'>ELEVATED (1 – 50 mSv/h)</strong>: Relativistic <strong style='color:#fbbf24;'>X-ray synchrotron flux (~γ⁴)</strong> and beam-gas bremsstrahlung; activates subtle <strong style='color:#fbbf24;'>Geiger counter micro-clicks</strong>.\n• <strong style='color:#f87171;'>HIGH FLUX (&gt; 50 mSv/h)</strong>: Intense ultra-relativistic hard gamma walls and <strong style='color:#f87171;'>transient spallation / collision radiation bursts</strong> that decay over ~1.5 seconds."
   }
 };
 
@@ -2012,7 +2074,21 @@ const state = {
   highlightedTrackIdx: -1,
   // Control Room Dosimeter state (in mSv/h; 0.00012 mSv/h = 0.12 µSv/h baseline)
   doseRate_mSv: 0.00012,
-  radSpike_mSv: 0.0
+  radSpike_mSv: 0.0,
+  // Simulation Time Tracker, Visual Clock, 450-point Telemetry Ring Buffer & Key Moments
+  simTimeSec: 0.0,
+  visClockSec: 0.0,
+  telemetryHistory: [],
+  telemetryStride: 1,
+  telemetryFrameTick: 0,
+  keyMoments: [],
+  recordedMomentTags: new Set(),
+  // Metric × Time Chart Modal state
+  chartModalOpen: false,
+  activeChartMetric: "beta", // "beta" | "gamma" | "energy" | "temp" | "rad"
+  chartTempMode: "temp",     // "temp" (K) | "power" (W)
+  chartScaleMode: "linear",  // "linear" | "log"
+  chartHoverX: null
 };
 
 // Initialize 1000 normalized comoving particle slots for Viewport B
@@ -2144,14 +2220,13 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     if (nuc.z === 2) {
       const nCnt = Math.max(1, nuc.a - 2);
       nuc.stage = 4;
-      nuc.sym = `2p⁺ + ${nCnt > 1 ? nCnt : ""}n`;
-      nuc.name = "Free Nucleons";
+      nuc.sym = `2p⁺ + ${nCnt}n`;
+      nuc.name = "Free Nucleon Plasma";
       state.transmutationInfo = {
         stage: 1,
-        type: "HE_BREAKDOWN",
-        pillText: `Stage 1: ${prevSym} → 2p⁺ + ${nCnt > 1 ? nCnt : ""}n (Free Nucleons)`,
-        badgeLabel: `2p⁺ + ${nCnt > 1 ? nCnt : ""}n`,
-        coreColor: "#38bdf8"
+        pillText: `Stage 1 Breakdown: ${prevSym} → 2p⁺ + ${nCnt}n (Free Protons & Neutrons)`,
+        badgeLabel: `2p⁺ + ${nCnt}n (Nucleon Plasma)`,
+        isGold: false
       };
       applyCascadeStageToShards(4, rx, ry, stretchX, compressY);
     } else if (nuc.z === 80) {
@@ -2165,108 +2240,97 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
       updateDiscoveryTracker(new Set(["Au_79"]));
       state.transmutationInfo = {
         stage: 1,
-        type: "HG_TO_AU",
         pillText: "Stage 1: ²⁰⁰Hg → ¹⁹⁷Au (Gold) + p⁺ + 2n",
-        badgeLabel: "Stage 1: ¹⁹⁷Au (Gold, Z=79)",
-        coreColor: "#fde047"
+        badgeLabel: "¹⁹⁷Au (Gold)",
+        isGold: true
       };
       applyCascadeStageToShards(1, rx, ry, stretchX, compressY);
     } else {
-      const Z_new = Math.max(2, nuc.z - 1);
-      const A_new = Math.max(Z_new, nuc.a - 2);
-      const el = lookupElement(Z_new);
-      const newSym = `${toSuperscriptNum(A_new)}${el.sym}`;
-      nuc.z = Z_new;
-      nuc.a = A_new;
-      nuc.refZ = Z_new;
-      nuc.refA = A_new;
-      nuc.sym = newSym;
+      const zD = Math.max(1, nuc.z - 1);
+      const aD = Math.max(zD, nuc.a - 2);
+      const el = lookupElement(zD);
+      const dSym = `${toSuperscriptNum(aD)}${el.sym}`;
+      nuc.z = zD;
+      nuc.a = aD;
+      nuc.refZ = zD;
+      nuc.refA = aD;
+      nuc.sym = dSym;
       nuc.name = el.name;
       nuc.stage = 1;
-      if (Z_new === 79) updateDiscoveryTracker(new Set(["Au_79"]));
+      if (zD === 79) updateDiscoveryTracker(new Set(["Au_79"]));
       state.transmutationInfo = {
         stage: 1,
-        type: "STAGE1_KNOCKOUT",
-        pillText: `Stage 1: ${prevSym} → ${newSym} (${el.name}) + p⁺ + n`,
-        badgeLabel: `Stage 1: ${newSym} (${el.name})`,
-        coreColor: Z_new === 79 ? "#fde047" : null
+        pillText: `Stage 1: ${prevSym} → ${dSym} (${el.name}) + p⁺ + n`,
+        badgeLabel: `${dSym} (${el.name})`,
+        isGold: zD === 79
       };
       applyCascadeStageToShards(1, rx, ry, stretchX, compressY);
     }
   }
 
   // Stage 2: Deep Spallation (gamma >= 150, ~0.99998c)
-  if (gamma >= 150.0 && nuc.stage < 2 && nuc.z > 2) {
+  if (gamma >= 150.0 && nuc.stage < 2 && (sp.Z || 0) > 2) {
     state.fragmented = true;
     state.nuclearBroken = true;
     const prevSym = nuc.sym;
     if (nuc.z >= 76) {
       nuc.z = 77;
       nuc.a = 189;
-      nuc.sym = "¹⁸⁹Ir";
-      nuc.name = "Iridium";
+      nuc.sym = "¹⁸⁹Ir / ¹⁹²Pt";
+      nuc.name = "Iridium / Platinum";
       nuc.stage = 2;
       state.transmutationInfo = {
         stage: 2,
-        type: "STAGE2_DEEP_SPALL",
         pillText: `Stage 2: ${prevSym} → ¹⁸⁹Ir (Iridium) + ¹⁹²Pt + α + p⁺ + 3n`,
-        badgeLabel: "Stage 2: ¹⁸⁹Ir / ¹⁹²Pt + α + p⁺",
-        coreColor: "#e2e8f0"
+        badgeLabel: "¹⁸⁹Ir / ¹⁹²Pt (Deep Spallation)",
+        isGold: false
       };
     } else {
-      const Z_new = Math.max(2, nuc.z - 3);
-      const A_new = Math.max(Z_new, nuc.a - 7);
-      const el = lookupElement(Z_new);
-      const newSym = `${toSuperscriptNum(A_new)}${el.sym}`;
-      nuc.z = Z_new;
-      nuc.a = A_new;
-      nuc.sym = newSym;
+      const zD = Math.max(2, nuc.z - 2);
+      const aD = Math.max(zD, nuc.a - 4);
+      const el = lookupElement(zD);
+      const dSym = `${toSuperscriptNum(aD)}${el.sym}`;
+      nuc.z = zD;
+      nuc.a = aD;
+      nuc.sym = dSym;
       nuc.name = el.name;
       nuc.stage = 2;
       state.transmutationInfo = {
         stage: 2,
-        type: "STAGE2_DEEP_SPALL",
-        pillText: `Stage 2: ${prevSym} → ${newSym} (${el.name}) + α + p⁺ + 2n`,
-        badgeLabel: `Stage 2: ${newSym} (${el.name}) + α`,
-        coreColor: "#e2e8f0"
+        pillText: `Stage 2: ${prevSym} → ${dSym} (${el.name}) + α + p⁺ + n`,
+        badgeLabel: `${dSym} (${el.name})`,
+        isGold: false
       };
     }
     applyCascadeStageToShards(2, rx, ry, stretchX, compressY);
   }
 
   // Stage 3: Nuclear Multi-Fragmentation (gamma >= 5000, ~1 - 2e-8c)
-  if (gamma >= 5000.0 && nuc.stage < 3 && nuc.z > 2) {
+  if (gamma >= 5000.0 && nuc.stage < 3 && (sp.Z || 0) > 2) {
     state.fragmented = true;
     state.nuclearBroken = true;
-    if (nuc.z > 26) {
+    nuc.stage = 3;
+    if ((sp.Z || 0) > 26) {
       nuc.z = 26;
       nuc.a = 56;
       nuc.sym = "⁵⁶Fe + α";
-      nuc.name = "Iron-56 & Alpha Clusters";
-      nuc.stage = 3;
+      nuc.name = "Iron & Alpha Clusters";
       state.transmutationInfo = {
         stage: 3,
-        type: "STAGE3_MULTIFRAG",
-        pillText: "Stage 3: Fragmentation → ⁵⁶Fe (Iron) + ⁴He (α) + p⁺ + n",
-        badgeLabel: "Stage 3: ⁵⁶Fe + ⁴He Clusters",
-        coreColor: "#fb923c"
+        pillText: "Stage 3: Multi-Fragmentation → ⁵⁶Fe (Iron) + ⁴He (α) + p⁺ + n",
+        badgeLabel: "⁵⁶Fe + ⁴He Clusters",
+        isGold: false
       };
     } else {
-      const Z_frag = Math.max(2, Math.floor(nuc.z * 0.5));
-      const A_frag = Math.max(4, Math.floor(nuc.a * 0.5));
-      const el = lookupElement(Z_frag);
-      const fragSym = `${toSuperscriptNum(A_frag)}${el.sym}`;
-      nuc.z = Z_frag;
-      nuc.a = A_frag;
-      nuc.sym = `${fragSym} + α`;
-      nuc.name = `${el.name} & Alpha Clusters`;
-      nuc.stage = 3;
+      nuc.z = 2;
+      nuc.a = 4;
+      nuc.sym = "⁴He (α) + p⁺";
+      nuc.name = "Alpha Sub-Clusters";
       state.transmutationInfo = {
         stage: 3,
-        type: "STAGE3_MULTIFRAG",
-        pillText: `Stage 3: Fragmentation → ${fragSym} (${el.name}) + α + p⁺ + n`,
-        badgeLabel: `Stage 3: ${fragSym} + α Clusters`,
-        coreColor: "#fb923c"
+        pillText: "Stage 3: Multi-Fragmentation → ⁴He (α Clusters) + p⁺ + n",
+        badgeLabel: "⁴He (α) + p⁺ + n",
+        isGold: false
       };
     }
     applyCascadeStageToShards(3, rx, ry, stretchX, compressY);
@@ -2276,19 +2340,19 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
   if (gamma >= 500000.0 && nuc.stage < 4 && (sp.Z || 0) > 1) {
     state.fragmented = true;
     state.nuclearBroken = true;
-    const pTotal = nuc.refZ || sp.Z || 2;
-    const nTotal = Math.max(1, (nuc.refA || sp.A || Math.round(sp.mass_u)) - pTotal);
+    const pCnt = nuc.refZ || sp.Z || 1;
+    const totA = nuc.refA || sp.A || Math.max(pCnt, Math.round(sp.mass_u || 1));
+    const nCnt = Math.max(1, totA - pCnt);
+    nuc.stage = 4;
     nuc.z = 1;
     nuc.a = 1;
-    nuc.sym = `${pTotal}p⁺ + ${nTotal}n`;
+    nuc.sym = `${pCnt}p⁺ + ${nCnt}n`;
     nuc.name = "Free Nucleon Plasma";
-    nuc.stage = 4;
     state.transmutationInfo = {
       stage: 4,
-      type: "STAGE4_FREE_NUCLEONS",
-      pillText: `Stage 4: Total Breakdown → ${pTotal}p⁺ + ${nTotal}n`,
-      badgeLabel: `Stage 4: ${pTotal}p⁺ + ${nTotal}n Plasma`,
-      coreColor: "#38bdf8"
+      pillText: `Stage 4: Total Breakdown → ${pCnt}p⁺ + ${nCnt}n (Free Nucleon Plasma)`,
+      badgeLabel: `${pCnt}p⁺ + ${nCnt}n Plasma`,
+      isGold: false
     };
     applyCascadeStageToShards(4, rx, ry, stretchX, compressY);
   }
@@ -2296,6 +2360,135 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
   if (nuc.stage > prevStage) {
     state.radSpike_mSv = Math.max(state.radSpike_mSv, 18.0 + 45.0 * nuc.stage);
     playBreakdownSound();
+    const stgLbl = state.transmutationInfo ? state.transmutationInfo.badgeLabel : `Spallation Stage ${nuc.stage}`;
+    recordKeyMoment(`spall_stage_${nuc.stage}`, stgLbl, nuc.z === 79 ? "#fde047" : "#fb923c");
+  }
+}
+
+// =============================================================================
+// 4B. SIMULATION TIME TRACKER, TELEMETRY RING BUFFER & KEY MOMENTS RECORDER
+// =============================================================================
+function recordKeyMoment(tag, label, color = "#fbbf24") {
+  if (state.recordedMomentTags.has(tag)) return;
+  const tNow = state.simTimeSec;
+  const timeMult = timeScaleFromSlider(state.timeScaleSlider);
+  const dedupWindow = Math.min(0.05, 0.04 * timeMult);
+  // Deduplicate if an identical label was logged within 0.05s of simulated time
+  for (let i = state.keyMoments.length - 1; i >= 0; i--) {
+    const m = state.keyMoments[i];
+    if (m.label === label && Math.abs(tNow - m.t) < 0.05) return;
+    if (Math.abs(tNow - m.t) < dedupWindow && m.tag === tag) return;
+  }
+  state.recordedMomentTags.add(tag);
+  state.keyMoments.push({
+    t: tNow,
+    tag,
+    label,
+    color
+  });
+  // Force an immediate telemetry snapshot at this exact Key Moment
+  pushTelemetrySnapshot(true, label);
+}
+
+function computeCurrentSnapshotValues() {
+  const sp = state.appMode === "colliding" ? getSpeciesById(state.projAId) : getActiveAccelSpecies();
+  const kin = kinematicsFromEta(state.eta);
+  const mA = speciesMassMeV(sp);
+  let energyMeV = kin.gammaMinus1 * mA;
+  if (state.appMode === "colliding") {
+    const spB = getSpeciesById(state.projBId);
+    const mB = speciesMassMeV(spB);
+    const uA = Math.max(0.0, kin.u);
+    const uB = state.colliderGeo === "FIXED_TARGET" ? 0.0 : uA;
+    const cKin = computeCollisionKinematics(mA, uA, mB, uB, state.colliderGeo);
+    energyMeV = cKin.sqrt_s;
+  }
+  const qZ = Math.max(1, Math.abs(state.appMode === "colliding" ? sp.charge_e : state.dynamicChargeE));
+  const qC = qZ * CONST.e;
+  const P_avg_1 = (qC * qC * CONST.c) / (3.0 * CONST.eps0 * CONST.C_ring * CONST.rho_dipole) * Math.pow(kin.u, 4);
+  const N = (state.appMode === "acceleration" && state.subMode === "particle_beam") ? state.particleN : 1;
+  const sigma_z = 0.03 / Math.sqrt(1.0 + kin.u);
+  const kappa = 1.5 * Math.pow(kin.gamma, 3) * (sigma_z / CONST.rho_dipole);
+  const F_coh = Math.pow(1.0 + 0.4434 * kappa + 0.8668 * Math.pow(kappa, 1.5) + Math.pow(kappa / 0.926083, 2), -2.0 / 3.0);
+  const cohMult = N * (1.0 + (N - 1.0) * F_coh);
+  const syncPowerW = P_avg_1 * cohMult;
+
+  const tempK = state.lastTelemetryTempK || state.T_int || 300.0;
+  const radDoseSvPerHr = (state.doseRate_mSv || 0.00012) / 1000.0;
+
+  return {
+    t: state.simTimeSec,
+    velocityBeta: kin.beta,
+    gamma: kin.gamma,
+    energyMeV,
+    tempOrPower: tempK,
+    tempK,
+    syncPowerW,
+    radDoseSvPerHr,
+    keyEvent: ""
+  };
+}
+
+function pushTelemetrySnapshot(force = false, eventLabel = "") {
+  if (!force) {
+    state.telemetryFrameTick++;
+    if (state.telemetryFrameTick % state.telemetryStride !== 0) return;
+  }
+  const snap = computeCurrentSnapshotValues();
+  if (eventLabel) snap.keyEvent = eventLabel;
+
+  // If forced at the exact same timestamp as the last entry, enrich the last entry
+  const len = state.telemetryHistory.length;
+  if (force && len > 0 && Math.abs(state.telemetryHistory[len - 1].t - snap.t) < 1e-12) {
+    const prev = state.telemetryHistory[len - 1];
+    prev.velocityBeta = snap.velocityBeta;
+    prev.gamma = snap.gamma;
+    prev.energyMeV = snap.energyMeV;
+    prev.tempOrPower = snap.tempOrPower;
+    prev.tempK = snap.tempK;
+    prev.syncPowerW = snap.syncPowerW;
+    prev.radDoseSvPerHr = snap.radDoseSvPerHr;
+    if (eventLabel) {
+      prev.keyEvent = prev.keyEvent ? `${prev.keyEvent}; ${eventLabel}` : eventLabel;
+    }
+    return;
+  }
+
+  state.telemetryHistory.push(snap);
+
+  // Automatic even decimation when exceeding 450 points (preserving index 0, keyEvent rows, and latest point)
+  if (state.telemetryHistory.length > 450) {
+    const compacted = [];
+    const n = state.telemetryHistory.length;
+    for (let i = 0; i < n; i++) {
+      const item = state.telemetryHistory[i];
+      if (i === 0 || i === n - 1 || i % 2 === 0 || item.keyEvent) {
+        compacted.push(item);
+      }
+    }
+    // If keyEvents prevented enough reduction, thin even non-key points
+    if (compacted.length > 450) {
+      const slim = [compacted[0]];
+      const step = (compacted.length - 1) / 300;
+      for (let k = 1; k < 300; k++) {
+        slim.push(compacted[Math.round(k * step)]);
+      }
+      slim.push(compacted[compacted.length - 1]);
+      state.telemetryHistory = slim;
+    } else {
+      state.telemetryHistory = compacted;
+    }
+    state.telemetryStride *= 2;
+  }
+}
+
+function updateExportButtonVisibility() {
+  const btn = document.getElementById("btnExportRun");
+  if (!btn) return;
+  if (!state.running && state.telemetryHistory.length > 2) {
+    btn.classList.remove("hidden");
+  } else {
+    btn.classList.add("hidden");
   }
 }
 
@@ -2491,6 +2684,9 @@ function buildDetectorTrack(particle, def, pxPerMeter) {
 function executeVertexCollision() {
   silenceBeamHum();
   playCollisionPuff();
+  if (state.telemetryHistory.length === 0) {
+    pushTelemetrySnapshot(true, "Start");
+  }
 
   const spA = getSpeciesById(state.projAId);
   const spB = getSpeciesById(state.projBId);
@@ -2581,6 +2777,8 @@ function executeVertexCollision() {
     state.collidePhase = "PHASE_3_DETECTOR";
     state.collisionTimePost = 0.0;
     state.highlightedTrackIdx = -1;
+    state.lastTelemetryTempK = T_peak_K;
+    recordKeyMoment(`fusion_${fusedSym}_${state.keyMoments.length}`, `Fusion: ${fusedSym} (Z=${Z_new})`, "#fde047");
     renderCollisionLog(state.lastCollisionEvent);
     return;
   }
@@ -2662,6 +2860,18 @@ function executeVertexCollision() {
   state.collidePhase = "PHASE_3_DETECTOR";
   state.collisionTimePost = 0.0;
   state.highlightedTrackIdx = -1;
+  state.lastTelemetryTempK = T_peak_K;
+
+  // Record Colliding Mode Impact & Milestone Key Moment
+  let impactLabel = `Impact: ${spA.symbol}+${spB.symbol}`;
+  let impactColor = "#fb7185";
+  if (allProducedIds.has("H_zero")) { impactLabel = "Discovery: H⁰ Higgs Boson"; impactColor = "#fde047"; }
+  else if (allProducedIds.has("top_quark") || allProducedIds.has("antitop_quark")) { impactLabel = "Discovery: t / t̄ Top Quark"; impactColor = "#fde047"; }
+  else if (allProducedIds.has("Z_zero")) { impactLabel = "Discovery: Z⁰ Boson"; impactColor = "#fde047"; }
+  else if (allProducedIds.has("W_plus") || allProducedIds.has("W_minus")) { impactLabel = "Discovery: W± Boson"; impactColor = "#fde047"; }
+  else if (allProducedIds.has("qgp_fireball")) { impactLabel = "QGP Fireball Deconfinement"; impactColor = "#fde047"; }
+  recordKeyMoment(`collide_impact_${state.keyMoments.length}`, impactLabel, impactColor);
+
   renderCollisionLog(state.lastCollisionEvent);
 }
 
@@ -2849,6 +3059,7 @@ function updatePlaybackUI() {
     btnStart.classList.add("primary");
     btnPause.classList.remove("primary");
   }
+  updateExportButtonVisibility();
 }
 
 // =============================================================================
@@ -3031,7 +3242,7 @@ function playBreakdownSound() {
 function playGeigerTick() {
   if (isMuted || document.hidden || !state.running) return;
   const nowMs = performance.now();
-  if (nowMs - lastGeigerTime < 42.0) return; // Cap at ~18-22 clicks/sec max
+  if (nowMs - lastGeigerTime < 55.0) return; // Cap at ~18 clicks/sec max
   ensureAudioContext();
   if (!audioCtx || audioCtx.state !== "running") return;
   lastGeigerTime = nowMs;
@@ -3075,6 +3286,7 @@ function resetSimulationState() {
   state.unwrappedB = 0.0;
   state.completedLaps = 0;
   state.T_int = 300.0;
+  state.lastTelemetryTempK = 300.0;
   state.fragmented = false;
   state.debrisShards = [];
   state.nuclearBroken = false;
@@ -3084,6 +3296,13 @@ function resetSimulationState() {
   state.collisionTimePost = 0.0;
   state.doseRate_mSv = 0.00012;
   state.radSpike_mSv = 0.0;
+  state.simTimeSec = 0.0;
+  state.visClockSec = 0.0;
+  state.telemetryHistory = [];
+  state.telemetryStride = 1;
+  state.telemetryFrameTick = 0;
+  state.keyMoments = [];
+  state.recordedMomentTags = new Set();
   const sp = getActiveAccelSpecies();
   state.dynamicChargeE = sp.charge_e;
   state.activeNuclide = initActiveNuclideFromSpecies(sp);
@@ -3119,16 +3338,80 @@ function wireControls() {
   // Playback buttons
   document.getElementById("btnStart").addEventListener("click", () => {
     ensureAudioContext();
+    if (state.telemetryHistory.length === 0) {
+      pushTelemetrySnapshot(true, "Injection (t=0)");
+    }
     state.running = true;
     updatePlaybackUI();
   });
   document.getElementById("btnPause").addEventListener("click", () => {
     state.running = false;
     silenceBeamHum();
+    if (state.telemetryHistory.length > 0) {
+      pushTelemetrySnapshot(true);
+    }
     updatePlaybackUI();
   });
   document.getElementById("btnReset").addEventListener("click", () => {
     resetSimulationState();
+  });
+
+  // Metric × Time Chart Buttons & Modal Controls
+  document.querySelectorAll(".chart-icon-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      openMetricChartModal(btn.dataset.chart || "beta");
+    });
+  });
+  document.getElementById("btnCloseMetricChart").addEventListener("click", closeMetricChartModal);
+  document.getElementById("metricChartModal").addEventListener("click", e => {
+    if (e.target.id === "metricChartModal") closeMetricChartModal();
+  });
+  document.querySelectorAll(".chart-tab-btn[data-metric]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectChartMetric(btn.dataset.metric);
+    });
+  });
+  document.getElementById("btnChartScaleToggle").addEventListener("click", () => {
+    state.chartScaleMode = state.chartScaleMode === "log" ? "linear" : "log";
+    updateChartToolbarUI();
+    renderMetricChartCanvas();
+  });
+  document.getElementById("btnToggleTempPower").addEventListener("click", () => {
+    state.chartTempMode = state.chartTempMode === "temp" ? "power" : "temp";
+    selectChartMetric("temp");
+  });
+
+  // Hover & Touch Crosshair Inspection on Metric × Time Canvas
+  const cChart = document.getElementById("canvasMetricChart");
+  const handleChartPointer = clientX => {
+    const rect = cChart.getBoundingClientRect();
+    state.chartHoverX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    renderMetricChartCanvas();
+  };
+  cChart.addEventListener("mousemove", e => handleChartPointer(e.clientX));
+  cChart.addEventListener("mouseleave", () => {
+    state.chartHoverX = null;
+    renderMetricChartCanvas();
+  });
+  cChart.addEventListener("touchstart", e => {
+    if (e.touches.length > 0) handleChartPointer(e.touches[0].clientX);
+  }, { passive: true });
+  cChart.addEventListener("touchmove", e => {
+    if (e.touches.length > 0) handleChartPointer(e.touches[0].clientX);
+  }, { passive: true });
+
+  // Post-Run Export Button & Modal Actions
+  document.getElementById("btnExportRun").addEventListener("click", openExportRunModal);
+  document.getElementById("btnCloseExportModal").addEventListener("click", closeExportRunModal);
+  document.getElementById("exportRunModal").addEventListener("click", e => {
+    if (e.target.id === "exportRunModal") closeExportRunModal();
+  });
+  document.getElementById("btnDownloadPNG").addEventListener("click", () => {
+    exportPostRunChartsPNG();
+  });
+  document.getElementById("btnDownloadCSV").addEventListener("click", () => {
+    exportPostRunDataCSV();
   });
 
   // Icon-only Mute button & Tab Visibility Auto-Silence
@@ -3403,7 +3686,11 @@ function wireControls() {
     }
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeScienceHelpModal();
+    if (e.key === "Escape") {
+      closeScienceHelpModal();
+      closeMetricChartModal();
+      closeExportRunModal();
+    }
   });
 
   // Interactive Canvas Tapping on Viewport B (Gated Strictly to Colliding Mode Detector View)
@@ -3508,10 +3795,14 @@ function openTrackInspectionModal(hit) {
 // 7. PHYSICS STEP INTEGRATOR & TELEMETRY UPDATER
 // =============================================================================
 function stepPhysics(rawDt) {
-  const dt = Math.min(Math.max(rawDt, 0.0), 0.05);
+  const isRunning = Boolean(state.running);
+  const dt = isRunning ? Math.min(Math.max(rawDt, 0.0), 0.05) : 0.0;
   const etaTarget = sliderToTargetEta(state.goalSpeedSlider);
+  const timeMult = timeScaleFromSlider(state.timeScaleSlider);
 
-  if (state.running) {
+  if (isRunning) {
+    state.simTimeSec += dt * timeMult;
+    state.visClockSec += dt;
     if (state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR") {
       state.collisionTimePost += dt;
     } else {
@@ -3539,6 +3830,7 @@ function stepPhysics(rawDt) {
     kin = kinematicsFromEta(state.eta);
     B_req = CONST.B_limit_T;
     magnetLimited = true;
+    if (isRunning) recordKeyMoment("dipole_16T_clamp", "16.0 T Dipole Limit", "#fb7185");
   }
 
   // Material mode electron stripping & structural breakup checks
@@ -3547,11 +3839,18 @@ function stepPhysics(rawDt) {
     const eKin_eV = 0.5 * (CONST.m_e / CONST.e) * kin.v * kin.v;
     const E_motional = kin.u * CONST.c * B_req;
     const E_otbi = 3.2e8 * Math.pow(sp.bind_eV || 10, 2) / Math.max(1, qZ);
-    if ((eKin_eV > (sp.bind_eV || 15) || E_motional >= 0.25 * E_otbi) && state.dynamicChargeE < (sp.max_charge_e || qZ)) {
+    if (isRunning && (eKin_eV > (sp.bind_eV || 15) || E_motional >= 0.25 * E_otbi) && state.dynamicChargeE < (sp.max_charge_e || qZ)) {
       if (Math.random() < dt * 8.0) {
+        const prevQ = state.dynamicChargeE;
         state.dynamicChargeE = Math.min(sp.max_charge_e, state.dynamicChargeE + 1);
         qZ = state.dynamicChargeE;
         qC = qZ * CONST.e;
+        if (prevQ === sp.charge_e) {
+          recordKeyMoment("e_strip_onset", `e⁻ Stripping (+${state.dynamicChargeE}e)`, "#38bdf8");
+        }
+        if (state.dynamicChargeE === sp.max_charge_e) {
+          recordKeyMoment("e_strip_max", `Full Strip (+${state.dynamicChargeE}e)`, "#22d3ee");
+        }
         updateSpeciesPropertiesCard();
       }
     }
@@ -3576,40 +3875,44 @@ function stepPhysics(rawDt) {
     const rx = baseRadiusPx * stretchX;
     const ry = baseRadiusPx * compressY;
 
-    // 4-Stage Cascading Nuclear Spallation for Atomic Nuclei (gamma >= 15, 150, 5000, 500000)
-    advanceCascadingSpallation(sp, kin.gamma, rx, ry, stretchX, compressY);
+    if (isRunning) {
+      // 4-Stage Cascading Nuclear Spallation for Atomic Nuclei (gamma >= 15, 150, 5000, 500000)
+      advanceCascadingSpallation(sp, kin.gamma, rx, ry, stretchX, compressY);
 
-    // Structural / Thermal Breakup for Composite Molecules, Fullerenes, Proteins & Dust Grains
-    const isCompositeFail = sp.tensile_Pa && (tidalStrain >= 1.0 || state.T_int >= (sp.T_break || 4000));
-    if (isCompositeFail && !state.fragmented) {
-      state.fragmented = true;
-      state.radSpike_mSv = Math.max(state.radSpike_mSv, 24.0);
-      playBreakdownSound();
-      const numShards = 36;
-      for (let k = 0; k < numShards; k++) {
-        const ang = (k / numShards) * TWO_PI + (Math.random() - 0.5) * 0.25;
-        const radFrac = 0.15 + 0.72 * Math.sqrt(Math.random());
-        const vTang = 14.0 + Math.random() * 18.0;
-        state.debrisShards.push({
-          dx: Math.cos(ang) * rx * radFrac,
-          dy: Math.sin(ang) * ry * radFrac,
-          vx: -Math.sin(ang) * vTang * stretchX + (Math.random() - 0.5) * 16.0,
-          vy: Math.cos(ang) * vTang * compressY + (Math.random() - 0.5) * 8.0,
-          r: 2.2 + Math.random() * 3.4,
-          role: "shard",
-          clusterIdx: k % 3,
-          phase: Math.random() * TWO_PI,
-          freq: 2.0 + Math.random() * 3.0
-        });
+      // Structural / Thermal Breakup for Composite Molecules, Fullerenes, Proteins & Dust Grains
+      const isCompositeFail = sp.tensile_Pa && (tidalStrain >= 1.0 || state.T_int >= (sp.T_break || 4000));
+      if (isCompositeFail && !state.fragmented) {
+        state.fragmented = true;
+        state.radSpike_mSv = Math.max(state.radSpike_mSv, 24.0);
+        playBreakdownSound();
+        const breakReason = tidalStrain >= 1.0 ? "Centripetal Breakup" : "Thermal Breakup";
+        recordKeyMoment("material_breakup", `${breakReason}: ${sp.symbol}`, "#fb7185");
+        const numShards = 36;
+        for (let k = 0; k < numShards; k++) {
+          const ang = (k / numShards) * TWO_PI + (Math.random() - 0.5) * 0.25;
+          const radFrac = 0.15 + 0.72 * Math.sqrt(Math.random());
+          const vTang = 14.0 + Math.random() * 18.0;
+          state.debrisShards.push({
+            dx: Math.cos(ang) * rx * radFrac,
+            dy: Math.sin(ang) * ry * radFrac,
+            vx: -Math.sin(ang) * vTang * stretchX + (Math.random() - 0.5) * 16.0,
+            vy: Math.cos(ang) * vTang * compressY + (Math.random() - 0.5) * 8.0,
+            r: 2.2 + Math.random() * 3.4,
+            role: "shard",
+            clusterIdx: k % 3,
+            phase: Math.random() * TWO_PI,
+            freq: 2.0 + Math.random() * 3.0
+          });
+        }
       }
     }
 
-    if (state.fragmented && state.running) {
+    if (state.fragmented && isRunning) {
       const isStage3Clusters = state.activeNuclide && state.activeNuclide.stage === 3;
       const kx = isStage3Clusters ? 7.5 : 3.5;  // Longitudinal RF-bucket restoring spring in x
       const ky = isStage3Clusters ? 34.0 : 28.0; // Vertical quadrupole focusing spring in y
       const damp = Math.exp(-2.2 * dt);
-      const tNow = performance.now() * 0.0022;
+      const tNow = state.visClockSec * 2.2;
       for (const sh of state.debrisShards) {
         sh.phase += sh.freq * dt;
         // In Stage 3 (Multi-Fragmentation), attract shards toward 3 swirling sub-cluster centers inside (rx, ry)
@@ -3637,7 +3940,7 @@ function stepPhysics(rawDt) {
     }
   } else if (state.appMode === "acceleration" && state.subMode === "particle_beam") {
     // Particle Beam Mode: Run cascading nuclear breakdown for Helium-4 / Helion-3 nuclei
-    if (sp.Z >= 2) {
+    if (isRunning && sp.Z >= 2) {
       advanceCascadingSpallation(sp, kin.gamma, 45, 25, 1.5, 0.8);
     }
   }
@@ -3645,7 +3948,6 @@ function stepPhysics(rawDt) {
   // Revolution frequency & visual RPM
   const f_rev = kin.v / CONST.C_ring;
   const rpmPhys = 60.0 * f_rev;
-  const timeMult = timeScaleFromSlider(state.timeScaleSlider);
   const rpmVis = timeMult * rpmPhys;
   const visualRPS = rpmVis / 60.0;
   const f_vis = visualRPS;
@@ -3741,34 +4043,57 @@ function stepPhysics(rawDt) {
   }
 
   // Control Room Dosimeter (RAD) Physics: Synchrotron flux + Transient Spallation/Collision Spikes
-  if (state.running && state.radSpike_mSv > 0.0) {
-    state.radSpike_mSv *= Math.exp(-dt / 0.45); // Smooth ~1.5 s decay
+  if (isRunning && state.radSpike_mSv > 0.0) {
+    state.radSpike_mSv *= Math.exp(-dt / 0.50); // Smooth ~1.5 s decay back to baseline
     if (state.radSpike_mSv < 1e-6) state.radSpike_mSv = 0.0;
   }
   const baseline_mSv = 0.00012; // 0.12 µSv/h ambient baseline
-  let syncDose_mSv = 0.0;
-  const isBeamCirculating = !(state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR") && kin.beta > 0.001;
-  if (isBeamCirculating) {
-    const logG = Math.log10(Math.max(1.0, kin.gamma));
-    const bunchScale = (state.appMode === "acceleration" && state.subMode === "particle_beam")
-      ? 0.45 + 0.55 * Math.pow(state.particleN / 120.0, 0.35)
-      : 1.0 + 0.25 * Math.log10(Math.max(1, qZ));
-    // Smooth rise with beta and steep relativistic gamma^4 wall-leakage scaling near c
-    syncDose_mSv = bunchScale * (
-      0.018 * Math.pow(kin.beta, 3) +
-      1.65 * Math.pow(logG, 2.2) +
-      14.5 * Math.pow(Math.max(0.0, logG - 0.8), 3.4)
-    );
+  if (isRunning || state.eta === 0.0) {
+    let syncDose_mSv = 0.0;
+    const isBeamCirculating = !(state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR") && kin.beta > 0.001;
+    if (isBeamCirculating) {
+      const logG = Math.log10(Math.max(1.0, kin.gamma));
+      const bunchScale = (state.appMode === "acceleration" && state.subMode === "particle_beam")
+        ? 0.45 + 0.55 * Math.pow(state.particleN / 120.0, 0.35)
+        : 1.0 + 0.25 * Math.log10(Math.max(1, qZ));
+      // Smooth rise with beta and steep relativistic gamma^4 wall-leakage scaling near c
+      syncDose_mSv = bunchScale * (
+        0.018 * Math.pow(kin.beta, 3) +
+        1.65 * Math.pow(logG, 2.2) +
+        14.5 * Math.pow(Math.max(0.0, logG - 0.8), 3.4)
+      );
+    }
+    state.doseRate_mSv = baseline_mSv + syncDose_mSv + state.radSpike_mSv;
   }
-  state.doseRate_mSv = baseline_mSv + syncDose_mSv + state.radSpike_mSv;
 
-  // Poisson-like Geiger Counter Micro-Clicks when doseRate > 0.5 mSv/h
-  if (state.running && state.doseRate_mSv > 0.5) {
+  // Poisson-like Geiger Counter Micro-Clicks when doseRate > 0.5 mSv/h (strictly while running)
+  if (isRunning && state.doseRate_mSv > 0.5) {
     const logDose = Math.max(0.0, Math.log10(state.doseRate_mSv / 0.5));
     const clickRateHz = Math.min(18.0, 1.8 + 5.2 * logDose);
     if (Math.random() < clickRateHz * dt) {
       playGeigerTick();
     }
+  }
+
+  state.lastTelemetryTempK = tempK;
+
+  // Record radiation threshold Key Moments & time-series snapshot while running
+  if (state.running) {
+    if (state.appMode === "acceleration") {
+      if (eps_c_eV >= 124.0) {
+        recordKeyMoment("sync_xray", "X-Ray Sync (εc ≥ 124 eV)", "#22d3ee");
+      }
+      if (eps_c_eV >= 100000.0) {
+        recordKeyMoment("sync_gamma", "Hard γ Sync (εc ≥ 100 keV)", "#fde047");
+      }
+    }
+    if (state.doseRate_mSv >= 1.0) {
+      recordKeyMoment("rad_elevated", "RAD Elevated (≥ 1 mSv/h)", "#fbbf24");
+    }
+    if (state.doseRate_mSv >= 50.0) {
+      recordKeyMoment("rad_high_flux", "RAD High Flux (≥ 50 mSv/h)", "#f87171");
+    }
+    pushTelemetrySnapshot(false);
   }
 
   return {
@@ -3785,8 +4110,8 @@ function stepPhysics(rawDt) {
 // 8. DUAL-VIEWPORT HTML5 CANVAS RENDERERS (VIEWPORT A & VIEWPORT B)
 // =============================================================================
 const canvasA = document.getElementById("canvasA");
-const ctxA = canvasA.getContext("2d");
 const canvasB = document.getElementById("canvasB");
+const ctxA = canvasA.getContext("2d");
 const ctxB = canvasB.getContext("2d");
 
 function setupCanvasObservers() {
@@ -3799,725 +4124,808 @@ function setupCanvasObservers() {
   const ro = new ResizeObserver(() => {
     resizeCanvas(canvasA, document.getElementById("wrapCanvasA"));
     resizeCanvas(canvasB, document.getElementById("wrapCanvasB"));
+    if (state.chartModalOpen) renderMetricChartCanvas();
   });
   ro.observe(document.getElementById("wrapCanvasA"));
   ro.observe(document.getElementById("wrapCanvasB"));
+  ro.observe(document.getElementById("wrapMetricChartCanvas"));
 }
 
-function photonEnergyToColor(eps_eV) {
-  if (eps_eV < 1.65) return "#fb923c"; // IR / Radio amber-red
-  if (eps_eV < 3.2) return "#38bdf8";  // Visible cyan-blue
-  if (eps_eV < 124.0) return "#a855f7"; // UV violet
-  if (eps_eV < 100000) return "#22d3ee"; // X-Ray electric cyan
-  return "#fef08a"; // Hard Gamma golden-white
+function photonColorFromEpsC(eps_c_eV) {
+  if (eps_c_eV < 1.65) return { hex:"#f97316", band:"Radio / IR" };
+  if (eps_c_eV < 3.10) return { hex:"#38bdf8", band:"Visible" };
+  if (eps_c_eV < 124.0) return { hex:"#a855f7", band:"UV / EUV" };
+  if (eps_c_eV < 100000.0) return { hex:"#22d3ee", band:"X-Ray" };
+  return { hex:"#fef08a", band:"Hard γ-Ray" };
 }
 
 function drawViewportA(tel) {
   const dpr = window.devicePixelRatio || 1;
-  const W = canvasA.width, H = canvasA.height;
+  const w = canvasA.width / dpr;
+  const h = canvasA.height / dpr;
   ctxA.save();
   ctxA.setTransform(1, 0, 0, 1, 0, 0);
-  ctxA.fillStyle = "#060a12";
-  ctxA.fillRect(0, 0, W, H);
   ctxA.scale(dpr, dpr);
-  const w = W / dpr, h = H / dpr;
-  const cx = w * 0.5, cy = h * 0.5;
-  const R = Math.max(45, Math.min(w, h) * 0.37);
 
-  // Background grid rings
+  // Dark scientific background + polar coordinate grid
+  ctxA.fillStyle = "#060a12";
+  ctxA.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.5;
+  const R_px = Math.max(40, Math.min(w, h) * 0.37);
+
   ctxA.strokeStyle = "rgba(30, 47, 82, 0.45)";
   ctxA.lineWidth = 1;
-  for (let r = R * 0.35; r <= R * 1.25; r += R * 0.3) {
+  for (let rFrac of [0.35, 0.7, 1.0, 1.22]) {
     ctxA.beginPath();
-    ctxA.arc(cx, cy, r, 0, TWO_PI);
+    ctxA.arc(cx, cy, R_px * rFrac, 0, TWO_PI);
+    ctxA.stroke();
+  }
+  for (let a = 0; a < 8; a++) {
+    const ang = (a * Math.PI) / 4;
+    ctxA.beginPath();
+    ctxA.moveTo(cx, cy);
+    ctxA.lineTo(cx + Math.cos(ang) * R_px * 1.25, cy + Math.sin(ang) * R_px * 1.25);
     ctxA.stroke();
   }
 
   // 8 Dipole Bending Magnet Sectors
-  for (let i = 0; i < 8; i++) {
-    const a0 = i * (Math.PI / 4) - 0.24;
-    const a1 = i * (Math.PI / 4) + 0.24;
+  for (let k = 0; k < 8; k++) {
+    const mid = (k * TWO_PI) / 8 + Math.PI / 8;
+    const span = 0.24;
     ctxA.beginPath();
-    ctxA.arc(cx, cy, R, a0, a1);
-    ctxA.strokeStyle = tel.magnetLimited ? "rgba(251, 113, 133, 0.55)" : "rgba(59, 130, 246, 0.38)";
+    ctxA.arc(cx, cy, R_px, mid - span, mid + span);
+    ctxA.strokeStyle = tel.magnetLimited ? "#f43f5e" : "#1e3a8a";
     ctxA.lineWidth = 18;
+    ctxA.stroke();
+
+    ctxA.beginPath();
+    ctxA.arc(cx, cy, R_px, mid - span + 0.02, mid + span - 0.02);
+    ctxA.strokeStyle = tel.magnetLimited ? "#fb7185" : "#3b82f6";
+    ctxA.lineWidth = 3;
     ctxA.stroke();
   }
 
-  // 4 RF Accelerating Cavities (at 45, 135, 225, 315 deg)
-  for (let i = 0; i < 4; i++) {
-    const ang = (i + 0.5) * (Math.PI / 2);
-    const rx = cx + R * Math.cos(ang), ry = cy + R * Math.sin(ang);
+  // 4 RF Accelerating Cavities at cardinal points
+  const rfAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+  for (const ang of rfAngles) {
+    const rx = cx + Math.cos(ang) * R_px;
+    const ry = cy + Math.sin(ang) * R_px;
     ctxA.save();
     ctxA.translate(rx, ry);
     ctxA.rotate(ang);
-    ctxA.fillStyle = "#1e293b";
+    ctxA.fillStyle = "#0f172a";
     ctxA.strokeStyle = "#fbbf24";
     ctxA.lineWidth = 1.5;
-    ctxA.fillRect(-7, -10, 14, 20);
-    ctxA.strokeRect(-7, -10, 14, 20);
+    ctxA.fillRect(-9, -11, 18, 22);
+    ctxA.strokeRect(-9, -11, 18, 22);
     ctxA.restore();
   }
 
-  // Circular Vacuum Beam Pipe
+  // Main Vacuum Beam Pipe
   ctxA.beginPath();
-  ctxA.arc(cx, cy, R, 0, TWO_PI);
-  ctxA.strokeStyle = "#1e2f52";
-  ctxA.lineWidth = 8;
+  ctxA.arc(cx, cy, R_px, 0, TWO_PI);
+  ctxA.strokeStyle = "#0f172a";
+  ctxA.lineWidth = 10;
+  ctxA.stroke();
+  ctxA.strokeStyle = "rgba(148, 163, 184, 0.35)";
+  ctxA.lineWidth = 1.2;
   ctxA.stroke();
 
-  const [tr, tg, tb] = tel.thermalRGB;
-  const beamColor = `rgb(${tr},${tg},${tb})`;
-  const thA = (state.thetaA + state.thetaSlip) % TWO_PI;
+  const thetaDrawA = (state.thetaA + state.thetaSlip) % TWO_PI;
+  const photonCol = photonColorFromEpsC(tel.eps_c_eV);
 
-  // High-RPM Continuous Plasma Ring Blend + Motion-Blur Trail
-  if (tel.ringBlend > 0.02) {
+  // High-RPM continuous glowing plasma ring blend
+  if (tel.ringBlend > 0.02 && !(state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR")) {
+    ctxA.save();
     ctxA.beginPath();
-    ctxA.arc(cx, cy, R, 0, TWO_PI);
-    ctxA.strokeStyle = `rgba(${tr},${tg},${tb},${0.25 + 0.65 * tel.ringBlend})`;
-    ctxA.lineWidth = 5 + 3 * tel.ringBlend;
+    ctxA.arc(cx, cy, R_px, 0, TWO_PI);
+    ctxA.strokeStyle = tel.sp.color || "#38bdf8";
+    ctxA.globalAlpha = Math.min(0.88, tel.ringBlend * 0.85);
+    ctxA.lineWidth = 6 + 4 * tel.ringBlend;
+    ctxA.shadowColor = photonCol.hex;
+    ctxA.shadowBlur = 16;
     ctxA.stroke();
+    ctxA.restore();
   }
 
-  const trailArc = Math.max(0.08, Math.min(Math.PI * 1.65, tel.arcRad));
-  ctxA.beginPath();
-  ctxA.arc(cx, cy, R, thA - trailArc, thA);
-  ctxA.strokeStyle = beamColor;
-  ctxA.lineWidth = 4.5;
-  ctxA.stroke();
+  // Motion-blur arc + Beam A particle/sphere position
+  const drawBeamMarker = (theta, dirSign, colorHex, labelStr) => {
+    const bx = cx + Math.cos(theta) * R_px;
+    const by = cy + Math.sin(theta) * R_px;
 
-  // Leading bunch core A
-  const bxA = cx + R * Math.cos(thA), byA = cy + R * Math.sin(thA);
-  ctxA.beginPath();
-  ctxA.arc(bxA, byA, 5.5, 0, TWO_PI);
-  ctxA.fillStyle = "#ffffff";
-  ctxA.fill();
-  ctxA.strokeStyle = tel.sp.color || "#38bdf8";
-  ctxA.lineWidth = 2.5;
-  ctxA.stroke();
-
-  // Tangential Synchrotron Radiation Light Cone (~1/gamma)
-  if (tel.kin.beta > 0.05 && !(state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR")) {
-    const tx = -Math.sin(thA), ty = Math.cos(thA);
-    const tangAng = Math.atan2(ty, tx);
-    const halfCone = Math.max(0.035, 0.36 / Math.pow(tel.kin.gamma, 0.38));
-    const coneLen = Math.min(w, h) * 0.25;
-    const syncCol = photonEnergyToColor(tel.eps_c_eV);
-    const grad = ctxA.createRadialGradient(bxA, byA, 2, bxA, byA, coneLen);
-    grad.addColorStop(0, syncCol);
-    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctxA.beginPath();
-    ctxA.moveTo(bxA, byA);
-    ctxA.arc(bxA, byA, coneLen, tangAng - halfCone, tangAng + halfCone);
-    ctxA.closePath();
-    ctxA.fillStyle = grad;
-    ctxA.fill();
-  }
-
-  // Colliding Mode Beam B & Top Interaction Point (IP1)
-  if (state.appMode === "colliding") {
-    const ipX = cx, ipY = cy - R;
-    ctxA.beginPath();
-    ctxA.arc(ipX, ipY, 8, 0, TWO_PI);
-    ctxA.strokeStyle = "#f472b6";
-    ctxA.lineWidth = 1.5;
-    ctxA.stroke();
-    ctxA.fillStyle = "#f472b6";
-    ctxA.font = "700 10px monospace";
-    ctxA.textAlign = "center";
-    ctxA.fillText("IP1 (VERTEX)", ipX, ipY - 13);
-
-    const thB = state.colliderGeo === "FIXED_TARGET"
-      ? -Math.PI * 0.5
-      : (state.thetaB - state.thetaSlip) % TWO_PI;
-    if (state.colliderGeo === "HEAD_ON") {
+    if (tel.kin.beta > 0.005) {
+      const trailLen = Math.max(0.08, Math.min(Math.PI * 1.4, tel.arcRad));
+      ctxA.save();
       ctxA.beginPath();
-      ctxA.arc(cx, cy, R, thB, thB + trailArc);
-      ctxA.strokeStyle = "#f472b6";
-      ctxA.lineWidth = 4;
+      if (dirSign > 0) {
+        ctxA.arc(cx, cy, R_px, theta - trailLen, theta, false);
+      } else {
+        ctxA.arc(cx, cy, R_px, theta, theta + trailLen, false);
+      }
+      ctxA.strokeStyle = colorHex;
+      ctxA.lineWidth = 5;
+      ctxA.globalAlpha = Math.max(0.25, 1.0 - tel.ringBlend * 0.6);
       ctxA.stroke();
+      ctxA.restore();
     }
-    const bxB = cx + R * Math.cos(thB), byB = cy + R * Math.sin(thB);
-    ctxA.beginPath();
-    ctxA.arc(bxB, byB, 5.5, 0, TWO_PI);
-    ctxA.fillStyle = "#f472b6";
-    ctxA.fill();
 
-    // Expanding thermal shockwave at IP1 during Phase 3
-    if (state.collidePhase === "PHASE_3_DETECTOR") {
-      const tP = state.collisionTimePost;
-      const shockR = 8 + 115 * (1.0 - Math.exp(-tP / 0.55));
-      const shockA = Math.max(0.0, Math.exp(-tP / 1.8));
+    // Tangential Synchrotron Radiation Light Cone (~1/gamma)
+    if (tel.kin.beta > 0.05) {
+      const tx = -dirSign * Math.sin(theta);
+      const ty = dirSign * Math.cos(theta);
+      const tangAngle = Math.atan2(ty, tx);
+      const halfCone = Math.max(0.035, 0.36 / Math.pow(tel.kin.gamma, 0.45));
+      const coneLen = Math.min(w * 0.42, 48 + 30 * Math.log10(1 + tel.kin.gamma));
+
+      const grad = ctxA.createRadialGradient(bx, by, 2, bx, by, coneLen);
+      grad.addColorStop(0, photonCol.hex);
+      grad.addColorStop(0.4, photonCol.hex + "88");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+
+      ctxA.save();
+      ctxA.beginPath();
+      ctxA.moveTo(bx, by);
+      ctxA.arc(bx, by, coneLen, tangAngle - halfCone, tangAngle + halfCone);
+      ctxA.closePath();
+      ctxA.fillStyle = grad;
+      ctxA.fill();
+      ctxA.restore();
+    }
+
+    ctxA.beginPath();
+    ctxA.arc(bx, by, 6.5, 0, TWO_PI);
+    ctxA.fillStyle = "#ffffff";
+    ctxA.shadowColor = colorHex;
+    ctxA.shadowBlur = 14;
+    ctxA.fill();
+    ctxA.shadowBlur = 0;
+    ctxA.strokeStyle = colorHex;
+    ctxA.lineWidth = 2.5;
+    ctxA.stroke();
+
+    ctxA.fillStyle = colorHex;
+    ctxA.font = "700 11px monospace";
+    ctxA.fillText(labelStr, bx + 10, by - 8);
+  };
+
+  if (state.appMode === "acceleration") {
+    drawBeamMarker(thetaDrawA, 1, tel.sp.color || "#38bdf8", tel.sp.symbol);
+  } else {
+    const spA = getSpeciesById(state.projAId);
+    const spB = getSpeciesById(state.projBId);
+    // Draw Top Interaction Point IP1 crosshairs
+    const ipX = cx, ipY = cy - R_px;
+    ctxA.strokeStyle = "#f43f5e";
+    ctxA.lineWidth = 1.5;
+    ctxA.beginPath();
+    ctxA.arc(ipX, ipY, 12, 0, TWO_PI);
+    ctxA.stroke();
+    ctxA.fillStyle = "#fb7185";
+    ctxA.font = "700 10.5px monospace";
+    ctxA.fillText("IP1 (COLLISION VERTEX)", ipX - 64, ipY - 18);
+
+    if (state.collidePhase === "PHASE_1_RAMP") {
+      drawBeamMarker(thetaDrawA, 1, "#38bdf8", `A: ${spA.symbol}`);
+      const thetaDrawB = state.colliderGeo === "FIXED_TARGET"
+        ? -Math.PI * 0.5
+        : (state.thetaB - state.thetaSlip) % TWO_PI;
+      drawBeamMarker(thetaDrawB, state.colliderGeo === "FIXED_TARGET" ? 0 : -1, "#f472b6", `B: ${spB.symbol}`);
+    } else {
+      // Phase 3: Expanding thermal shockwave at IP1
+      const tPost = state.collisionTimePost;
+      const shockR = 10 + (tPost * 65) % 95;
+      const alpha = Math.max(0.0, 1.0 - ((tPost * 65) % 95) / 95);
+      const [tr, tg, tb] = tel.thermalRGB;
       ctxA.beginPath();
       ctxA.arc(ipX, ipY, shockR, 0, TWO_PI);
-      ctxA.strokeStyle = `rgba(${tr},${tg},${tb},${shockA})`;
-      ctxA.lineWidth = 3.5;
+      ctxA.strokeStyle = `rgba(${tr},${tg},${tb},${alpha.toFixed(2)})`;
+      ctxA.lineWidth = 4;
       ctxA.stroke();
+
+      ctxA.beginPath();
+      ctxA.arc(ipX, ipY, 10, 0, TWO_PI);
+      ctxA.fillStyle = `rgb(${tr},${tg},${tb})`;
+      ctxA.fill();
     }
   }
 
-  // Center ring telemetry stamp
-  ctxA.fillStyle = "#94a3b8";
+  // Center ring telemetry HUD stamp
+  ctxA.fillStyle = "rgba(148, 163, 184, 0.85)";
   ctxA.font = "600 11px monospace";
   ctxA.textAlign = "center";
-  ctxA.fillText("R = 4,000 m • 8 Dipoles • 4 RF", cx, cy - 6);
+  ctxA.fillText("R = 4,000 m | C = 25,132.74 m", cx, cy - 8);
   ctxA.fillStyle = "#38bdf8";
-  ctxA.fillText(`Visual: ${tel.rpmVis.toFixed(1)} RPM`, cx, cy + 10);
+  ctxA.fillText(`Sync Band: ${photonCol.band} (εc = ${tel.eps_c_eV >= 1e3 ? (tel.eps_c_eV/1e3).toFixed(2)+' keV' : tel.eps_c_eV.toFixed(2)+' eV'})`, cx, cy + 10);
+
   ctxA.restore();
 }
 
 function drawViewportB(tel, dt) {
   const dpr = window.devicePixelRatio || 1;
-  const W = canvasB.width, H = canvasB.height;
+  const w = canvasB.width / dpr;
+  const h = canvasB.height / dpr;
   ctxB.save();
   ctxB.setTransform(1, 0, 0, 1, 0, 0);
   ctxB.scale(dpr, dpr);
-  const w = W / dpr, h = H / dpr;
-  const cx = w * 0.5, cy = h * 0.5;
-  const btnReplay = document.getElementById("btnReplayImpact");
-  const btnHelp = document.getElementById("btnDetectorHelp");
-  const guideFooter = document.getElementById("vpBGuideFooter");
-  const isDetectorView = state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR" && Boolean(state.lastCollisionEvent);
 
-  if (state.appMode === "colliding") {
-    if (btnHelp.textContent !== "? Detector Guide") btnHelp.textContent = "? Detector Guide";
-    if (guideFooter.dataset.mode !== "detector") {
-      guideFooter.dataset.mode = "detector";
-      guideFooter.innerHTML = `
+  const cx = w * 0.5, cy = h * 0.5;
+  const [tr, tg, tb] = tel.thermalRGB;
+
+  // Toggle Replay Impact button visibility & Mode-Aware Viewport B ? Help Button
+  const replayBtn = document.getElementById("btnReplayImpact");
+  const transmutePill = document.getElementById("transmutePillVpB");
+  const helpBtnVpB = document.getElementById("btnDetectorHelp");
+  const guideFooterVpB = document.getElementById("vpBGuideFooter");
+  const isDetectorPhase = state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR" && Boolean(state.lastCollisionEvent);
+
+  if (helpBtnVpB) {
+    helpBtnVpB.textContent = state.appMode === "colliding" ? "? Detector Guide" : "? Beam & Sparks";
+  }
+
+  if (guideFooterVpB) {
+    if (state.appMode === "colliding") {
+      if (isDetectorPhase) {
+        guideFooterVpB.innerHTML = `
+          <div class="vp-legend-items">
+            <span><i class="vp-dot" style="background:#38bdf8;"></i><b style="color:#38bdf8;">+q Track</b> (CW)</span>
+            <span><i class="vp-dot" style="background:#f472b6;"></i><b style="color:#f472b6;">−q Track</b> (CCW)</span>
+            <span><i class="vp-dot" style="background:#34d399;"></i><b style="color:#34d399;">Neutral Ray</b> (Dashed)</span>
+            <span><i class="vp-dot" style="background:#fde047;"></i><b style="color:#fde047;">ECAL</b></span>
+            <span><i class="vp-dot" style="background:#fb923c;"></i><b style="color:#fb923c;">HCAL</b></span>
+            <span><i class="vp-dot" style="background:#c084fc;"></i><b style="color:#c084fc;">Muon S-Curve</b></span>
+          </div>
+          <span style="color:#38bdf8;font-weight:700;">💡 Tap any track or detector ring to inspect</span>
+        `;
+      } else {
+        guideFooterVpB.innerHTML = `
+          <div class="vp-legend-items">
+            <span><i class="vp-dot" style="background:#38bdf8;"></i><b style="color:#38bdf8;">Beam A (CW ↻)</b></span>
+            <span><i class="vp-dot" style="background:#f472b6;"></i><b style="color:#f472b6;">Beam B (CCW ↺ / IP1)</b></span>
+            <span><i class="vp-dot" style="background:#fb7185;"></i><b style="color:#fb7185;">Thermal Background:</b> 300 K (#0a1652) → Peak (#ff2010)</span>
+          </div>
+          <span style="color:#fbbf24;font-weight:700;">⚡ Ramping toward target collision speed</span>
+        `;
+      }
+    } else {
+      guideFooterVpB.innerHTML = `
         <div class="vp-legend-items">
-          <strong style="color:#c084fc;">4-Layer Detector Circles:</strong>
-          <span><i class="vp-dot" style="background:#38bdf8;"></i>+q Curved Track</span>
-          <span><i class="vp-dot" style="background:#f472b6;"></i>−q Curved Track</span>
-          <span><i class="vp-dot" style="background:#fde047;"></i>Dashed = Neutral (γ/n⁰)</span>
-          <span><i class="vp-dot" style="background:#c084fc;"></i>Outer S-Curve = Muon (μ±)</span>
+          <span><i class="vp-dot" style="background:#38bdf8;"></i><b style="color:#38bdf8;">γ Sync / e⁻ Delta</b></span>
+          <span><i class="vp-dot" style="background:#fde047;"></i><b style="color:#fde047;">γ Bremsstrahlung</b></span>
+          <span><i class="vp-dot" style="background:#f472b6;"></i><b style="color:#f472b6;">π± / μ± / e⁺e⁻</b></span>
+          <span><i class="vp-dot" style="background:#fbbf24;"></i><b style="color:#fbbf24;">n Spallation / e⁻ Cloud</b></span>
         </div>
-        <span style="color:#38bdf8;font-weight:700;">Tap any ring or track →</span>
-      `;
-    }
-  } else {
-    if (btnHelp.textContent !== "? Beam & Sparks") btnHelp.textContent = "? Beam & Sparks";
-    if (guideFooter.dataset.mode !== "accel") {
-      guideFooter.dataset.mode = "accel";
-      guideFooter.innerHTML = `
-        <div class="vp-legend-items">
-          <strong style="color:#38bdf8;">Comoving Beam &amp; Sparks:</strong>
-          <span><i class="vp-dot" style="background:#38bdf8;"></i>Cyan/Blue = γ Synchrotron &amp; e⁻ Delta</span>
-          <span><i class="vp-dot" style="background:#fde047;"></i>Yellow = γ Bremsstrahlung</span>
-          <span><i class="vp-dot" style="background:#f472b6;"></i>Pink = π± / μ± &amp; e⁺e⁻</span>
-          <span><i class="vp-dot" style="background:#c084fc;"></i>Grey/Purple = n &amp; e⁻ Cloud</span>
-        </div>
-        <span style="color:#38bdf8;font-weight:700;">? Beam &amp; Sparks</span>
+        <span style="color:#94a3b8;">Thermal Map: <b style="color:#38bdf8;">Cool Blue</b> → <b style="color:#fb7185;">Relativistic Red</b></span>
       `;
     }
   }
 
-  // Colliding Mode Phase 3: 4-Layer Cylindrical Detector Cross-Section
-  if (isDetectorView) {
-    btnReplay.classList.remove("hidden");
-    document.getElementById("titleVpB").textContent = "VIEWPORT B — 4-Layer Detector (Tap Any Track or Ring)";
-    canvasB.style.cursor = "pointer";
-    ctxB.fillStyle = "#060a12";
+  if (replayBtn) {
+    if (isDetectorPhase) replayBtn.classList.remove("hidden");
+    else replayBtn.classList.add("hidden");
+  }
+  if (transmutePill) {
+    if (state.appMode === "acceleration" && state.nuclearBroken && state.transmutationInfo) {
+      document.getElementById("transmutePillText").textContent = state.transmutationInfo.pillText;
+      transmutePill.classList.remove("hidden");
+    } else {
+      transmutePill.classList.add("hidden");
+    }
+  }
+
+  // CASE 1: COLLIDING MODE PHASE 3 — 4-LAYER CYLINDRICAL CMS DETECTOR CROSS-SECTION
+  if (isDetectorPhase) {
+    document.getElementById("titleVpB").textContent = "VIEWPORT B — 4-Layer Detector Cross-Section (Tap Track or Ring)";
+    ctxB.fillStyle = "#050811";
     ctxB.fillRect(0, 0, w, h);
 
     const maxR_px = Math.max(60, Math.min(w, h) * 0.44);
     const pxPerM = maxR_px / DETECTOR_RADII_M.muonOut;
 
-    // Draw 4 Concentric Detector Shells + Solenoid
     const layers = [
-      { rOut: DETECTOR_RADII_M.muonOut, rIn: 4.00, col: "rgba(168, 85, 247, 0.09)", stroke: "rgba(168, 85, 247, 0.4)", lbl: "4. Muon Chambers (-2.0 T)" },
-      { rOut: DETECTOR_RADII_M.solenoidOut, rIn: 2.95, col: "rgba(148, 163, 184, 0.14)", stroke: "rgba(148, 163, 184, 0.5)", lbl: "Solenoid Coil" },
-      { rOut: DETECTOR_RADII_M.hcalOut, rIn: DETECTOR_RADII_M.hcalIn, col: "rgba(251, 113, 133, 0.10)", stroke: "rgba(251, 113, 133, 0.45)", lbl: "3. Hadron Calorimeter (+3.8 T)" },
-      { rOut: DETECTOR_RADII_M.ecalOut, rIn: DETECTOR_RADII_M.ecalIn, col: "rgba(251, 191, 36, 0.11)", stroke: "rgba(251, 191, 36, 0.48)", lbl: "2. EM Calorimeter (+3.8 T)" },
-      { rOut: DETECTOR_RADII_M.tracker, rIn: DETECTOR_RADII_M.beampipe, col: "rgba(56, 189, 248, 0.08)", stroke: "rgba(56, 189, 248, 0.42)", lbl: "1. Inner Vertex Tracker" }
+      { rIn: DETECTOR_RADII_M.solenoidOut, rOut: DETECTOR_RADII_M.muonOut, fill:"rgba(168,85,247,0.07)", stroke:"#a855f7", label:"4. Outer Muon Chambers (-2.0 T)" },
+      { rIn: DETECTOR_RADII_M.hcalOut, rOut: DETECTOR_RADII_M.solenoidOut, fill:"rgba(148,163,184,0.14)", stroke:"#94a3b8", label:"3.8 T Solenoid Coil" },
+      { rIn: DETECTOR_RADII_M.hcalIn, rOut: DETECTOR_RADII_M.hcalOut, fill:"rgba(249,115,22,0.09)", stroke:"#f97316", label:"3. Hadron Calorimeter (HCAL)" },
+      { rIn: DETECTOR_RADII_M.ecalIn, rOut: DETECTOR_RADII_M.ecalOut, fill:"rgba(34,197,94,0.10)", stroke:"#22c55e", label:"2. EM Calorimeter (ECAL)" },
+      { rIn: DETECTOR_RADII_M.beampipe, rOut: DETECTOR_RADII_M.tracker, fill:"rgba(56,189,248,0.06)", stroke:"#38bdf8", label:"1. Inner Vertex Tracker (+3.8 T)" }
     ];
+
     for (const L of layers) {
       ctxB.beginPath();
       ctxB.arc(cx, cy, L.rOut * pxPerM, 0, TWO_PI);
-      ctxB.fillStyle = L.col;
+      ctxB.fillStyle = L.fill;
       ctxB.fill();
       ctxB.strokeStyle = L.stroke;
       ctxB.lineWidth = 1.2;
       ctxB.stroke();
+
       ctxB.fillStyle = L.stroke;
-      ctxB.font = "600 9.5px monospace";
-      ctxB.textAlign = "left";
-      ctxB.fillText(L.lbl, cx + 6, cy - L.rOut * pxPerM + 11);
+      ctxB.font = "600 10px monospace";
+      ctxB.fillText(L.label, cx + 6, cy - L.rOut * pxPerM + 12);
     }
 
-    // Expanding Dark-Blue-to-Bright-Red Thermal Fireball at Vertex
-    const tPost = state.collisionTimePost;
-    const trackProg = Math.min(1.0, tPost / 0.55);
-    const [rC, gC, bC] = tel.thermalRGB;
-    const R_fb = Math.min(DETECTOR_RADII_M.tracker * 0.72 * pxPerM, pxPerM * (0.12 + 0.65 * (1.0 - Math.exp(-tPost / 0.25))));
-    const alpha_fb = Math.max(0.15, Math.exp(-tPost / 2.8));
-    const fbGrad = ctxB.createRadialGradient(cx, cy, 1, cx, cy, R_fb);
-    fbGrad.addColorStop(0.0, `rgba(${rC},${gC},${bC},${0.95 * alpha_fb})`);
-    fbGrad.addColorStop(0.55, `rgba(118,42,168,${0.55 * alpha_fb})`);
-    fbGrad.addColorStop(1.0, "rgba(10,22,82,0)");
+    // Expanding thermal vertex fireball (dark-blue #0a1652 to bright-red #ff2010)
+    const fbRad = Math.min(maxR_px * 0.26, 12 + state.collisionTimePost * 28);
+    const fbGrad = ctxB.createRadialGradient(cx, cy, 1, cx, cy, fbRad);
+    fbGrad.addColorStop(0, "#ffffff");
+    fbGrad.addColorStop(0.35, `rgb(${tr},${tg},${tb})`);
+    fbGrad.addColorStop(1, `rgba(${tr},${tg},${tb},0)`);
     ctxB.beginPath();
-    ctxB.arc(cx, cy, R_fb, 0, TWO_PI);
+    ctxB.arc(cx, cy, fbRad, 0, TWO_PI);
     ctxB.fillStyle = fbGrad;
     ctxB.fill();
 
-    // Render Curved Magnetic Tracks & Neutral Rays + Calorimeter Flashes & Sample Hit Points
+    // Render all created particle tracks (curved magnetic arcs for charged, straight dashed for neutral)
     const ev = state.lastCollisionEvent;
+    const animProg = Math.min(1.0, state.collisionTimePost / 0.45);
     state.renderedDetectorTracks = [];
-
-    const sampleArcPts = (arcCx, arcCy, radPx, a0, a1, ccw, nSamples = 14) => {
-      const pts = [];
-      let delta = a1 - a0;
-      if (!ccw && delta < 0) delta += TWO_PI;
-      if (ccw && delta > 0) delta -= TWO_PI;
-      for (let s = 0; s <= nSamples; s++) {
-        const f = (s / nSamples) * trackProg;
-        const ang = a0 + delta * f;
-        pts.push({ x: arcCx + radPx * Math.cos(ang), y: arcCy + radPx * Math.sin(ang) });
-      }
-      return pts;
-    };
 
     for (let idx = 0; idx < ev.createdList.length; idx++) {
       const item = ev.createdList[idx];
-      const tr = buildDetectorTrack(item, item.def, pxPerM);
-      if (tr.type === "INVISIBLE") continue;
-      const isHi = idx === state.highlightedTrackIdx;
-      const pts = [];
+      const trk = buildDetectorTrack(item, item.def, pxPerM);
+      if (trk.type === "INVISIBLE") continue;
 
-      if (tr.type === "NEUTRAL_RAY") {
-        const xEnd = cx + tr.x1_m * pxPerM * trackProg;
-        const yEnd = cy - tr.y1_m * pxPerM * trackProg;
+      const isHighlighted = idx === state.highlightedTrackIdx;
+      const samplePts = [];
+
+      if (trk.type === "NEUTRAL_RAY") {
+        const xEnd = cx + trk.x1_m * pxPerM * animProg;
+        const yEnd = cy - trk.y1_m * pxPerM * animProg;
+        for (let s = 1; s <= 10; s++) {
+          const f = s / 10;
+          samplePts.push({ x: cx + (xEnd - cx) * f, y: cy + (yEnd - cy) * f });
+        }
         ctxB.save();
-        ctxB.setLineDash([4, 4]);
+        ctxB.setLineDash([5, 5]);
         ctxB.beginPath();
         ctxB.moveTo(cx, cy);
         ctxB.lineTo(xEnd, yEnd);
-        ctxB.strokeStyle = isHi ? "#ffffff" : (tr.calLayer === "ECAL" ? "#fef08a" : "#fbbf24");
-        ctxB.lineWidth = isHi ? 3.5 : 1.5;
+        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.calLayer === "ECAL" ? "#fef08a" : "#fb923c");
+        ctxB.lineWidth = isHighlighted ? 3.5 : 1.7;
         ctxB.stroke();
         ctxB.restore();
+      } else if (trk.type === "CHARGED_STRAIGHT_STIFF") {
+        const xEnd = cx + trk.x1_m * pxPerM * animProg;
+        const yEnd = cy - trk.y1_m * pxPerM * animProg;
         for (let s = 1; s <= 10; s++) {
-          const f = (s / 10) * trackProg;
-          pts.push({ x: cx + tr.x1_m * pxPerM * f, y: cy - tr.y1_m * pxPerM * f });
+          const f = s / 10;
+          samplePts.push({ x: cx + (xEnd - cx) * f, y: cy + (yEnd - cy) * f });
         }
-      } else if (tr.type === "CHARGED_STRAIGHT_STIFF") {
-        const xEnd = cx + tr.x1_m * pxPerM * trackProg;
-        const yEnd = cy - tr.y1_m * pxPerM * trackProg;
         ctxB.beginPath();
         ctxB.moveTo(cx, cy);
         ctxB.lineTo(xEnd, yEnd);
-        ctxB.strokeStyle = isHi ? "#ffffff" : (tr.isGoldFusion ? "#fde047" : (tr.charge_e > 0 ? "#38bdf8" : "#f472b6"));
-        ctxB.lineWidth = isHi ? 4.0 : (tr.isGoldFusion ? 3.5 : 1.8);
+        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
+        ctxB.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.5 : 2.1);
         ctxB.stroke();
-        for (let s = 1; s <= 10; s++) {
-          const f = (s / 10) * trackProg;
-          pts.push({ x: cx + tr.x1_m * pxPerM * f, y: cy - tr.y1_m * pxPerM * f });
+      } else if (trk.type === "CHARGED_ARC" || trk.type === "CHARGED_CURLER") {
+        const arcEnd = trk.canvasStart + (trk.canvasEnd - trk.canvasStart) * animProg;
+        const acx = cx + trk.xc * pxPerM;
+        const acy = cy - trk.yc * pxPerM;
+        const ar = trk.r * pxPerM;
+        for (let s = 1; s <= 12; s++) {
+          const ang = trk.canvasStart + (arcEnd - trk.canvasStart) * (s / 12);
+          samplePts.push({ x: acx + ar * Math.cos(ang), y: acy + ar * Math.sin(ang) });
         }
-      } else if (tr.type === "CHARGED_CURLER" || tr.type === "CHARGED_ARC") {
-        const arcCx = cx + tr.xc * pxPerM, arcCy = cy - tr.yc * pxPerM, radPx = tr.r * pxPerM;
-        let dAng = tr.canvasEnd - tr.canvasStart;
-        const endNow = tr.canvasStart + dAng * trackProg;
+        ctxB.save();
+        if (trk.isGoldFusion) {
+          ctxB.shadowColor = "#f59e0b";
+          ctxB.shadowBlur = 12;
+        }
         ctxB.beginPath();
-        ctxB.arc(arcCx, arcCy, radPx, tr.canvasStart, endNow, tr.ccw);
-        ctxB.strokeStyle = isHi ? "#ffffff" : (tr.isGoldFusion ? "#fde047" : (tr.charge_e > 0 ? "#38bdf8" : "#f472b6"));
-        ctxB.lineWidth = isHi ? 4.0 : (tr.isGoldFusion ? 3.5 : 1.8);
+        ctxB.arc(acx, acy, ar, trk.canvasStart, arcEnd, trk.ccw);
+        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
+        ctxB.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.6 : 2.1);
         ctxB.stroke();
-        pts.push(...sampleArcPts(arcCx, arcCy, radPx, tr.canvasStart, tr.canvasEnd, tr.ccw));
-      } else if (tr.type === "MUON_SCURVE") {
-        const inProg = Math.min(1.0, trackProg * 1.8);
-        const outProg = Math.max(0.0, (trackProg - 0.55) / 0.45);
-        const iCx = cx + tr.inner.xc * pxPerM, iCy = cy - tr.inner.yc * pxPerM, iR = tr.inner.r * pxPerM;
-        const iEnd = tr.inner.canvasStart + (tr.inner.canvasEnd - tr.inner.canvasStart) * inProg;
+        ctxB.restore();
+      } else if (trk.type === "MUON_SCURVE") {
+        const acx1 = cx + trk.inner.xc * pxPerM, acy1 = cy - trk.inner.yc * pxPerM, ar1 = trk.inner.r * pxPerM;
+        const acx2 = cx + trk.outer.xc * pxPerM, acy2 = cy - trk.outer.yc * pxPerM, ar2 = trk.outer.r * pxPerM;
+        for (let s = 1; s <= 7; s++) {
+          const ang = trk.inner.canvasStart + (trk.inner.canvasEnd - trk.inner.canvasStart) * (s / 7);
+          samplePts.push({ x: acx1 + ar1 * Math.cos(ang), y: acy1 + ar1 * Math.sin(ang) });
+        }
+        for (let s = 1; s <= 7; s++) {
+          const ang = trk.outer.canvasStart + (trk.outer.canvasEnd - trk.outer.canvasStart) * (s / 7);
+          samplePts.push({ x: acx2 + ar2 * Math.cos(ang), y: acy2 + ar2 * Math.sin(ang) });
+        }
         ctxB.beginPath();
-        ctxB.arc(iCx, iCy, iR, tr.inner.canvasStart, iEnd, tr.inner.ccw);
-        ctxB.strokeStyle = isHi ? "#ffffff" : "#c084fc";
-        ctxB.lineWidth = isHi ? 3.8 : 2.1;
+        ctxB.arc(acx1, acy1, ar1, trk.inner.canvasStart, trk.inner.canvasEnd, trk.inner.ccw);
+        ctxB.strokeStyle = isHighlighted ? "#ffffff" : "#c084fc";
+        ctxB.lineWidth = isHighlighted ? 4.0 : 2.3;
         ctxB.stroke();
-        pts.push(...sampleArcPts(iCx, iCy, iR, tr.inner.canvasStart, tr.inner.canvasEnd, tr.inner.ccw, 8));
-
-        if (outProg > 0) {
-          const oCx = cx + tr.outer.xc * pxPerM, oCy = cy - tr.outer.yc * pxPerM, oR = tr.outer.r * pxPerM;
-          const oEnd = tr.outer.canvasStart + (tr.outer.canvasEnd - tr.outer.canvasStart) * outProg;
+        if (animProg > 0.5) {
           ctxB.beginPath();
-          ctxB.arc(oCx, oCy, oR, tr.outer.canvasStart, oEnd, tr.outer.ccw);
-          ctxB.strokeStyle = isHi ? "#ffffff" : "#c084fc";
-          ctxB.lineWidth = isHi ? 3.8 : 2.1;
+          ctxB.arc(acx2, acy2, ar2, trk.outer.canvasStart, trk.outer.canvasEnd, trk.outer.ccw);
+          ctxB.strokeStyle = isHighlighted ? "#ffffff" : "#e879f9";
+          ctxB.lineWidth = isHighlighted ? 4.0 : 2.3;
           ctxB.stroke();
-          pts.push(...sampleArcPts(oCx, oCy, oR, tr.outer.canvasStart, tr.outer.canvasEnd, tr.outer.ccw, 8));
         }
       }
 
-      // Calorimeter Shower Flashes
-      if (trackProg > 0.7 && (tr.calLayer === "ECAL" || tr.calLayer === "HCAL")) {
-        const isECAL = tr.calLayer === "ECAL";
-        const rIn = (isECAL ? DETECTOR_RADII_M.ecalIn : DETECTOR_RADII_M.hcalIn) * pxPerM;
-        const rOut = (isECAL ? DETECTOR_RADII_M.ecalOut : DETECTOR_RADII_M.hcalOut) * pxPerM;
-        const dPhi = isECAL ? 0.045 : 0.075;
-        const cPhi = -tr.hitPhi;
+      // Calorimeter energy tower flash
+      if (animProg >= 0.85 && (trk.calLayer === "ECAL" || trk.calLayer === "HCAL")) {
+        const rBase = trk.calLayer === "ECAL" ? DETECTOR_RADII_M.ecalIn : DETECTOR_RADII_M.hcalIn;
+        const rTop = rBase + (trk.calLayer === "ECAL" ? 0.42 : 0.95);
+        const phi = -trk.hitPhi;
+        const dPhi = 0.045;
+        samplePts.push({
+          x: cx + ((rBase + rTop) * 0.5 * pxPerM) * Math.cos(phi),
+          y: cy + ((rBase + rTop) * 0.5 * pxPerM) * Math.sin(phi)
+        });
         ctxB.beginPath();
-        ctxB.arc(cx, cy, rOut, cPhi - dPhi, cPhi + dPhi);
-        ctxB.arc(cx, cy, rIn, cPhi + dPhi, cPhi - dPhi, true);
+        ctxB.arc(cx, cy, rTop * pxPerM, phi - dPhi, phi + dPhi);
+        ctxB.arc(cx, cy, rBase * pxPerM, phi + dPhi, phi - dPhi, true);
         ctxB.closePath();
-        ctxB.fillStyle = isHi ? "#ffffff" : (isECAL ? "rgba(254, 240, 138, 0.82)" : "rgba(251, 113, 133, 0.76)");
+        ctxB.fillStyle = trk.calLayer === "ECAL" ? "rgba(250, 204, 21, 0.82)" : "rgba(244, 63, 94, 0.78)";
         ctxB.fill();
-        const rMid = 0.5 * (rIn + rOut);
-        pts.push({ x: cx + rMid * Math.cos(cPhi), y: cy + rMid * Math.sin(cPhi) });
       }
 
       state.renderedDetectorTracks.push({
         idx,
+        pts: samplePts,
         def: item.def,
         particle: item,
-        pts
+        trk
       });
     }
 
-    // 0.35-Second Radial Collision Impact Flash & Shockwave Ring over the 4-Layer Detector
-    if (tPost < 0.35) {
-      const flashAlpha = Math.pow(1.0 - tPost / 0.35, 1.6);
-      const glowRadius = 140.0 * (0.4 + tPost * 2.5);
-      const flashGrad = ctxB.createRadialGradient(cx, cy, 1, cx, cy, glowRadius);
-      flashGrad.addColorStop(0.0, `rgba(255, 252, 230, ${flashAlpha})`);
-      flashGrad.addColorStop(0.45, `rgba(56, 189, 248, ${flashAlpha * 0.4})`);
-      flashGrad.addColorStop(1.0, "rgba(56, 189, 248, 0)");
+    // 0.35-Second Collision Impact Flash & Shockwave Ring over the 4-layer detector diagram
+    const detectorTime = state.collisionTimePost;
+    if (detectorTime < 0.35) {
+      const flashAlpha = Math.pow(1.0 - detectorTime / 0.35, 1.6);
+      const glowRadius = 140.0 * (0.4 + detectorTime * 2.5);
+      ctxB.save();
+      const impactGrad = ctxB.createRadialGradient(cx, cy, 1, cx, cy, glowRadius);
+      impactGrad.addColorStop(0, `rgba(255, 252, 230, ${flashAlpha.toFixed(3)})`);
+      impactGrad.addColorStop(0.45, `rgba(56, 189, 248, ${(flashAlpha * 0.4).toFixed(3)})`);
+      impactGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctxB.fillStyle = impactGrad;
       ctxB.beginPath();
       ctxB.arc(cx, cy, glowRadius, 0, TWO_PI);
-      ctxB.fillStyle = flashGrad;
       ctxB.fill();
 
       ctxB.beginPath();
-      ctxB.arc(cx, cy, tPost * 850.0, 0, TWO_PI);
-      ctxB.strokeStyle = `rgba(253, 224, 71, ${flashAlpha * 0.85})`;
+      ctxB.arc(cx, cy, detectorTime * 850.0, 0, TWO_PI);
+      ctxB.strokeStyle = `rgba(253, 224, 71, ${(flashAlpha * 0.85).toFixed(3)})`;
       ctxB.lineWidth = Math.max(0.5, 3.0 * flashAlpha);
       ctxB.stroke();
       ctxB.globalAlpha = 1.0;
+      ctxB.restore();
     }
 
     ctxB.restore();
     return;
   }
 
-  // Hide Replay button outside Phase 3 detector view & toggle Nuclear Transmutation Pill
-  btnReplay.classList.add("hidden");
-  const transmutePill = document.getElementById("transmutePillVpB");
-  if (state.appMode === "acceleration" && state.nuclearBroken && state.transmutationInfo) {
-    document.getElementById("transmutePillText").textContent = state.transmutationInfo.pillText;
-    transmutePill.classList.remove("hidden");
-  } else {
-    transmutePill.classList.add("hidden");
-  }
-
-  // Acceleration Mode OR Colliding Mode Phase 1: Smooth Dark-Blue to Bright-Red Thermal Map Background
-  canvasB.style.cursor = "default";
-  document.getElementById("titleVpB").textContent = state.appMode === "colliding"
-    ? "VIEWPORT B — Incoming Beams & Thermal Map (Pre-Collision)"
-    : "VIEWPORT B — Comoving Beam & Thermal Map";
-
-  const [rT, gT, bT] = tel.thermalRGB;
-  const bgGrad = ctxB.createLinearGradient(0, 0, w, h);
-  bgGrad.addColorStop(0.0, "#0a1652");
-  bgGrad.addColorStop(0.55, `rgb(${Math.round(rT * 0.65)},${Math.round(gT * 0.65)},${Math.round(bT * 0.75)})`);
-  bgGrad.addColorStop(1.0, `rgb(${rT},${gT},${bT})`);
+  // CASE 2: SOFTENED DARK-BLUE-TO-WARM-RED THERMAL GRADIENT BACKGROUND (CAPPED AT 0.68 OPACITY OVER #090d16)
+  ctxB.fillStyle = "#090d16";
+  ctxB.fillRect(0, 0, w, h);
+  const bgGrad = ctxB.createRadialGradient(cx, cy, 15, cx, cy, Math.max(w, h) * 0.72);
+  bgGrad.addColorStop(0, `rgba(${tr},${tg},${tb},0.68)`);
+  bgGrad.addColorStop(0.62, `rgba(${Math.round(tr*0.55)},${Math.round(tg*0.55)},${Math.round(tb*0.65)},0.42)`);
+  bgGrad.addColorStop(1, "rgba(9, 13, 22, 0.95)");
   ctxB.fillStyle = bgGrad;
   ctxB.fillRect(0, 0, w, h);
 
-  // Horizontal vacuum chamber wall guides
-  const pipeHalf = h * 0.36;
+  // Horizontal reference orbit line
   ctxB.strokeStyle = "rgba(255, 255, 255, 0.22)";
-  ctxB.lineWidth = 2;
-  ctxB.beginPath();
-  ctxB.moveTo(0, cy - pipeHalf); ctxB.lineTo(w, cy - pipeHalf);
-  ctxB.moveTo(0, cy + pipeHalf); ctxB.lineTo(w, cy + pipeHalf);
-  ctxB.stroke();
-
-  // Center design orbit dashed axis
-  ctxB.save();
   ctxB.setLineDash([6, 6]);
-  ctxB.strokeStyle = "rgba(255, 255, 255, 0.18)";
   ctxB.beginPath();
-  ctxB.moveTo(0, cy); ctxB.lineTo(w, cy);
+  ctxB.moveTo(0, cy);
+  ctxB.lineTo(w, cy);
   ctxB.stroke();
-  ctxB.restore();
+  ctxB.setLineDash([]);
 
-  // Colliding Mode Phase 1: Two incoming beams/spheres approaching from left and right
+  // COLLIDING MODE PHASE 1: COUNTER-PROPAGATING BEAMS APPROACHING ON THERMAL MAP
   if (state.appMode === "colliding") {
+    document.getElementById("titleVpB").textContent = "VIEWPORT B — Pre-Collision Beam Ramp & Thermal Map";
     const spA = getSpeciesById(state.projAId);
     const spB = getSpeciesById(state.projBId);
-    const etaT = Math.max(0.05, sliderToTargetEta(state.goalSpeedSlider));
+    const etaT = Math.max(0.01, sliderToTargetEta(state.goalSpeedSlider));
     const prog = Math.min(0.92, state.eta / etaT);
     const xA = w * (0.14 + 0.32 * prog);
     const xB = state.colliderGeo === "FIXED_TARGET" ? cx : w * (0.86 - 0.32 * prog);
-    const lorentzContract = Math.max(0.18, 1.0 / Math.pow(tel.kin.gamma, 0.35));
 
-    // Draw Projectile A (Left -> Right)
-    ctxB.save();
-    ctxB.translate(xA, cy);
-    ctxB.scale(lorentzContract, 1.0);
     ctxB.beginPath();
-    ctxB.arc(0, 0, 22, 0, TWO_PI);
-    ctxB.fillStyle = spA.color || "#38bdf8";
+    ctxB.arc(xA, cy, 16, 0, TWO_PI);
+    ctxB.fillStyle = "#38bdf8";
+    ctxB.shadowColor = "#38bdf8";
+    ctxB.shadowBlur = 18;
     ctxB.fill();
-    ctxB.lineWidth = 2;
-    ctxB.strokeStyle = "#fff";
-    ctxB.stroke();
-    ctxB.restore();
-    ctxB.fillStyle = "#fff";
-    ctxB.font = "700 11px monospace";
+    ctxB.shadowBlur = 0;
+    ctxB.fillStyle = "#ffffff";
+    ctxB.font = "700 11.5px monospace";
     ctxB.textAlign = "center";
-    ctxB.fillText(`${spA.symbol} →`, xA, cy - 30);
+    ctxB.fillText(`Beam A: ${spA.symbol} →`, xA, cy - 24);
 
-    // Draw Target/Projectile B (Right -> Left or Stationary)
-    ctxB.save();
-    ctxB.translate(xB, cy);
-    if (state.colliderGeo === "HEAD_ON") ctxB.scale(lorentzContract, 1.0);
     ctxB.beginPath();
-    ctxB.arc(0, 0, 22, 0, TWO_PI);
-    ctxB.fillStyle = spB.color || "#f472b6";
+    ctxB.arc(xB, cy, 16, 0, TWO_PI);
+    ctxB.fillStyle = "#f472b6";
+    ctxB.shadowColor = "#f472b6";
+    ctxB.shadowBlur = 18;
     ctxB.fill();
-    ctxB.lineWidth = 2;
-    ctxB.strokeStyle = "#fff";
-    ctxB.stroke();
-    ctxB.restore();
-    ctxB.fillStyle = "#fff";
-    ctxB.fillText(state.colliderGeo === "FIXED_TARGET" ? `[${spB.symbol} Target]` : `← ${spB.symbol}`, xB, cy - 30);
+    ctxB.shadowBlur = 0;
+    ctxB.fillStyle = "#ffffff";
+    ctxB.fillText(state.colliderGeo === "FIXED_TARGET" ? `Target B: ${spB.symbol} (IP1)` : `← Beam B: ${spB.symbol}`, xB, cy + 32);
 
     ctxB.restore();
     return;
   }
 
-  // Precompute comoving particle coordinates or material oval geometry for accurate spark origins
-  const isParticleMode = state.subMode === "particle_beam";
-  const N = state.particleN;
-  const compFactor = Math.max(0.015, 1.0 / (1.0 + 3.2 * Math.pow(tel.kin.u, 0.68)));
-  const maxSpreadY = pipeHalf * 0.82 * compFactor;
-  const maxSpreadX = w * 0.38 * Math.max(0.28, Math.pow(compFactor, 0.25));
+  // CASE 3: ACCELERATION MODE (PARTICLE BEAM OR MATERIAL SPHERE)
+  document.getElementById("titleVpB").textContent = "VIEWPORT B — Comoving Beam & Thermal Map";
 
-  const baseR = Math.min(w, h) * 0.14;
-  const stretchX = 1.0 + Math.min(2.2, tel.tidalStrain * 1.4 + Math.log10(1.0 + tel.kin.u) * 0.28);
-  const compressY = 1.0 / Math.sqrt(stretchX);
-  const rx = baseR * stretchX;
-  const ry = baseR * compressY;
-
-  if (isParticleMode && state.running) {
+  // Precompute active beam particle screen coordinates in Particle Mode so sparks originate directly from active particles
+  let activeBeamPositions = null;
+  if (state.subMode === "particle_beam") {
+    const N = Math.max(1, Math.min(1000, state.particleN));
+    const rawDamp = Math.sqrt(tel.eps_geom / (tel.sp.norm_emit || 2.0e-6));
+    const adDamp = 1.0 / Math.sqrt(Math.max(1.0, tel.kin.u));
+    // Clamp ultra-relativistic electron quantum-excitation (Sands recoil) spread to at most 22% of injection height
+    const dampFactor = !tel.sp.is_hadron
+      ? Math.max(0.025, Math.min(Math.max(adDamp, 0.22), rawDamp))
+      : Math.max(0.02, rawDamp);
+    const cloudRx = Math.min(w * 0.38, 120 * Math.pow(dampFactor, 0.35));
+    const cloudRy = Math.max(1.5, Math.min(h * 0.36, 95 * dampFactor));
+    const tSec = state.visClockSec;
+    activeBeamPositions = new Array(N);
     for (let i = 0; i < N; i++) {
-      const p = state.bunchParticles[i];
-      p.phase += p.freq * dt * (1.0 + 2.0 * tel.kin.beta);
+      if (N === 1) {
+        activeBeamPositions[0] = { x: cx, y: cy };
+      } else {
+        const p = state.bunchParticles[i];
+        const px = cx + p.zOff * cloudRx * Math.cos(tSec * 0.9 + p.phase);
+        const py = cy + p.yAmp * cloudRy * Math.sin(tSec * p.freq + p.phase);
+        activeBeamPositions[i] = { x: px, y: py };
+      }
     }
   }
 
-  // Scale spark cap & spawn probability with N in Particle Mode or relativistic/thermal load in Material Mode
-  let maxSparks = 3;
+  // Spawn & animate visual secondary emission sparks (scaled with N in Particle Mode)
+  let maxSparks = 45;
   let spawnProb = 0.0;
-  if (isParticleMode) {
-    const nFrac = Math.pow((N - 1) / 999, 0.6);
-    maxSparks = Math.max(3, Math.round(3 + 62 * nFrac));
-    spawnProb = tel.kin.beta * (0.045 + 0.82 * nFrac);
+  if (state.subMode === "particle_beam") {
+    const N = Math.max(1, Math.min(1000, state.particleN));
+    maxSparks = N === 1 ? 3 : Math.max(3, Math.round(3 + 62 * Math.pow((N - 1) / 999, 0.6)));
+    if (state.secondarySparks.length > maxSparks) {
+      state.secondarySparks.splice(0, state.secondarySparks.length - maxSparks);
+    }
+    const baseRate = 0.045 + 0.80 * Math.pow((N - 1) / 999, 0.65);
+    const speedFactor = Math.min(1.35, 0.35 + 0.45 * Math.log10(1.0 + tel.kin.u));
+    spawnProb = baseRate * speedFactor;
   } else {
-    const matLoad = Math.min(1.0, 0.25 * Math.log10(1.0 + tel.kin.u) + 0.45 * tel.thermalIdx + 0.30 * Math.min(1.0, tel.tidalStrain));
-    maxSparks = Math.round(12 + 48 * matLoad);
-    spawnProb = Math.min(0.88, tel.kin.beta * (0.22 + 0.65 * matLoad));
+    maxSparks = Math.min(60, Math.max(12, Math.round(12 + 16 * Math.log10(1.0 + tel.kin.u) + 18 * tel.tidalStrain + 10 * tel.thermalIdx)));
+    if (state.secondarySparks.length > maxSparks) {
+      state.secondarySparks.splice(0, state.secondarySparks.length - maxSparks);
+    }
+    spawnProb = Math.min(0.85, 0.18 + 0.25 * Math.log10(1.0 + tel.kin.u) + 0.30 * tel.tidalStrain);
   }
 
-  // Immediately trim oldest sparks if user lowers N or maxSparks drops
-  if (state.secondarySparks.length > maxSparks) {
-    state.secondarySparks.splice(0, state.secondarySparks.length - maxSparks);
-  }
-
-  // Spawn & animate clean visual secondary emission sparks (streaks & dots without floating text labels)
   if (state.running && tel.kin.beta > 0.05 && state.secondarySparks.length < maxSparks && Math.random() < spawnProb) {
-    const types = [
-      { sym: "γ_sync", col: "56, 189, 248" },
-      { sym: "e⁻_δ", col: "103, 232, 249" },
-      { sym: "γ_brem", col: "254, 240, 138" }
-    ];
-    if (tel.eps_c_eV >= 4.5) types.push({ sym: "e⁻_PE", col: "34, 211, 238" });
-    if (tel.kin.gamma >= 3.0) types.push({ sym: "e⁺e⁻", col: "244, 114, 182" });
-    if (tel.kin.beta >= 0.18) types.push({ sym: "n", col: "251, 191, 36" });
-    if (tel.kin.beta >= 0.64 && tel.sp.is_hadron) types.push({ sym: "π±/μ±", col: "251, 113, 133" });
-    const chosen = types[Math.floor(Math.random() * types.length)];
-
-    let spawnX = cx, spawnY = cy;
-    if (isParticleMode) {
-      const pIdx = Math.floor(Math.random() * N);
-      const p = state.bunchParticles[pIdx];
-      spawnX = cx + p.zOff * maxSpreadX;
-      spawnY = cy + Math.sin(p.phase) * p.yAmp * maxSpreadY;
-    } else {
-      const sAng = Math.random() * TWO_PI;
-      const sRad = 0.35 + 0.65 * Math.sqrt(Math.random());
-      spawnX = cx + Math.cos(sAng) * rx * sRad;
-      spawnY = cy + Math.sin(sAng) * ry * sRad;
-    }
-
-    state.secondarySparks.push({
-      x: spawnX,
-      y: spawnY,
-      vx: 70 + Math.random() * 140,
-      vy: (Math.random() - 0.5) * 110,
-      col: chosen.col,
-      life: 1.0
+    const activeSet = SECONDARY_EMISSIONS.filter(e => {
+      if (e.mat_only && state.subMode !== "material_sphere") return false;
+      if (e.hadron_only && !tel.sp.is_hadron && state.subMode === "particle_beam") return false;
+      if (e.eps_c_th && tel.eps_c_eV < e.eps_c_th) return false;
+      return tel.kin.beta >= (e.beta_th || 0.05) && tel.kin.gamma >= (e.gamma_th || 1.0);
     });
-  }
-  for (let i = state.secondarySparks.length - 1; i >= 0; i--) {
-    const s = state.secondarySparks[i];
-    if (state.running) {
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      s.life -= dt * 1.4;
+    if (activeSet.length > 0) {
+      const pick = activeSet[Math.floor(Math.random() * activeSet.length)];
+      const ang = (Math.random() - 0.5) * 1.1;
+      const spd = 140 + Math.random() * 190;
+      let startX = cx, startY = cy;
+      if (state.subMode === "particle_beam" && activeBeamPositions && activeBeamPositions.length > 0) {
+        const originPt = activeBeamPositions[Math.floor(Math.random() * activeBeamPositions.length)];
+        startX = originPt.x;
+        startY = originPt.y;
+      } else if (state.subMode === "material_sphere") {
+        const baseR = Math.min(w, h) * 0.14;
+        const stX = 1.0 + Math.min(2.2, tel.tidalStrain * 1.4 + Math.log10(1.0 + tel.kin.u) * 0.28);
+        const cmY = 1.0 / Math.sqrt(stX);
+        const sAng = Math.random() * TWO_PI;
+        const sRad = 0.35 + 0.65 * Math.random();
+        startX = cx + Math.cos(sAng) * baseR * stX * sRad;
+        startY = cy + Math.sin(sAng) * baseR * cmY * sRad;
+      }
+      state.secondarySparks.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(ang) * spd * (pick.q === 0 ? 1.3 : 0.8),
+        vy: Math.sin(ang) * spd + (pick.q !== 0 ? pick.q * 45 : 0),
+        color: pick.color,
+        life: 1.0
+      });
     }
-    if (s.life <= 0) {
+  }
+
+  for (let i = state.secondarySparks.length - 1; i >= 0; i--) {
+    const spk = state.secondarySparks[i];
+    if (state.running) {
+      spk.x += spk.vx * dt;
+      spk.y += spk.vy * dt;
+      spk.life -= dt * 1.3;
+    }
+    if (spk.life <= 0) {
       state.secondarySparks.splice(i, 1);
       continue;
     }
-    const rgb = s.col || "254, 240, 138";
-    ctxB.strokeStyle = `rgba(${rgb}, ${s.life})`;
-    ctxB.lineWidth = 1.6;
+    ctxB.save();
+    ctxB.globalAlpha = Math.max(0, spk.life);
+    ctxB.strokeStyle = spk.color;
+    ctxB.lineWidth = 1.8;
     ctxB.beginPath();
-    ctxB.moveTo(s.x, s.y);
-    ctxB.lineTo(s.x - s.vx * 0.06, s.y - s.vy * 0.06);
+    ctxB.moveTo(spk.x, spk.y);
+    ctxB.lineTo(spk.x - spk.vx * 0.045, spk.y - spk.vy * 0.045);
     ctxB.stroke();
+    ctxB.fillStyle = spk.color;
     ctxB.beginPath();
-    ctxB.arc(s.x, s.y, 1.9, 0, TWO_PI);
-    ctxB.fillStyle = `rgba(255, 255, 255, ${s.life})`;
+    ctxB.arc(spk.x, spk.y, 2.2, 0, TWO_PI);
     ctxB.fill();
+    ctxB.restore();
   }
 
-  // Acceleration Sub-Mode 1: Particle Beam Cloud -> Tight Single-File Line
-  if (isParticleMode) {
+  if (state.subMode === "particle_beam") {
+    // Render N particles compressing from Maxwell-Boltzmann / betatron cloud into tight single-file line
+    const N = activeBeamPositions ? activeBeamPositions.length : state.particleN;
+    const isHeBroken = state.nuclearBroken && (tel.sp.Z === 2);
     for (let i = 0; i < N; i++) {
-      const p = state.bunchParticles[i];
-      const px = cx + p.zOff * maxSpreadX;
-      const py = cy + Math.sin(p.phase) * p.yAmp * maxSpreadY;
+      const pt = activeBeamPositions[i];
+      const rDot = isHeBroken ? 3.4 : (tel.sp.dot_px || 2.8);
       ctxB.beginPath();
-      ctxB.arc(px, py, tel.sp.dot_px || 2.6, 0, TWO_PI);
-      if (state.nuclearBroken && state.transmutationInfo) {
-        // Helium-4 / light nucleus broken into Sky-Blue Protons (p+) & Emerald Neutrons (n)
+      ctxB.arc(pt.x, pt.y, rDot, 0, TWO_PI);
+      if (isHeBroken) {
         ctxB.fillStyle = (i % 2 === 0) ? "#38bdf8" : "#34d399";
+        ctxB.fill();
       } else {
         ctxB.fillStyle = tel.sp.color || "#38bdf8";
+        ctxB.fill();
       }
-      ctxB.fill();
     }
   } else {
-    // Acceleration Sub-Mode 2: Unified Deformable Material Oval (Intact & Ionized Plasma Envelope with Shards)
-    // Always draw one unified glowing horizontal oval at (cx, cy)
-    const coreAccent = (state.nuclearBroken && state.transmutationInfo && state.transmutationInfo.coreColor)
-      ? state.transmutationInfo.coreColor
-      : null;
-    ctxB.save();
-    ctxB.translate(cx, cy);
-    ctxB.scale(stretchX, compressY);
+    // Material Sphere Mode: Single unified horizontal oval centered at (cx, cy) before & after breakup
+    const baseR = Math.min(w, h) * 0.14;
+    const stretchX = 1.0 + Math.min(2.2, tel.tidalStrain * 1.4 + Math.log10(1.0 + tel.kin.u) * 0.28);
+    const compressY = 1.0 / Math.sqrt(stretchX);
+    const rx = baseR * stretchX;
+    const ry = baseR * compressY;
+
+    const nucStage = state.activeNuclide ? state.activeNuclide.stage : 0;
+    const isGoldTransmuted = state.nuclearBroken && state.transmutationInfo && state.transmutationInfo.isGold;
+    const isStage2Plat = state.nuclearBroken && nucStage === 2;
+    const isStage3Frag = state.nuclearBroken && nucStage === 3;
+    const isStage4Nucleon = state.nuclearBroken && nucStage === 4;
+
+    let envStrokeColor = "#fb923c";
+    if (isGoldTransmuted) envStrokeColor = "#fde047";
+    else if (isStage2Plat) envStrokeColor = "#e2e8f0";
+    else if (isStage3Frag) envStrokeColor = "#fb923c";
+    else if (isStage4Nucleon) envStrokeColor = "#38bdf8";
+
     if (!state.fragmented) {
-      const sphGrad = ctxB.createRadialGradient(-baseR * 0.25, -baseR * 0.25, 3, 0, 0, baseR);
+      const sphGrad = ctxB.createRadialGradient(cx - rx * 0.2, cy - ry * 0.2, 2, cx, cy, Math.max(rx, ry));
       sphGrad.addColorStop(0, "#ffffff");
-      sphGrad.addColorStop(0.45, tel.sp.color || "#38bdf8");
-      sphGrad.addColorStop(1, `rgb(${rT},${gT},${bT})`);
+      sphGrad.addColorStop(0.5, tel.sp.color || "#38bdf8");
+      sphGrad.addColorStop(1, `rgb(${tr},${tg},${tb})`);
+
       ctxB.beginPath();
-      ctxB.arc(0, 0, baseR, 0, TWO_PI);
+      ctxB.ellipse(cx, cy, rx, ry, 0, 0, TWO_PI);
       ctxB.fillStyle = sphGrad;
       ctxB.fill();
-      ctxB.lineWidth = 2;
       ctxB.strokeStyle = "#ffffff";
+      ctxB.lineWidth = 2;
       ctxB.stroke();
     } else {
-      // Semi-transparent ionized plasma envelope keeping the unified stretched oval shape
-      const envGrad = ctxB.createRadialGradient(0, 0, 3, 0, 0, baseR);
-      if (coreAccent === "#fde047") {
-        envGrad.addColorStop(0, "rgba(255, 251, 235, 0.45)");
-        envGrad.addColorStop(0.55, "rgba(253, 224, 71, 0.48)");
-        envGrad.addColorStop(1, "rgba(245, 158, 11, 0.18)");
-      } else if (coreAccent === "#e2e8f0") {
-        envGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
-        envGrad.addColorStop(0.55, "rgba(226, 232, 240, 0.45)");
-        envGrad.addColorStop(1, "rgba(148, 163, 184, 0.16)");
-      } else if (coreAccent === "#38bdf8") {
-        envGrad.addColorStop(0, "rgba(224, 242, 254, 0.38)");
-        envGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.36)");
-        envGrad.addColorStop(1, "rgba(52, 211, 153, 0.16)");
-      } else {
-        envGrad.addColorStop(0, `rgba(255, 255, 255, 0.28)`);
-        envGrad.addColorStop(0.55, `rgba(${rT}, ${gT}, ${bT}, 0.42)`);
-        envGrad.addColorStop(1, `rgba(${rT}, ${gT}, ${bT}, 0.14)`);
-      }
+      // Unified semi-transparent ionized plasma envelope at (cx, cy)
+      const envGrad = ctxB.createRadialGradient(cx, cy, 4, cx, cy, Math.max(rx, ry));
+      envGrad.addColorStop(0, "rgba(251, 146, 60, 0.24)");
+      envGrad.addColorStop(0.65, `rgba(${tr},${tg},${tb},0.18)`);
+      envGrad.addColorStop(1, "rgba(9, 13, 22, 0.06)");
+
+      ctxB.save();
       ctxB.beginPath();
-      ctxB.arc(0, 0, baseR, 0, TWO_PI);
+      ctxB.ellipse(cx, cy, rx, ry, 0, 0, TWO_PI);
       ctxB.fillStyle = envGrad;
       ctxB.fill();
-      ctxB.setLineDash([5, 4]);
+      ctxB.strokeStyle = envStrokeColor;
+      ctxB.globalAlpha = 0.72;
       ctxB.lineWidth = 1.5;
-      ctxB.strokeStyle = coreAccent || "rgba(255, 255, 255, 0.55)";
       ctxB.stroke();
-    }
-    ctxB.restore();
+      ctxB.restore();
 
-    // When fragmented, render the 30-40 glowing shards swirling inside that single (rx, ry) oval
-    if (state.fragmented) {
-      for (let idx = 0; idx < state.debrisShards.length; idx++) {
-        const sh = state.debrisShards[idx];
+      // 30-40 minimalistic luminous reddish-orange fragments swirling inside (rx, ry)
+      for (let sIdx = 0; sIdx < state.debrisShards.length; sIdx++) {
+        const sh = state.debrisShards[sIdx];
         const sx = cx + sh.dx;
         const sy = cy + sh.dy;
-        const localTherm = Math.max(0.15, Math.min(1.0, tel.thermalIdx + 0.14 * Math.sin(sh.phase)));
-        let [sr, sg, sb] = thermalIndexToRGB(localTherm);
-        if (sh.role === "proton") { sr = 56; sg = 189; sb = 248; }             // Sky-Blue p+ (#38bdf8)
-        else if (sh.role === "neutron") { sr = 52; sg = 211; sb = 153; }       // Emerald n (#34d399)
-        else if (sh.role === "gold") { sr = 253; sg = 224; sb = 71; }          // Stage 1 Metallic Gold (#fde047)
-        else if (sh.role === "platinum") { sr = 226; sg = 232; sb = 240; }     // Stage 2 Silver-Platinum (#e2e8f0)
-        else if (sh.role === "iron_cluster") { sr = 249; sg = 115; sb = 22; }  // Stage 3 Iron-56 Fragment (#f97316)
-        else if (sh.role === "alpha_cluster") { sr = 251; sg = 191; sb = 36; } // Stage 3 Alpha Cluster (#fbbf24)
+        const rShard = Math.max(2.4, sh.r);
+
+        let coreCol = "#fb923c";
+        let accentCol = "#f97316";
+        let glowCol = "rgba(249, 115, 22, 0.55)";
+
+        if (sh.role === "gold") {
+          coreCol = "#fde047";
+          accentCol = "#f59e0b";
+          glowCol = "rgba(250, 204, 21, 0.55)";
+        } else if (sh.role === "platinum") {
+          coreCol = "#e2e8f0";
+          accentCol = "#94a3b8";
+          glowCol = "rgba(226, 232, 240, 0.45)";
+        } else if (sh.role === "proton") {
+          coreCol = "#38bdf8";
+          accentCol = "#0284c7";
+          glowCol = "rgba(56, 189, 248, 0.55)";
+        } else if (sh.role === "neutron") {
+          coreCol = "#34d399";
+          accentCol = "#059669";
+          glowCol = "rgba(52, 211, 153, 0.55)";
+        }
 
         ctxB.save();
-        ctxB.translate(sx, sy);
-        ctxB.scale(1.25, 0.82);
+        ctxB.shadowBlur = 6;
+        ctxB.shadowColor = glowCol;
         ctxB.beginPath();
-        ctxB.arc(0, 0, sh.r * 1.55, 0, TWO_PI);
-        ctxB.fillStyle = `rgba(${sr},${sg},${sb},0.36)`;
+        ctxB.arc(sx, sy, rShard, 0, TWO_PI);
+        ctxB.fillStyle = coreCol;
         ctxB.fill();
-
-        ctxB.beginPath();
-        ctxB.arc(0, 0, sh.r, 0, TWO_PI);
-        ctxB.fillStyle = `rgb(${sr},${sg},${sb})`;
-        ctxB.fill();
-        ctxB.strokeStyle = "#ffffff";
+        ctxB.strokeStyle = accentCol;
         ctxB.lineWidth = 1.0;
         ctxB.stroke();
         ctxB.restore();
       }
     }
 
-    // Stripped electron corona motes orbiting the unified (rx, ry) oval
-    const eCount = Math.min(16, state.dynamicChargeE);
-    for (let k = 0; k < eCount; k++) {
-      const ang = (Date.now() * 0.003) + (k * TWO_PI / eCount);
-      const ex = cx + Math.cos(ang) * (rx + 10);
-      const ey = cy + Math.sin(ang) * (ry + 8);
-      ctxB.beginPath();
-      ctxB.arc(ex, ey, 2.2, 0, TWO_PI);
-      ctxB.fillStyle = "#38bdf8";
-      ctxB.fill();
-    }
-
-    // Compact centered badge above the oval (no wide clipping text)
-    ctxB.fillStyle = coreAccent || "#ffffff";
+    // Compact centered badge above the oval (Symbol | q = +Ne)
+    const activeSym = (state.nuclearBroken && state.transmutationInfo)
+      ? state.transmutationInfo.badgeLabel
+      : tel.sp.symbol;
+    const badgeStr = `${activeSym} | q = +${state.dynamicChargeE}e`;
     ctxB.font = "700 11.5px monospace";
+    const textW = ctxB.measureText(badgeStr).width;
+    const padX = 10;
+    const boxW = textW + padX * 2;
+    const boxH = 22;
+    const boxX = cx - boxW * 0.5;
+    const boxY = Math.max(8, cy - ry - 32);
+
+    ctxB.fillStyle = "rgba(6, 10, 18, 0.82)";
+    ctxB.strokeStyle = isGoldTransmuted ? "#fde047" : (tel.sp.color || "#38bdf8");
+    ctxB.lineWidth = isGoldTransmuted ? 1.8 : 1.2;
+    ctxB.beginPath();
+    ctxB.roundRect(boxX, boxY, boxW, boxH, 6);
+    ctxB.fill();
+    ctxB.stroke();
+
+    ctxB.fillStyle = isGoldTransmuted ? "#fde047" : "#f8fafc";
     ctxB.textAlign = "center";
-    const topLabel = (state.nuclearBroken && state.transmutationInfo)
-      ? `${state.transmutationInfo.badgeLabel} | q = +${state.dynamicChargeE}e`
-      : `${tel.sp.symbol} | q = +${state.dynamicChargeE}e`;
-    ctxB.fillText(topLabel, cx, Math.max(20, cy - ry - 16));
+    ctxB.textBaseline = "middle";
+    ctxB.fillText(badgeStr, cx, boxY + boxH * 0.5);
+    ctxB.textBaseline = "alphabetic";
   }
 
   ctxB.restore();
 }
 
 // =============================================================================
-// 9. LIVE TELEMETRY CARDS & SECONDARY EMISSION BADGE UPDATER
+// 9. TELEMETRY READOUTS & SECONDARY EMISSION BADGES UPDATER
 // =============================================================================
+function formatSI(val, unit) {
+  if (val === 0) return `0.00 ${unit}`;
+  const abs = Math.abs(val);
+  if (abs < 1e-3 || abs >= 1e6) return `${val.toExponential(2)} ${unit}`;
+  return `${val.toFixed(2)} ${unit}`;
+}
+
 function updateTelemetryUI(tel) {
-  // Card 1: Current Speed
-  const speedStr = tel.kin.delta < 1e-5
+  // Viewport Header Badges
+  document.getElementById("badgeVpA").textContent = `Dipole Field = ${tel.B_req >= 1e3 ? tel.B_req.toExponential(2) : tel.B_req.toFixed(3)} T${tel.magnetLimited ? " (16T LIMIT)" : ""}`;
+  document.getElementById("badgeVpB").textContent = `T = ${tel.tempK >= 1e5 ? tel.tempK.toExponential(2) : Math.round(tel.tempK).toLocaleString()} K`;
+
+  // Card 1: Current Speed (v, beta, gamma)
+  const betaStr = tel.kin.delta < 1e-5
     ? `1 - ${tel.kin.delta.toExponential(2)} c`
     : `${tel.kin.beta.toFixed(6)} c`;
-  document.getElementById("teleSpeedMain").textContent = speedStr;
-  document.getElementById("teleSpeedMs").textContent = `v = ${tel.kin.v.toExponential(3)} m/s`;
+  document.getElementById("teleSpeedMain").textContent = betaStr;
+  document.getElementById("teleSpeedMs").textContent = `v = ${(tel.kin.v).toExponential(3)} m/s`;
   document.getElementById("teleGamma").textContent = `γ = ${tel.kin.gamma >= 1e4 ? tel.kin.gamma.toExponential(2) : tel.kin.gamma.toFixed(4)}`;
 
   // Card 2: Orbital Revolution Rate
@@ -4525,69 +4933,68 @@ function updateTelemetryUI(tel) {
   document.getElementById("teleRpmTrue").textContent = `True: ${Math.round(tel.rpmPhys).toLocaleString()} RPM`;
   document.getElementById("teleHz").textContent = `f = ${tel.f_rev.toFixed(2)} Hz`;
 
-  // Card 3: Synchrotron Radiation OR Colliding Center-of-Mass Energy
-  if (state.appMode === "colliding") {
-    document.getElementById("teleCard3Lbl").textContent = "3. Center-of-Mass Energy (√s)";
+  // Card 3: Mode-adaptive (Synchrotron Radiation vs Center-of-Mass Energy & Multiplicity)
+  if (state.appMode === "acceleration") {
+    document.getElementById("teleCard3Lbl").textContent = "3. Synchrotron Radiation";
+    document.getElementById("teleCard3Main").textContent = formatSI(tel.P_total_W, "W");
+    document.getElementById("teleCard3Sub1").textContent = `${formatSI(tel.U0_total_eV, "eV/turn")}`;
+    document.getElementById("teleCard3Sub2").textContent = `Critical Photon = ${formatSI(tel.eps_c_eV, "eV")}`;
+  } else {
     const spA = getSpeciesById(state.projAId);
     const spB = getSpeciesById(state.projBId);
-    const cKin = computeCollisionKinematics(speciesMassMeV(spA), tel.kin.u, speciesMassMeV(spB), tel.kin.u, state.colliderGeo);
-    const sStr = cKin.sqrt_s >= 1e6
-      ? `${(cKin.sqrt_s / 1e6).toFixed(3)} TeV`
-      : cKin.sqrt_s >= 1e3
-      ? `${(cKin.sqrt_s / 1e3).toFixed(3)} GeV`
-      : `${cKin.sqrt_s.toFixed(2)} MeV`;
-    document.getElementById("teleCard3Main").textContent = sStr;
-    document.getElementById("teleCard3Sub1").textContent = `Available Energy = ${cKin.Q_cm.toExponential(2)} MeV`;
+    const cKin = computeCollisionKinematics(speciesMassMeV(spA), tel.kin.u, speciesMassMeV(spB), state.colliderGeo === "FIXED_TARGET" ? 0 : tel.kin.u, state.colliderGeo);
+    const sStr = cKin.sqrt_s >= 1e6 ? `${(cKin.sqrt_s / 1e6).toFixed(3)} TeV` : cKin.sqrt_s >= 1e3 ? `${(cKin.sqrt_s / 1e3).toFixed(3)} GeV` : `${cKin.sqrt_s.toFixed(2)} MeV`;
+    document.getElementById("teleCard3Lbl").textContent = "3. Center-of-Mass Energy (√s)";
+    document.getElementById("teleCard3Main").textContent = `√s = ${sStr}`;
+    document.getElementById("teleCard3Sub1").textContent = `Available Q = ${(cKin.Q_cm / 1e3).toFixed(2)} GeV`;
     const mult = state.lastCollisionEvent ? state.lastCollisionEvent.multiplicity : 0;
-    document.getElementById("teleCard3Sub2").textContent = `Tracks: ${mult}`;
+    document.getElementById("teleCard3Sub2").textContent = `Multiplicity = ${mult} tracks`;
 
-    // Update Live Higgs & Regime Threshold Meter in Sidebar
-    const lblSqrtS = document.getElementById("lblLiveSqrtS");
-    const barThresh = document.getElementById("barLiveThreshold");
-    if (lblSqrtS && barThresh) {
-      lblSqrtS.textContent = sStr;
-      // Log scale mapping from 1 GeV (1e3 MeV) to 2 TeV (2e6 MeV)
+    // Update Live Higgs & Regime Threshold Meter in Colliding Mode Sidebar
+    const lblLiveSqrtS = document.getElementById("lblLiveSqrtS");
+    const barLive = document.getElementById("barLiveThreshold");
+    if (lblLiveSqrtS && barLive) {
+      const isBothAtomic = (spA.Z >= 1) && ((spA.n_atoms || 1) === 1) && (spB.Z >= 1) && ((spB.n_atoms || 1) === 1);
+      const inFusionWin = isBothAtomic && cKin.E_rel_MeV_per_u >= 3.3 && cKin.E_rel_MeV_per_u <= 9.8;
+      lblLiveSqrtS.textContent = inFusionWin
+        ? `${sStr} (${cKin.E_rel_MeV_per_u.toFixed(1)} MeV/u • Fusion Window!)`
+        : sStr;
+      // Map sqrt_s from 1 GeV (1e3 MeV) to 1 TeV (1e6 MeV) logarithmically onto [0, 100%]
       const logMin = 3.0; // 10^3 MeV = 1 GeV
-      const logMax = 6.301; // 2*10^6 MeV = 2 TeV
+      const logMax = 6.2; // ~1.58 TeV
       const logCur = Math.log10(Math.max(100.0, cKin.sqrt_s));
-      const pct = Math.max(2.0, Math.min(100.0, ((logCur - logMin) / (logMax - logMin)) * 100.0));
-      barThresh.style.width = `${pct.toFixed(1)}%`;
+      const fillPct = Math.max(2.0, Math.min(100.0, ((logCur - logMin) / (logMax - logMin)) * 100.0));
+      barLive.style.width = `${fillPct.toFixed(1)}%`;
     }
-  } else {
-    document.getElementById("teleCard3Lbl").textContent = "3. Synchrotron Radiation";
-    document.getElementById("teleCard3Main").textContent = `${tel.P_total_W.toExponential(2)} W`;
-    document.getElementById("teleCard3Sub1").textContent = `${tel.U0_total_eV.toExponential(2)} eV/turn`;
-    document.getElementById("teleCard3Sub2").textContent = `Critical Photon = ${tel.eps_c_eV.toExponential(2)} eV`;
   }
 
-  // Card 4: Effective System Temperature
-  const tStr = tel.tempK >= 1e5 ? `${tel.tempK.toExponential(2)} K` : `${Math.round(tel.tempK).toLocaleString()} K`;
-  document.getElementById("teleTempMain").textContent = tStr;
+  // Card 4: Effective System Temperature & Thermal Marker
+  document.getElementById("teleTempMain").textContent = tel.tempK >= 1e5 ? `${tel.tempK.toExponential(2)} K` : `${Math.round(tel.tempK).toLocaleString()} K`;
   document.getElementById("thermalMarker").style.left = `${(tel.thermalIdx * 100).toFixed(1)}%`;
-  let tState = "Cryogenic Equilibrium";
-  if (tel.thermalIdx > 0.85) tState = "Extreme Relativistic / QGP Peak";
-  else if (tel.thermalIdx > 0.50) tState = "High-Energy Plasma / Spallation";
-  else if (tel.thermalIdx > 0.15) tState = "Radiative / Betatron Heating";
+  const tState = tel.thermalIdx < 0.15 ? "Cryogenic / Ambient"
+    : tel.thermalIdx < 0.45 ? "Adiabatic Heating"
+    : tel.thermalIdx < 0.80 ? "High-Energy Plasma"
+    : "Extreme Fireball / Breakup";
   document.getElementById("teleThermalState").textContent = tState;
 
   // Card 5: Control Room Dosimeter (RAD)
   const dose_mSv = tel.doseRate_mSv;
-  let radValStr = "0.12 µSv/h";
+  let doseFmt = "";
   if (dose_mSv < 1.0) {
     const uSv = dose_mSv * 1000.0;
-    radValStr = `${uSv < 10 ? uSv.toFixed(2) : uSv.toFixed(1)} µSv/h`;
+    doseFmt = `${uSv < 10.0 ? uSv.toFixed(2) : uSv.toFixed(1)} µSv/h`;
   } else if (dose_mSv < 1000.0) {
-    radValStr = `${dose_mSv < 10 ? dose_mSv.toFixed(2) : dose_mSv.toFixed(1)} mSv/h`;
+    doseFmt = `${dose_mSv < 10.0 ? dose_mSv.toFixed(2) : dose_mSv.toFixed(1)} mSv/h`;
   } else {
     const sv = dose_mSv / 1000.0;
-    radValStr = `${sv < 100 ? sv.toFixed(2) : sv.toExponential(2)} Sv/h`;
+    doseFmt = `${sv < 100.0 ? sv.toFixed(2) : sv.toExponential(2)} Sv/h`;
   }
   const radMainEl = document.getElementById("teleRadMain");
   const radStatusEl = document.getElementById("teleRadStatus");
   const radSub1El = document.getElementById("teleRadSub1");
   const radSub2El = document.getElementById("teleRadSub2");
-  radMainEl.textContent = radValStr;
 
+  radMainEl.textContent = doseFmt;
   if (dose_mSv < 1.0) {
     radMainEl.style.color = "#34d399";
     radMainEl.classList.remove("rad-high-flux");
@@ -4600,87 +5007,626 @@ function updateTelemetryUI(tel) {
     radMainEl.classList.remove("rad-high-flux");
     radStatusEl.textContent = "ELEVATED";
     radStatusEl.style.color = "#fbbf24";
-    radStatusEl.style.background = "rgba(251, 191, 36, 0.16)";
-    radStatusEl.style.borderColor = "rgba(251, 191, 36, 0.5)";
+    radStatusEl.style.background = "rgba(251, 191, 36, 0.14)";
+    radStatusEl.style.borderColor = "rgba(251, 191, 36, 0.45)";
   } else {
     radMainEl.style.color = "#f87171";
     radMainEl.classList.add("rad-high-flux");
     radStatusEl.textContent = "HIGH FLUX";
     radStatusEl.style.color = "#f87171";
-    radStatusEl.style.background = "rgba(248, 113, 113, 0.18)";
+    radStatusEl.style.background = "rgba(248, 113, 113, 0.16)";
     radStatusEl.style.borderColor = "rgba(248, 113, 113, 0.55)";
   }
-  radSub1El.textContent = state.radSpike_mSv > 0.5 ? "Transient Burst Active" : "Baseline: 0.12 µSv/h";
-  if (state.running && dose_mSv > 0.5) {
-    const rate = Math.min(18.0, 1.8 + 5.2 * Math.max(0.0, Math.log10(dose_mSv / 0.5)));
-    radSub2El.textContent = `Geiger: ~${rate.toFixed(0)} cps`;
-  } else {
-    radSub2El.textContent = "Geiger: Standby";
-  }
+  radSub1El.textContent = state.radSpike_mSv > 0.2
+    ? `Burst Spike: +${state.radSpike_mSv.toFixed(1)} mSv/h`
+    : "Baseline: 0.12 µSv/h";
+  radSub2El.textContent = dose_mSv > 0.5
+    ? `Geiger: Active (${Math.min(18, Math.round(1.8 + 5.2 * Math.max(0, Math.log10(dose_mSv / 0.5))))} cps)`
+    : "Geiger: Standby";
 
-  // Viewport Header Badges
-  document.getElementById("badgeVpA").textContent = `Dipole Field = ${tel.B_req >= 1e3 ? tel.B_req.toExponential(2) : tel.B_req.toFixed(3)} T${tel.magnetLimited ? " (16T Limit)" : ""}`;
-  document.getElementById("badgeVpB").textContent = `T = ${tStr}`;
+  // 8 Secondary Emission Badges
+  const toggleBdg = (id, cond) => {
+    const el = document.getElementById(id);
+    if (cond) el.classList.add("on"); else el.classList.remove("on");
+  };
+  toggleBdg("bdgSync", tel.kin.beta >= 0.05);
+  toggleBdg("bdgDelta", tel.kin.beta >= 0.05);
+  toggleBdg("bdgBrem", tel.kin.beta >= 0.10);
+  toggleBdg("bdgSpall", tel.kin.beta >= 0.1767);
+  toggleBdg("bdgPion", tel.kin.beta >= 0.6376);
+  toggleBdg("bdgPe", tel.eps_c_eV >= 4.5);
+  toggleBdg("bdgPair", tel.kin.gamma >= 3.0);
+  toggleBdg("bdgStrip", (state.subMode === "material_sphere" && (state.dynamicChargeE > tel.sp.charge_e || state.fragmented)) || state.nuclearBroken);
 
-  // Bottom Status Ticker & 8 Secondary Emission Badges
-  const b = tel.kin.beta, g = tel.kin.gamma;
-  const isMat = state.appMode === "acceleration" && state.subMode === "material_sphere";
-  document.getElementById("bdgSync").classList.toggle("on", b >= 0.05);
-  document.getElementById("bdgDelta").classList.toggle("on", b >= 0.05);
-  document.getElementById("bdgBrem").classList.toggle("on", b >= 0.10);
-  document.getElementById("bdgSpall").classList.toggle("on", b >= 0.1767);
-  document.getElementById("bdgPion").classList.toggle("on", b >= 0.6376);
-  document.getElementById("bdgPe").classList.toggle("on", tel.eps_c_eV >= 4.5);
-  document.getElementById("bdgPair").classList.toggle("on", g >= 3.0);
-  document.getElementById("bdgStrip").classList.toggle("on", isMat && (b >= 0.004 || state.fragmented));
-
+  // Status Ticker text (Plain scientific English with color-highlighted spans & zero raw underscores)
   const ticker = document.getElementById("statusTicker");
-  if (!state.running && state.eta === 0 && !(state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR")) {
-    ticker.innerHTML = `<span style="color:#fbbf24;font-weight:700;">Paused at Rest:</span> Choose your particle or material (<span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span>) and press <span style="color:#34d399;font-weight:700;">▶ Start</span> to accelerate.`;
-  } else if (state.appMode === "colliding") {
-    if (state.collidePhase === "PHASE_3_DETECTOR" && state.lastCollisionEvent) {
-      const ev = state.lastCollisionEvent;
-      if (ev.family === "COULOMB_BARRIER_FUSION") {
-        ticker.innerHTML = `<span style="color:#fde047;font-weight:700;">Nuclear Fusion Synthesis:</span> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> at <span style="color:#fbbf24;font-weight:700;">${ev.ePerU_MeV.toFixed(2)} MeV/u</span> fused into <span style="color:#fde047;font-weight:700;">${ev.fusedSummary}</span> + evaporation neutrons! <button class="help-q-btn" data-help="fused_compound_nucleus" type="button" aria-label="Help: Heavy-Ion Fusion">?</button>`;
-      } else {
-        const sStr = ev.sqrt_s_MeV >= 1e6
-          ? `${(ev.sqrt_s_MeV / 1e6).toFixed(2)} TeV`
-          : ev.sqrt_s_MeV >= 1e3
-          ? `${(ev.sqrt_s_MeV / 1e3).toFixed(2)} GeV`
-          : `${ev.sqrt_s_MeV.toFixed(1)} MeV`;
-        ticker.innerHTML = `<span style="color:#fb7185;font-weight:700;">Collision Complete:</span> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> at <span style="color:#fbbf24;font-weight:700;">√s = ${sStr}</span> produced <span style="color:#fbbf24;font-weight:700;">${ev.multiplicity} tracks</span> (<span style="color:#34d399;font-weight:700;">${humanizeCodeText(ev.mechanism)}</span> | <span style="color:#fb7185;">${ev.T_peak_K.toExponential(2)} K</span>).`;
-      }
+  if (!state.running && tel.kin.beta < 1e-4) {
+    ticker.innerHTML = `<strong style="color:#fbbf24;">Paused at Rest:</strong> Choose your particle or material and press <strong style="color:#38bdf8;">▶ Start</strong> to launch the acceleration ramp.`;
+  } else if (state.appMode === "colliding" && state.collidePhase === "PHASE_3_DETECTOR" && state.lastCollisionEvent) {
+    const ev = state.lastCollisionEvent;
+    const sFmt = ev.sqrt_s_MeV >= 1e6
+      ? `${(ev.sqrt_s_MeV / 1e6).toFixed(2)} TeV`
+      : ev.sqrt_s_MeV >= 1e3
+      ? `${(ev.sqrt_s_MeV / 1e3).toFixed(2)} GeV`
+      : `${ev.sqrt_s_MeV.toFixed(1)} MeV`;
+    if (ev.fusedSummary) {
+      ticker.innerHTML = `<strong style="color:#fde047;">Heavy-Ion Fusion Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> fused in the Coulomb-barrier window (<span style="color:#fbbf24;font-weight:700;">${ev.ePerU_MeV.toFixed(1)} MeV/u</span>) to synthesize <strong style="color:#fde047;">${ev.fusedSummary}</strong>!`;
     } else {
-      const geoLabel = humanizeCodeText(state.colliderGeo);
-      ticker.innerHTML = `<span style="color:#fbbf24;font-weight:700;">Collider Ramp-Up:</span> Accelerating <span style="color:#38bdf8;font-weight:700;">${getSpeciesById(state.projAId).symbol}</span> and <span style="color:#f472b6;font-weight:700;">${getSpeciesById(state.projBId).symbol}</span> (<span style="color:#34d399;">${geoLabel}</span>) toward the top interaction point.`;
+      ticker.innerHTML = `<strong style="color:#34d399;">Collision Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> (<span style="color:#fbbf24;font-weight:700;">√s = ${sFmt}</span>) triggered <strong style="color:#34d399;">${humanizeCodeText(ev.mechanism)}</strong> at <span style="color:#fb7185;font-weight:700;">${ev.T_peak_K.toExponential(2)} K</span>, producing <strong style="color:#fff;">${ev.multiplicity} particle tracks</strong>.`;
     }
-  } else if (state.nuclearBroken && state.transmutationInfo) {
-    ticker.innerHTML = `<span style="color:#fde047;font-weight:700;">${state.transmutationInfo.pillText}</span> — Relativistic energy overcame nuclear binding! <button class="help-q-btn" data-help="nuclear_transmutation" type="button" aria-label="Help: Nuclear Transmutation">?</button>`;
-  } else if (isMat) {
-    ticker.innerHTML = state.fragmented
-      ? `<span style="color:#fb7185;font-weight:700;">Structural Breakup:</span> <span style="color:#38bdf8;font-weight:700;">${tel.sp.name}</span> exceeded its limit at <span style="color:#fb7185;font-weight:700;">${Math.round(tel.tempK).toLocaleString()} K</span> (<span style="color:#fbbf24;">${tel.sp.diss || "Shattered into confined plasma shards"}</span>).`
-      : `<span style="color:#34d399;font-weight:700;">Material Acceleration:</span> <span style="color:#38bdf8;font-weight:700;">${tel.sp.name}</span> circulating with charge <span style="color:#fbbf24;font-weight:700;">+${state.dynamicChargeE}e</span> and <span style="color:#fb7185;font-weight:700;">${(tel.tidalStrain * 100).toFixed(1)}%</span> centrifugal stretching.`;
+  } else if (state.appMode === "acceleration" && state.nuclearBroken && state.transmutationInfo) {
+    const stNum = state.transmutationInfo.stage || 1;
+    const colHdr = state.transmutationInfo.isGold ? "#fde047" : "#38bdf8";
+    ticker.innerHTML = `<strong style="color:${colHdr};">Cascading Spallation (Stage ${stNum}/4):</strong> <span style="color:#fde047;font-weight:700;">${state.transmutationInfo.pillText}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${tel.kin.gamma >= 1e4 ? tel.kin.gamma.toExponential(2) : tel.kin.gamma.toFixed(1)}</span> (<span style="color:#fb7185;font-weight:700;">T = ${Math.round(tel.tempK).toLocaleString()} K</span>).`;
+  } else if (state.appMode === "acceleration" && state.subMode === "material_sphere" && state.fragmented) {
+    ticker.innerHTML = `<strong style="color:#fb7185;">Material Breakup:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> exceeded its structural or thermal limit (<span style="color:#fb7185;font-weight:700;">T = ${Math.round(tel.tempK).toLocaleString()} K</span>, <span style="color:#fbbf24;">strain = ${(tel.tidalStrain * 100).toFixed(0)}%</span>) and shattered into a confined plasma oval.`;
+  } else if (tel.magnetLimited) {
+    ticker.innerHTML = `<strong style="color:#fb7185;">Dipole Magnet Limit Reached (16.0 T):</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> magnetic rigidity is clamped at <span style="color:#fbbf24;font-weight:700;">β = ${tel.kin.beta.toFixed(5)} c</span>.`;
+  } else if (state.appMode === "acceleration" && state.subMode === "particle_beam") {
+    ticker.innerHTML = `<strong style="color:#34d399;">Beam Focused:</strong> Magnetic focusing and radiation cooling squeeze <span style="color:#38bdf8;font-weight:700;">${state.particleN}× ${tel.sp.symbol}</span> into a tight single-file line (<span style="color:#fbbf24;font-weight:700;">γ = ${tel.kin.gamma >= 1e4 ? tel.kin.gamma.toExponential(2) : tel.kin.gamma.toFixed(2)}</span>, <span style="color:#fb7185;">T = ${tel.tempK >= 1e5 ? tel.tempK.toExponential(2) : Math.round(tel.tempK).toLocaleString()} K</span>).`;
   } else {
-    ticker.innerHTML = b < 0.25
-      ? `<span style="color:#fbbf24;font-weight:700;">Low-Speed Regime:</span> Electric repulsion and focusing waves make <span style="color:#38bdf8;font-weight:700;">${state.particleN}× ${tel.sp.symbol}</span> oscillate in a wide thermal cloud.`
-      : `<span style="color:#34d399;font-weight:700;">Beam Focused:</span> Magnetic focusing and radiation cooling squeeze <span style="color:#38bdf8;font-weight:700;">${state.particleN}× ${tel.sp.symbol}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${tel.kin.gamma >= 1e4 ? tel.kin.gamma.toExponential(2) : tel.kin.gamma.toFixed(2)}</span> into a tight single-file line.`;
+    ticker.innerHTML = `<strong style="color:#38bdf8;">Accelerating:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> orbiting at <span style="color:#fbbf24;font-weight:700;">${tel.rpmVis.toFixed(1)} visual RPM</span> (<span style="color:#34d399;">γ = ${tel.kin.gamma >= 1e4 ? tel.kin.gamma.toExponential(2) : tel.kin.gamma.toFixed(2)}</span>, <span style="color:#fb7185;">T = ${tel.tempK >= 1e5 ? tel.tempK.toExponential(2) : Math.round(tel.tempK).toLocaleString()} K</span>).`;
   }
 }
 
 // =============================================================================
-// 10. MAIN 60 FPS ANIMATION LOOP
+// 10. INTERACTIVE METRIC × TIME DIAGRAM MODAL & POST-RUN EXPORT (PNG / CSV)
+// =============================================================================
+const METRIC_CONFIGS = {
+  beta: {
+    key: "beta",
+    title: "Velocity (β = v/c) × Simulated Lab Time",
+    shortLabel: "Velocity (β = v/c)",
+    unit: "c",
+    defaultLog: false,
+    getValue: pt => pt.velocityBeta,
+    formatVal: v => v >= 0.9999 ? `${v.toFixed(7)} c` : `${v.toFixed(5)} c`
+  },
+  gamma: {
+    key: "gamma",
+    title: "Lorentz Factor (γ) × Simulated Lab Time",
+    shortLabel: "Lorentz Factor (γ)",
+    unit: "γ",
+    defaultLog: true,
+    getValue: pt => pt.gamma,
+    formatVal: v => v >= 1e4 ? v.toExponential(3) : v.toFixed(3)
+  },
+  energy: {
+    key: "energy",
+    title: "Relativistic Energy (MeV) × Simulated Lab Time",
+    shortLabel: "Relativistic Energy (MeV)",
+    unit: "MeV",
+    defaultLog: true,
+    getValue: pt => pt.energyMeV,
+    formatVal: v => v >= 1e6 ? `${(v / 1e6).toFixed(3)} TeV` : v >= 1e3 ? `${(v / 1e3).toFixed(3)} GeV` : `${v.toFixed(2)} MeV`
+  },
+  temp: {
+    key: "temp",
+    title: "Effective Temperature (K) × Simulated Lab Time",
+    shortLabel: "Temperature (K) / Sync Power (W)",
+    unit: "K",
+    defaultLog: true,
+    getValue: pt => state.chartTempMode === "power" ? pt.syncPowerW : pt.tempK,
+    formatVal: v => state.chartTempMode === "power"
+      ? `${v.toExponential(2)} W`
+      : (v >= 1e5 ? `${v.toExponential(2)} K` : `${Math.round(v).toLocaleString()} K`)
+  },
+  rad: {
+    key: "rad",
+    title: "Control Room Dosimeter (RAD) × Simulated Lab Time",
+    shortLabel: "Dosimeter Dose Rate (µSv/h)",
+    unit: "µSv/h",
+    defaultLog: true,
+    getValue: pt => pt.radDoseSvPerHr * 1e6, // in µSv/h
+    formatVal: v => v >= 1e6 ? `${(v / 1e6).toFixed(2)} Sv/h` : v >= 1e3 ? `${(v / 1e3).toFixed(2)} mSv/h` : `${v.toFixed(2)} µSv/h`
+  }
+};
+
+function chooseTimeUnit(maxTimeSec) {
+  if (maxTimeSec <= 0 || maxTimeSec < 1e-6) return { unit: "ns", mult: 1e9 };
+  if (maxTimeSec < 1e-3) return { unit: "µs", mult: 1e6 };
+  if (maxTimeSec < 1.0) return { unit: "ms", mult: 1e3 };
+  return { unit: "s", mult: 1.0 };
+}
+
+function shouldDefaultToLog(metricKey, dataArr) {
+  const cfg = METRIC_CONFIGS[metricKey] || METRIC_CONFIGS.beta;
+  if (!cfg.defaultLog || dataArr.length < 2) return false;
+  let minPos = Infinity, maxVal = -Infinity;
+  for (const pt of dataArr) {
+    const v = cfg.getValue(pt);
+    if (v > 0 && v < minPos) minPos = v;
+    if (v > maxVal) maxVal = v;
+  }
+  if (!isFinite(minPos) || maxVal <= 0) return false;
+  return (maxVal / minPos) > 100.0;
+}
+
+function selectChartMetric(metricKey) {
+  state.activeChartMetric = METRIC_CONFIGS[metricKey] ? metricKey : "beta";
+  const data = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
+  state.chartScaleMode = shouldDefaultToLog(state.activeChartMetric, data) ? "log" : "linear";
+  updateChartToolbarUI();
+  renderMetricChartCanvas();
+}
+
+function updateChartToolbarUI() {
+  const cfg = METRIC_CONFIGS[state.activeChartMetric] || METRIC_CONFIGS.beta;
+  let titleStr = cfg.title;
+  if (state.activeChartMetric === "temp") {
+    titleStr = state.chartTempMode === "power"
+      ? "Synchrotron Radiation Power (W) × Simulated Lab Time"
+      : "Effective System Temperature (K) × Simulated Lab Time";
+  } else if (state.activeChartMetric === "energy") {
+    titleStr = state.appMode === "colliding"
+      ? "Center-of-Mass Energy (√s, MeV) × Simulated Lab Time"
+      : "Relativistic Kinetic Energy (MeV) × Simulated Lab Time";
+  }
+  document.getElementById("metricChartTitle").textContent = titleStr;
+
+  document.querySelectorAll(".chart-tab-btn[data-metric]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.metric === state.activeChartMetric);
+  });
+
+  const btnTempPow = document.getElementById("btnToggleTempPower");
+  if (state.activeChartMetric === "temp") {
+    btnTempPow.classList.remove("hidden");
+    btnTempPow.textContent = state.chartTempMode === "power" ? "Showing: Sync Power (W)" : "Showing: Temp (K)";
+  } else {
+    btnTempPow.classList.add("hidden");
+  }
+
+  const btnScale = document.getElementById("btnChartScaleToggle");
+  btnScale.textContent = `Y-Axis: ${state.chartScaleMode === "log" ? "Log10" : "Linear"}`;
+  btnScale.classList.toggle("active", state.chartScaleMode === "log");
+}
+
+function openMetricChartModal(metricKey) {
+  if (state.telemetryHistory.length === 0) {
+    pushTelemetrySnapshot(true, "Initial State");
+  }
+  state.chartModalOpen = true;
+  state.chartHoverX = null;
+  document.getElementById("metricChartModal").classList.remove("hidden");
+  selectChartMetric(metricKey);
+}
+
+function closeMetricChartModal() {
+  state.chartModalOpen = false;
+  document.getElementById("metricChartModal").classList.add("hidden");
+}
+
+function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceScaleMode, hoverCanvasX = null) {
+  const cfg = METRIC_CONFIGS[metricKey] || METRIC_CONFIGS.beta;
+  const history = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
+  const scaleMode = forceScaleMode || (shouldDefaultToLog(metricKey, history) ? "log" : "linear");
+
+  const padL = 68, padR = 22, padT = 28, padB = 34;
+  const plotX = boxX + padL;
+  const plotY = boxY + padT;
+  const plotW = Math.max(40, boxW - padL - padR);
+  const plotH = Math.max(40, boxH - padT - padB);
+
+  // Panel background
+  ctx.fillStyle = "#060a12";
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.strokeStyle = "#1e2f52";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+
+  const maxT = Math.max(1e-9, history[history.length - 1].t, state.simTimeSec);
+  const tUnit = chooseTimeUnit(maxT);
+
+  // Extract metric values
+  const rawVals = history.map(pt => cfg.getValue(pt));
+  const logEpsilon = 1e-12;
+  const transVal = v => scaleMode === "log" ? Math.log10(Math.max(logEpsilon, v)) : v;
+
+  let yMin = Infinity, yMax = -Infinity;
+  for (const v of rawVals) {
+    const tv = transVal(v);
+    if (tv < yMin) yMin = tv;
+    if (tv > yMax) yMax = tv;
+  }
+  if (!isFinite(yMin) || !isFinite(yMax)) { yMin = 0; yMax = 1; }
+  if (Math.abs(yMax - yMin) < 1e-9) {
+    if (scaleMode === "log") { yMin -= 0.5; yMax += 0.5; }
+    else { yMin = Math.min(0, yMin); yMax = yMax + Math.max(1, Math.abs(yMax) * 0.25); }
+  } else {
+    const padY = (yMax - yMin) * 0.08;
+    yMin = scaleMode === "log" ? yMin - padY * 0.3 : Math.max(0, yMin - padY * 0.2);
+    yMax += padY;
+  }
+
+  const mapX = tSec => plotX + Math.max(0, Math.min(1, tSec / maxT)) * plotW;
+  const mapY = val => {
+    const tv = transVal(val);
+    const norm = (tv - yMin) / Math.max(1e-12, yMax - yMin);
+    return plotY + plotH - Math.max(0, Math.min(1, norm)) * plotH;
+  };
+
+  // Horizontal & Vertical Gridlines
+  ctx.strokeStyle = "rgba(30, 47, 82, 0.55)";
+  ctx.lineWidth = 1;
+  ctx.font = "600 10px monospace";
+  ctx.fillStyle = "#94a3b8";
+
+  const yTicks = 4;
+  for (let i = 0; i <= yTicks; i++) {
+    const frac = i / yTicks;
+    const gy = plotY + plotH - frac * plotH;
+    ctx.beginPath();
+    ctx.moveTo(plotX, gy);
+    ctx.lineTo(plotX + plotW, gy);
+    ctx.stroke();
+
+    const tv = yMin + frac * (yMax - yMin);
+    const realV = scaleMode === "log" ? Math.pow(10, tv) : tv;
+    let lbl = "";
+    if (Math.abs(realV) >= 1e4 || (Math.abs(realV) > 0 && Math.abs(realV) < 0.01)) {
+      lbl = realV.toExponential(1);
+    } else if (realV < 1.0) {
+      lbl = realV.toFixed(3);
+    } else {
+      lbl = realV.toFixed(1);
+    }
+    ctx.textAlign = "right";
+    ctx.fillText(lbl, plotX - 6, gy + 3);
+  }
+
+  const xTicks = 5;
+  for (let i = 0; i <= xTicks; i++) {
+    const frac = i / xTicks;
+    const gx = plotX + frac * plotW;
+    ctx.beginPath();
+    ctx.moveTo(gx, plotY);
+    ctx.lineTo(gx, plotY + plotH);
+    ctx.stroke();
+
+    const tDisp = (frac * maxT * tUnit.mult);
+    ctx.textAlign = "center";
+    ctx.fillText(`${tDisp < 10 ? tDisp.toFixed(2) : tDisp.toFixed(1)} ${tUnit.unit}`, gx, plotY + plotH + 15);
+  }
+
+  // Axis Title Stamp
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 9.5px monospace";
+  ctx.fillText(`t_sim (${tUnit.unit}) • ${scaleMode === "log" ? "Log10 Y" : "Linear Y"}`, plotX + plotW, boxY + 14);
+
+  // Draw Key Moments Vertical Dashed Lines & Compact Pill Labels
+  for (let mIdx = 0; mIdx < state.keyMoments.length; mIdx++) {
+    const km = state.keyMoments[mIdx];
+    if (km.t > maxT * 1.02) continue;
+    const kx = mapX(km.t);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = km.color || "#fbbf24";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(kx, plotY);
+    ctx.lineTo(kx, plotY + plotH);
+    ctx.stroke();
+    ctx.restore();
+
+    // Compact staggered pill label at top of plot
+    const rowStagger = (mIdx % 3) * 15;
+    const pillY = plotY + 4 + rowStagger;
+    ctx.font = "700 9.5px monospace";
+    const txt = km.label.length > 24 ? km.label.slice(0, 22) + "…" : km.label;
+    const tw = ctx.measureText(txt).width + 8;
+    const pillX = Math.max(plotX + 2, Math.min(plotX + plotW - tw - 2, kx - tw * 0.5));
+    ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+    ctx.fillRect(pillX, pillY, tw, 13);
+    ctx.strokeStyle = km.color || "#fbbf24";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pillX, pillY, tw, 13);
+    ctx.fillStyle = km.color || "#fbbf24";
+    ctx.textAlign = "left";
+    ctx.fillText(txt, pillX + 4, pillY + 10);
+  }
+
+  // Draw Subtle Cyan Area Fill Under Curve + Crisp #38bdf8 Curve
+  if (history.length >= 2) {
+    const areaGrad = ctx.createLinearGradient(0, plotY, 0, plotY + plotH);
+    areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+    areaGrad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+
+    ctx.beginPath();
+    ctx.moveTo(mapX(history[0].t), plotY + plotH);
+    for (let i = 0; i < history.length; i++) {
+      ctx.lineTo(mapX(history[i].t), mapY(rawVals[i]));
+    }
+    ctx.lineTo(mapX(history[history.length - 1].t), plotY + plotH);
+    ctx.closePath();
+    ctx.fillStyle = areaGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < history.length; i++) {
+      const px = mapX(history[i].t);
+      const py = mapY(rawVals[i]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  } else if (history.length === 1) {
+    const px = mapX(history[0].t), py = mapY(rawVals[0]);
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, TWO_PI);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+  }
+
+  // Interactive Hover / Touch Crosshair Inspection
+  let inspectedInfo = null;
+  if (hoverCanvasX !== null && history.length > 0) {
+    const targetT = Math.max(0, Math.min(1, (hoverCanvasX - plotX) / plotW)) * maxT;
+    let bestIdx = 0, bestDiff = Infinity;
+    for (let i = 0; i < history.length; i++) {
+      const d = Math.abs(history[i].t - targetT);
+      if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+    }
+    const pt = history[bestIdx];
+    const val = rawVals[bestIdx];
+    const cxPt = mapX(pt.t);
+    const cyPt = mapY(val);
+
+    ctx.save();
+    ctx.setLineDash([2, 2]);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cxPt, plotY);
+    ctx.lineTo(cxPt, plotY + plotH);
+    ctx.moveTo(plotX, cyPt);
+    ctx.lineTo(plotX + plotW, cyPt);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cxPt, cyPt, 4.5, 0, TWO_PI);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    const tStr = `${(pt.t * tUnit.mult).toFixed(3)} ${tUnit.unit}`;
+    const vStr = cfg.formatVal(val);
+    inspectedInfo = { tStr, vStr, keyEvent: pt.keyEvent };
+  }
+
+  return inspectedInfo;
+}
+
+function renderMetricChartCanvas() {
+  if (!state.chartModalOpen) return;
+  const cChart = document.getElementById("canvasMetricChart");
+  const wrap = document.getElementById("wrapMetricChartCanvas");
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(200, rect.width);
+  const h = Math.max(180, rect.height);
+  if (cChart.width !== Math.floor(w * dpr) || cChart.height !== Math.floor(h * dpr)) {
+    cChart.width = Math.floor(w * dpr);
+    cChart.height = Math.floor(h * dpr);
+  }
+  const ctx = cChart.getContext("2d");
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(dpr, dpr);
+
+  const info = drawMetricGraphOnContext(ctx, 0, 0, w, h, state.activeChartMetric, state.chartScaleMode, state.chartHoverX);
+  ctx.restore();
+
+  const hoverEl = document.getElementById("chartHoverReadout");
+  if (info) {
+    const evPart = info.keyEvent ? ` • ★ ${info.keyEvent}` : "";
+    hoverEl.textContent = `t_sim = ${info.tStr} → ${info.vStr}${evPart}`;
+  } else {
+    hoverEl.textContent = "Hover or drag across the curve to inspect exact values & timestamps.";
+  }
+  document.getElementById("chartSampleInfo").textContent = `${state.telemetryHistory.length} samples • ${state.keyMoments.length} Key Moments`;
+}
+
+function openExportRunModal() {
+  const hist = state.telemetryHistory;
+  const maxT = hist.length > 0 ? hist[hist.length - 1].t : state.simTimeSec;
+  const tU = chooseTimeUnit(maxT);
+  let peakGamma = 1.0, peakRad_uSv = 0.12;
+  for (const pt of hist) {
+    if (pt.gamma > peakGamma) peakGamma = pt.gamma;
+    if (pt.radDoseSvPerHr * 1e6 > peakRad_uSv) peakRad_uSv = pt.radDoseSvPerHr * 1e6;
+  }
+  const spDesc = state.appMode === "colliding"
+    ? `${getSpeciesById(state.projAId).symbol} + ${getSpeciesById(state.projBId).symbol} (${humanizeCodeText(state.colliderGeo)})`
+    : `${getActiveAccelSpecies().symbol} (${getActiveAccelSpecies().name})`;
+
+  document.getElementById("exportModalSummary").innerHTML = `
+    Run Summary: <strong style="color:#38bdf8;">${spDesc}</strong> •
+    Simulated Time: <strong style="color:#fbbf24;">${(maxT * tU.mult).toFixed(2)} ${tU.unit}</strong> •
+    Samples: <strong style="color:#34d399;">${hist.length}</strong> •
+    Key Moments: <strong style="color:#fde047;">${state.keyMoments.length}</strong>
+  `;
+  document.getElementById("exportRunModal").classList.remove("hidden");
+}
+
+function closeExportRunModal() {
+  document.getElementById("exportRunModal").classList.add("hidden");
+}
+
+function exportPostRunDataCSV() {
+  const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
+  // Map every recorded Key Moment to its nearest history snapshot index
+  const momentMap = new Map();
+  for (const km of state.keyMoments) {
+    let bestIdx = 0, bestDiff = Infinity;
+    for (let i = 0; i < hist.length; i++) {
+      const d = Math.abs(hist[i].t - km.t);
+      if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+    }
+    const existing = momentMap.get(bestIdx) || hist[bestIdx].keyEvent || "";
+    if (!existing.includes(km.label)) {
+      momentMap.set(bestIdx, existing ? `${existing}; ${km.label}` : km.label);
+    }
+  }
+
+  const lines = ["t_sim_s,beta,gamma,energy_MeV,temp_or_power,rad_uSv_h,key_event"];
+  for (let i = 0; i < hist.length; i++) {
+    const pt = hist[i];
+    const rad_uSv = pt.radDoseSvPerHr * 1e6;
+    const evStr = (momentMap.get(i) || pt.keyEvent || "").replace(/"/g, '""');
+    lines.push([
+      pt.t.toExponential(6),
+      pt.velocityBeta.toFixed(9),
+      pt.gamma.toExponential(6),
+      pt.energyMeV.toExponential(6),
+      pt.tempOrPower.toExponential(5),
+      rad_uSv.toExponential(5),
+      `"${evStr}"`
+    ].join(","));
+  }
+
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `2d-spacs-telemetry-${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportPostRunChartsPNG() {
+  const W = 1200, H = 1400;
+  const off = document.createElement("canvas");
+  off.width = W;
+  off.height = H;
+  const ctx = off.getContext("2d");
+
+  // Dark scientific report background
+  ctx.fillStyle = "#060a12";
+  ctx.fillRect(0, 0, W, H);
+
+  // Top Header Card
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(28, 22, W - 56, 98);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 22, W - 56, 98);
+
+  const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
+  const maxT = Math.max(1e-9, hist[hist.length - 1].t, state.simTimeSec);
+  const tU = chooseTimeUnit(maxT);
+  let peakGamma = 1.0, peakEnergy = 0.0, peakTemp = 300.0, peakRad_uSv = 0.12;
+  for (const pt of hist) {
+    if (pt.gamma > peakGamma) peakGamma = pt.gamma;
+    if (pt.energyMeV > peakEnergy) peakEnergy = pt.energyMeV;
+    if (pt.tempK > peakTemp) peakTemp = pt.tempK;
+    if (pt.radDoseSvPerHr * 1e6 > peakRad_uSv) peakRad_uSv = pt.radDoseSvPerHr * 1e6;
+  }
+
+  const modeLabel = state.appMode === "colliding" ? "Colliding Mode" : `Acceleration Mode (${state.subMode === "particle_beam" ? "Particle Beam" : "Material Sphere"})`;
+  const spLabel = state.appMode === "colliding"
+    ? `${getSpeciesById(state.projAId).symbol} + ${getSpeciesById(state.projBId).symbol} (${humanizeCodeText(state.colliderGeo)})`
+    : `${getActiveAccelSpecies().symbol} — ${getActiveAccelSpecies().name}`;
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "800 20px monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("2D SPACS — SYNCHROTRON TELEMETRY & KEY MOMENTS REPORT", 46, 54);
+
+  ctx.fillStyle = "#f1f5f9";
+  ctx.font = "600 13px monospace";
+  ctx.fillText(`Mode: ${modeLabel}   |   Species: ${spLabel}   |   Duration: ${(maxT * tU.mult).toFixed(3)} ${tU.unit}`, 46, 80);
+
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "600 12.5px monospace";
+  const radFmt = METRIC_CONFIGS.rad.formatVal(peakRad_uSv);
+  ctx.fillText(`Peak γ: ${peakGamma >= 1e4 ? peakGamma.toExponential(2) : peakGamma.toFixed(2)}   |   Peak Energy: ${METRIC_CONFIGS.energy.formatVal(peakEnergy)}   |   Peak Temp: ${peakTemp.toExponential(2)} K   |   Peak Dose: ${radFmt}`, 46, 104);
+
+  // Render All 5 Metric × Time Diagrams Stacked Vertically
+  const metricsOrder = ["beta", "gamma", "energy", "temp", "rad"];
+  const startY = 136;
+  const chartH = 204;
+  const gapY = 12;
+
+  for (let i = 0; i < metricsOrder.length; i++) {
+    const mKey = metricsOrder[i];
+    const cy = startY + i * (chartH + gapY);
+    drawMetricGraphOnContext(ctx, 28, cy, W - 56, chartH, mKey, null, null);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 13px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`${i + 1}. ${METRIC_CONFIGS[mKey].shortLabel}`, 42, cy + 17);
+  }
+
+  // Chronological Key Moments Log at Bottom
+  const logY = startY + 5 * (chartH + gapY) + 4;
+  const logH = H - logY - 22;
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(28, logY, W - 56, logH);
+  ctx.strokeStyle = "#1e2f52";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(28, logY, W - 56, logH);
+
+  ctx.fillStyle = "#fde047";
+  ctx.font = "700 13px monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(`CHRONOLOGICAL KEY MOMENTS LOG (${state.keyMoments.length} EVENTS RECORDED)`, 44, logY + 22);
+
+  if (state.keyMoments.length === 0) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 12px monospace";
+    ctx.fillText("No threshold or breakup/collision milestones triggered during this run.", 44, logY + 48);
+  } else {
+    ctx.font = "600 11.5px monospace";
+    const maxCols = 3;
+    const colW = (W - 96) / maxCols;
+    const shown = state.keyMoments.slice(0, 12);
+    for (let i = 0; i < shown.length; i++) {
+      const km = shown[i];
+      const col = i % maxCols;
+      const row = Math.floor(i / maxCols);
+      const kx = 44 + col * colW;
+      const ky = logY + 46 + row * 22;
+      const tStamp = `${(km.t * tU.mult).toFixed(2)} ${tU.unit}`;
+      ctx.fillStyle = km.color || "#fbbf24";
+      ctx.fillText(`• [${tStamp}] ${km.label}`, kx, ky);
+    }
+  }
+
+  const dataUrl = off.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `2d-spacs-charts-${Date.now()}.png`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// =============================================================================
+// 11. MAIN 60 FPS ANIMATION LOOP
 // =============================================================================
 let lastFrameTime = performance.now();
 
 function mainLoop(now) {
   const rawDt = (now - lastFrameTime) / 1000.0;
   lastFrameTime = now;
-  const dt = Math.min(Math.max(rawDt, 0.0), 0.05);
+  const frameDt = Math.min(Math.max(rawDt, 0.0), 0.05);
+  const simDt = state.running ? frameDt : 0.0;
 
-  const tel = stepPhysics(dt);
+  const tel = stepPhysics(simDt);
   drawViewportA(tel);
-  drawViewportB(tel, dt);
+  drawViewportB(tel, simDt);
   updateTelemetryUI(tel);
+  if (state.chartModalOpen && state.running) {
+    renderMetricChartCanvas();
+  }
 
   requestAnimationFrame(mainLoop);
 }
