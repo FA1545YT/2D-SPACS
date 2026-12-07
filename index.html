@@ -3070,7 +3070,10 @@ function updatePlaybackUI() {
 // =============================================================================
 // 6B. WEB AUDIO API REVOLUTION CLICK SYNTHESIZER (-20 dB) & AUTO-SILENCE
 // =============================================================================
+const isMobileAudio = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
 let audioCtx = null;
+let masterGain = null;
+let masterCompressor = null;
 let humOsc = null;
 let humGain = null;
 let isMuted = false;
@@ -3082,13 +3085,28 @@ function ensureAudioContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
       audioCtx = new AudioCtx();
+      const now = audioCtx.currentTime;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(isMobileAudio ? 2.8 : 1.0, now);
+
+      masterCompressor = audioCtx.createDynamicsCompressor();
+      masterCompressor.threshold.setValueAtTime(-14.0, now);
+      masterCompressor.knee.setValueAtTime(12.0, now);
+      masterCompressor.ratio.setValueAtTime(6.0, now);
+      masterCompressor.attack.setValueAtTime(0.003, now);
+      masterCompressor.release.setValueAtTime(0.15, now);
+
+      masterGain.connect(masterCompressor);
+      masterCompressor.connect(audioCtx.destination);
+
       humOsc = audioCtx.createOscillator();
       humGain = audioCtx.createGain();
       humOsc.type = "sine";
-      humOsc.frequency.setValueAtTime(130.0, audioCtx.currentTime);
-      humGain.gain.setValueAtTime(0.0, audioCtx.currentTime);
+      humOsc.frequency.setValueAtTime(isMobileAudio ? 130.0 : 120.0, now);
+      humGain.gain.setValueAtTime(0.0, now);
       humOsc.connect(humGain);
-      humGain.connect(audioCtx.destination);
+      humGain.connect(masterGain);
       humOsc.start();
     }
   }
@@ -3117,7 +3135,8 @@ function updateBeamHum(visualRPS, gamma, active) {
   const rpsNorm = Math.max(0.0, Math.min(1.0, (visualRPS - 18.0) / 42.0));
   const logGammaNorm = Math.max(0.0, Math.min(1.0, Math.log10(Math.max(1.0, gamma)) / 7.0));
   const pitchMix = Math.min(1.0, 0.45 * rpsNorm + 0.55 * logGammaNorm);
-  const targetFreq = 130.0 + 330.0 * pitchMix; // 130 Hz up to 460 Hz
+  const baseFloorHz = isMobileAudio ? 115.0 : 110.0;
+  const targetFreq = Math.max(baseFloorHz, 130.0 + 330.0 * pitchMix); // Clamped >= 115 Hz on mobile
   humOsc.frequency.setTargetAtTime(targetFreq, now, 0.04);
   humGain.gain.setTargetAtTime(targetGain, now, 0.04);
 }
@@ -3152,7 +3171,7 @@ function playSpinClick(visualRPS = 1.0) {
   gain.gain.exponentialRampToValueAtTime(0.00008, t0 + 0.015);
 
   osc.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(masterGain || audioCtx.destination);
   osc.start(t0);
   osc.stop(t0 + 0.0155);
 }
@@ -3188,7 +3207,7 @@ function playCollisionPuff() {
 
   noise.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(masterGain || audioCtx.destination);
   noise.start(t0);
   noise.stop(t0 + dur + 0.005);
 }
@@ -3212,7 +3231,7 @@ function playBreakdownSound() {
   chirpGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
 
   osc.connect(chirpGain);
-  chirpGain.connect(audioCtx.destination);
+  chirpGain.connect(masterGain || audioCtx.destination);
   osc.start(t0);
   osc.stop(t0 + 0.092);
 
@@ -3239,7 +3258,7 @@ function playBreakdownSound() {
 
   noise.connect(bp);
   bp.connect(nGain);
-  nGain.connect(audioCtx.destination);
+  nGain.connect(masterGain || audioCtx.destination);
   noise.start(t0);
   noise.stop(t0 + crackleDur + 0.004);
 }
@@ -3276,7 +3295,7 @@ function playGeigerTick() {
 
   src.connect(bp);
   bp.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(masterGain || audioCtx.destination);
   src.start(t0);
   src.stop(t0 + dur + 0.001);
 }
@@ -3318,6 +3337,18 @@ function resetSimulationState() {
 }
 
 function wireControls() {
+  // Reliable mobile audio unlock on touchstart, pointerdown, and click
+  ["touchstart", "pointerdown", "click"].forEach(evtName => {
+    document.addEventListener(evtName, () => {
+      if (!isMuted && !document.hidden) {
+        ensureAudioContext();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    }, { passive: true });
+  });
+
   // Mode Tabs
   const tabAccel = document.getElementById("tabAccel");
   const tabCollide = document.getElementById("tabCollide");
