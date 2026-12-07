@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>2D SPACS — Synchrotron Particle Accelerator & Collider Simulation</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     color-scheme: dark;
@@ -1350,6 +1351,10 @@
       <button id="btnCloseExportModal" class="science-modal-close" type="button" aria-label="Close Export">✕</button>
     </div>
     <div id="exportModalSummary" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);"></div>
+    <button id="btnSendTelegramExport" class="export-opt-btn hidden" type="button" style="width:100%;border-color:#38bdf8;background:linear-gradient(135deg,rgba(2,132,199,0.28),rgba(37,99,235,0.28));">
+      <span id="lblSendTelegramTitle" style="font-family:var(--mono);font-size:13.5px;font-weight:800;color:#38bdf8;">✈ Send Files to My Telegram Chat</span>
+      <span id="lblSendTelegramStatus" style="font-size:11px;color:var(--text);">Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.</span>
+    </button>
     <div class="export-options-grid">
       <button id="btnDownloadPNG" class="export-opt-btn" type="button">
         <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#38bdf8;">📊 Download Charts (PNG)</span>
@@ -3407,6 +3412,9 @@ function wireControls() {
   document.getElementById("exportRunModal").addEventListener("click", e => {
     if (e.target.id === "exportRunModal") closeExportRunModal();
   });
+  document.getElementById("btnSendTelegramExport").addEventListener("click", () => {
+    sendExportViaTelegram();
+  });
   document.getElementById("btnDownloadPNG").addEventListener("click", () => {
     exportPostRunChartsPNG();
   });
@@ -5432,25 +5440,54 @@ function renderMetricChartCanvas() {
   document.getElementById("chartSampleInfo").textContent = `${state.telemetryHistory.length} samples • ${state.keyMoments.length} Key Moments`;
 }
 
-function openExportRunModal() {
-  const hist = state.telemetryHistory;
-  const maxT = hist.length > 0 ? hist[hist.length - 1].t : state.simTimeSec;
+const TG_EXPORT_WORKER_URL = "https://spacs2d-app.feuacrobat1545yt.workers.dev/";
+
+function getPostRunSummaryStats() {
+  const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
+  const maxT = Math.max(1e-9, hist[hist.length - 1].t, state.simTimeSec);
   const tU = chooseTimeUnit(maxT);
-  let peakGamma = 1.0, peakRad_uSv = 0.12;
+  let peakGamma = 1.0, peakEnergy = 0.0, peakTemp = 300.0, peakRad_uSv = 0.12;
   for (const pt of hist) {
     if (pt.gamma > peakGamma) peakGamma = pt.gamma;
+    if (pt.energyMeV > peakEnergy) peakEnergy = pt.energyMeV;
+    if (pt.tempK > peakTemp) peakTemp = pt.tempK;
     if (pt.radDoseSvPerHr * 1e6 > peakRad_uSv) peakRad_uSv = pt.radDoseSvPerHr * 1e6;
   }
+  const modeLabel = state.appMode === "colliding"
+    ? "Colliding Mode"
+    : `Acceleration Mode (${state.subMode === "particle_beam" ? "Particle Beam" : "Material Sphere"})`;
   const spDesc = state.appMode === "colliding"
     ? `${getSpeciesById(state.projAId).symbol} + ${getSpeciesById(state.projBId).symbol} (${humanizeCodeText(state.colliderGeo)})`
     : `${getActiveAccelSpecies().symbol} (${getActiveAccelSpecies().name})`;
+  const plainSummary = `2D SPACS Run — ${modeLabel} | Species: ${spDesc} | t_sim: ${(maxT * tU.mult).toFixed(2)} ${tU.unit} | Peak γ: ${peakGamma >= 1e4 ? peakGamma.toExponential(2) : peakGamma.toFixed(2)} | Peak Energy: ${METRIC_CONFIGS.energy.formatVal(peakEnergy)} | Peak Dose: ${METRIC_CONFIGS.rad.formatVal(peakRad_uSv)} | Key Moments: ${state.keyMoments.length}`;
+  return { hist, maxT, tU, peakGamma, peakEnergy, peakTemp, peakRad_uSv, modeLabel, spDesc, plainSummary };
+}
+
+function openExportRunModal() {
+  const stats = getPostRunSummaryStats();
 
   document.getElementById("exportModalSummary").innerHTML = `
-    Run Summary: <strong style="color:#38bdf8;">${spDesc}</strong> •
-    Simulated Time: <strong style="color:#fbbf24;">${(maxT * tU.mult).toFixed(2)} ${tU.unit}</strong> •
-    Samples: <strong style="color:#34d399;">${hist.length}</strong> •
+    Run Summary: <strong style="color:#38bdf8;">${stats.spDesc}</strong> •
+    Simulated Time: <strong style="color:#fbbf24;">${(stats.maxT * stats.tU.mult).toFixed(2)} ${stats.tU.unit}</strong> •
+    Samples: <strong style="color:#34d399;">${stats.hist.length}</strong> •
     Key Moments: <strong style="color:#fde047;">${state.keyMoments.length}</strong>
   `;
+
+  const tgBtn = document.getElementById("btnSendTelegramExport");
+  const tgTitle = document.getElementById("lblSendTelegramTitle");
+  const tgStatus = document.getElementById("lblSendTelegramStatus");
+  if (tgBtn && tgTitle && tgStatus) {
+    tgBtn.disabled = false;
+    tgTitle.textContent = "✈ Send Files to My Telegram Chat";
+    tgTitle.style.color = "#38bdf8";
+    tgStatus.textContent = "Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.";
+    if (window.Telegram?.WebApp?.initData) {
+      tgBtn.classList.remove("hidden");
+    } else {
+      tgBtn.classList.add("hidden");
+    }
+  }
+
   document.getElementById("exportRunModal").classList.remove("hidden");
 }
 
@@ -5458,7 +5495,7 @@ function closeExportRunModal() {
   document.getElementById("exportRunModal").classList.add("hidden");
 }
 
-function exportPostRunDataCSV() {
+function buildPostRunCSVBlob() {
   const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
   // Map every recorded Key Moment to its nearest history snapshot index
   const momentMap = new Map();
@@ -5490,7 +5527,11 @@ function exportPostRunDataCSV() {
     ].join(","));
   }
 
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  return new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+}
+
+function exportPostRunDataCSV() {
+  const blob = buildPostRunCSVBlob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -5501,7 +5542,7 @@ function exportPostRunDataCSV() {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-function exportPostRunChartsPNG() {
+function renderPostRunReportCanvas() {
   const W = 1200, H = 1400;
   const off = document.createElement("canvas");
   off.width = W;
@@ -5519,18 +5560,8 @@ function exportPostRunChartsPNG() {
   ctx.lineWidth = 2;
   ctx.strokeRect(28, 22, W - 56, 98);
 
-  const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
-  const maxT = Math.max(1e-9, hist[hist.length - 1].t, state.simTimeSec);
-  const tU = chooseTimeUnit(maxT);
-  let peakGamma = 1.0, peakEnergy = 0.0, peakTemp = 300.0, peakRad_uSv = 0.12;
-  for (const pt of hist) {
-    if (pt.gamma > peakGamma) peakGamma = pt.gamma;
-    if (pt.energyMeV > peakEnergy) peakEnergy = pt.energyMeV;
-    if (pt.tempK > peakTemp) peakTemp = pt.tempK;
-    if (pt.radDoseSvPerHr * 1e6 > peakRad_uSv) peakRad_uSv = pt.radDoseSvPerHr * 1e6;
-  }
-
-  const modeLabel = state.appMode === "colliding" ? "Colliding Mode" : `Acceleration Mode (${state.subMode === "particle_beam" ? "Particle Beam" : "Material Sphere"})`;
+  const stats = getPostRunSummaryStats();
+  const { maxT, tU, peakGamma, peakEnergy, peakTemp, peakRad_uSv, modeLabel } = stats;
   const spLabel = state.appMode === "colliding"
     ? `${getSpeciesById(state.projAId).symbol} + ${getSpeciesById(state.projBId).symbol} (${humanizeCodeText(state.colliderGeo)})`
     : `${getActiveAccelSpecies().symbol} — ${getActiveAccelSpecies().name}`;
@@ -5600,6 +5631,18 @@ function exportPostRunChartsPNG() {
     }
   }
 
+  return off;
+}
+
+function buildPostRunPNGBlob() {
+  const off = renderPostRunReportCanvas();
+  return new Promise(resolve => {
+    off.toBlob(blob => resolve(blob), "image/png");
+  });
+}
+
+function exportPostRunChartsPNG() {
+  const off = renderPostRunReportCanvas();
   const dataUrl = off.toDataURL("image/png");
   const a = document.createElement("a");
   a.href = dataUrl;
@@ -5607,6 +5650,59 @@ function exportPostRunChartsPNG() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+}
+
+async function sendExportViaTelegram() {
+  const tgBtn = document.getElementById("btnSendTelegramExport");
+  const tgTitle = document.getElementById("lblSendTelegramTitle");
+  const tgStatus = document.getElementById("lblSendTelegramStatus");
+  const initData = window.Telegram?.WebApp?.initData || "";
+  if (!initData || !tgBtn) return;
+
+  tgBtn.disabled = true;
+  tgTitle.textContent = "Sending to Telegram...";
+  tgTitle.style.color = "#fbbf24";
+  tgStatus.textContent = "Generating 1200×1400 PNG chart report and CSV telemetry table...";
+
+  try {
+    const ts = Date.now();
+    const [pngBlob, csvBlob] = await Promise.all([
+      buildPostRunPNGBlob(),
+      Promise.resolve(buildPostRunCSVBlob())
+    ]);
+    const stats = getPostRunSummaryStats();
+
+    const fd = new FormData();
+    fd.append("initData", initData);
+    fd.append("png", pngBlob, `2d-spacs-charts-${ts}.png`);
+    fd.append("csv", csvBlob, `2d-spacs-telemetry-${ts}.csv`);
+    fd.append("summary", stats.plainSummary);
+
+    const res = await fetch(TG_EXPORT_WORKER_URL, {
+      method: "POST",
+      body: fd
+    });
+
+    let payload = null;
+    try {
+      payload = await res.json();
+    } catch (_) {}
+
+    if (!res.ok || (payload && payload.ok === false)) {
+      const errMsg = (payload && (payload.error || payload.message)) || `HTTP ${res.status}`;
+      throw new Error(errMsg);
+    }
+
+    tgTitle.textContent = "✅ Sent to your Telegram chat!";
+    tgTitle.style.color = "#34d399";
+    tgStatus.textContent = "Both the PNG lab report and CSV telemetry data were delivered to your chat.";
+    tgBtn.disabled = false;
+  } catch (err) {
+    tgTitle.textContent = "⚠ Telegram Export Failed";
+    tgTitle.style.color = "#fb7185";
+    tgStatus.textContent = err && err.message ? err.message : "Could not reach Telegram export worker.";
+    tgBtn.disabled = false;
+  }
 }
 
 // =============================================================================
@@ -5632,6 +5728,7 @@ function mainLoop(now) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  window.Telegram?.WebApp?.ready?.();
   populateDropdowns();
   wireControls();
   setupCanvasObservers();
