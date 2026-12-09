@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="spacs-build" content="f24efe7497b8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>2D SPACS — Synchrotron Particle Accelerator & Collider Simulation</title>
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -235,7 +236,7 @@
     white-space: nowrap;
   }
   #lblRampDur { width: 6ch; }      /* "30.0 s" */
-  #lblTimeScale { width: 18ch; }   /* "198.8× (Real-Time)" */
+  #lblTimeScale { width: 14ch; }   /* "1.00× (÷198.8)" */
   .top-slider-box input[type="range"] {
     width: 100%;
     min-width: 90px;
@@ -1432,6 +1433,28 @@
     .welcome-hero { gap: 6px; }
     .welcome-card { padding: 14px; gap: 8px; }
   }
+
+  /* NEW VERSION BAR (section 15 of the JS): bottom centre, above everything except the popups */
+  .update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 6px 6px 14px;
+    background: var(--card);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .update-bar.hidden { display: none; }
+  .update-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -1490,7 +1513,7 @@
         <label for="sldRampDur">Ramp Duration <span id="lblRampDur">5.0 s</span></label>
         <input id="sldRampDur" type="range" min="1.0" max="30.0" step="0.5" value="5.0">
       </div>
-      <div class="top-slider-box" title="Simulation speed. 1× is the default slow motion, 198.8 times slower than real time (a particle at the speed of light goes round the ring 3,600 times a minute). Slide right to speed up, as far as real time (198.8×); slide left to slow down, to 0.1×.">
+      <div class="top-slider-box" title="Simulation speed. 1× is the default slow motion, 198.8 times slower than real time (a particle at the speed of light goes round the ring 3,600 times a minute). Slide right to speed up, up to 2× (99.4 times slower than real time); slide left to slow down, to 0.1×.">
         <label for="sldTimeScale">Time Scale <span id="lblTimeScale">1.00× (÷198.8)</span></label>
         <input id="sldTimeScale" type="range" min="0" max="1" step="0.005" value="0.5" aria-valuetext="1.00× (÷198.8)">
       </div>
@@ -1921,6 +1944,13 @@
       </button>
     </div>
   </div>
+</div>
+
+<!-- NEW VERSION BAR: shown when a newer upload is found while a run is in progress (section 15 of the JS) -->
+<div id="updateBar" class="update-bar hidden" role="status">
+  <span class="update-bar-text">A new version is ready.</span>
+  <button id="btnUpdateReload" class="btn primary" type="button">Reload</button>
+  <button id="btnUpdateLater" class="btn btn-icon" type="button" title="Later" aria-label="Later">✕</button>
 </div>
 
 <script>
@@ -2595,19 +2625,18 @@ function timeScaleFromSlider(sVal) {
     // 0.1x slow-mo up to 1.0x default slow-mo
     return S0 * Math.pow(10, (s - 0.5) * 2.0);
   }
-  // 1.0x default slow-mo up to 1.0x real-time physical speed
-  return S0 * Math.pow(CONST.slowMoDefault, (s - 0.5) * 2.0);
+  // 1.0x up to 2.0x the default slow-mo, in even steps (1.00x, 1.01x, ... 2.00x). Until v0.30 this half
+  // went on up to real time (198.8x); it was capped at 2x by request.
+  return S0 * (1.0 + (s - 0.5) * 2.0);
 }
 
 // Time Scale readout, in one unit over the whole slider: the speed relative to the default slow motion
-// (1x = 1/198.8 of real time), then how much slower than real time that is. 0.1x ... 1x ... 198.8x = real time.
+// (1x = 1/198.8 of real time), then how much slower than real time that is: 0.10x (/1988) ... 2.00x (/99.4).
 function formatTimeScale(mult) {
   const k = mult * CONST.slowMoDefault;
-  const kTxt = k < 10 ? k.toFixed(2) : k.toFixed(1);
   const slower = 1 / mult;
-  if (slower < 1.0005) return `${kTxt}× (Real-Time)`;
-  const slowerTxt = slower >= 1000 ? slower.toFixed(0) : slower >= 10 ? slower.toFixed(1) : slower.toFixed(2);
-  return `${kTxt}× (÷${slowerTxt})`;
+  const slowerTxt = slower >= 1000 ? slower.toFixed(0) : slower.toFixed(1);
+  return `${k.toFixed(2)}× (÷${slowerTxt})`;
 }
 
 // =============================================================================
@@ -6766,7 +6795,11 @@ function initTelegram() {
   }
 
   // Telegram 8.0+ can minimize a Mini App while the chat list stays usable: treat that as "in the background"
-  if (telegramSupports("8.0") && typeof webApp.onEvent === "function") webApp.onEvent("deactivated", pauseForBackground);
+  // … and reopening it is a good moment to look for a newer upload (section 15)
+  if (telegramSupports("8.0") && typeof webApp.onEvent === "function") {
+    webApp.onEvent("deactivated", pauseForBackground);
+    webApp.onEvent("activated", () => checkForUpdate());
+  }
 
   // "Settings" in the Mini App's ⋯ menu opens the graphics-quality settings
   if (telegramSupports("7.0")) {
@@ -7096,8 +7129,112 @@ window.addEventListener("DOMContentLoaded", () => {
   updateGoalSpeedReadout();
   initScreens();
   initTelegram();
+  initUpdateCheck();
   scheduleFrame();
 });
+
+// =============================================================================
+// 15. UPDATE CHECK: OPEN THE NEWEST UPLOAD WITHOUT CHANGING THE LINK
+// =============================================================================
+// GitHub Pages lets a browser keep the page for 10 minutes, and Telegram keeps a minimized Mini App
+// alive, so after an upload a phone could go on showing the old version until the link was changed
+// (BotFather URL ...?v=2, ?v=3, ...). Instead, the page checks for a newer copy of itself:
+//   - build.js stamps every build with <meta name="spacs-build" content="…">, a fingerprint of the file;
+//   - on start, and on every return to the app (at most once a minute), the page asks the server whether
+//     its file has changed. That is a revalidation request: when nothing changed the server answers
+//     "304 Not Modified" with no body, so it costs a few hundred bytes;
+//   - if the server's copy has another fingerprint and nothing has been started or touched yet, the page
+//     reloads once, straight away; otherwise a small bar offers "Reload", so a run is never thrown away.
+// Opened from disk (file://) or from an unbuilt src/index.html (no fingerprint), it does nothing.
+const UPDATE_CHECK_INTERVAL_MS = 60 * 1000;
+const UPDATE_CHECK_TIMEOUT_MS = 10 * 1000;
+const UPDATE_RELOAD_KEY = "spacsUpdateReloadedFor"; // sessionStorage: the build a reload already went for
+const BUILD_META_PATTERN = /<meta name="spacs-build" content="([0-9a-f]+)">/;
+
+let updateCheckLastAt = -Infinity;
+let updateCheckBusy = false;
+let userHasInteracted = false;
+
+function ownBuildId() {
+  return document.querySelector('meta[name="spacs-build"]')?.content || "";
+}
+
+// True while a reload would lose nothing: no input yet, no run started, no popup open
+function nothingToLoseByReloading() {
+  return !userHasInteracted && !state.running && state.simTimeSec === 0 && !anyModalOpen();
+}
+
+function reloadForUpdate(build) {
+  try {
+    sessionStorage.setItem(UPDATE_RELOAD_KEY, build);
+  } catch (err) {
+    // private mode: the reload still works, only the once-per-version guard is lost
+  }
+  location.reload();
+}
+
+function showUpdateBar(build) {
+  const bar = document.getElementById("updateBar");
+  if (!bar || bar.dataset.build === build) return;
+  bar.dataset.build = build;
+  bar.classList.remove("hidden");
+}
+
+function onNewerBuildFound(build) {
+  let alreadyReloadedForIt = false;
+  try {
+    alreadyReloadedForIt = sessionStorage.getItem(UPDATE_RELOAD_KEY) === build;
+  } catch (err) {
+    alreadyReloadedForIt = false;
+  }
+  // A reload for this build already happened and still brought the old file (a cache in between):
+  // never loop. The next start tries again.
+  if (alreadyReloadedForIt) return;
+  if (nothingToLoseByReloading()) reloadForUpdate(build);
+  else showUpdateBar(build);
+}
+
+async function checkForUpdate() {
+  const own = ownBuildId();
+  if (!own || !/^https?:$/.test(location.protocol) || updateCheckBusy || typeof fetch !== "function") return;
+  const now = Date.now();
+  if (now - updateCheckLastAt < UPDATE_CHECK_INTERVAL_MS) return;
+  updateCheckLastAt = now;
+  updateCheckBusy = true;
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), UPDATE_CHECK_TIMEOUT_MS) : 0;
+  try {
+    // "no-cache" = ask the server before using the stored copy (and store what it sends back)
+    const response = await fetch(location.href.split("#")[0], {
+      cache: "no-cache",
+      credentials: "same-origin",
+      signal: controller ? controller.signal : undefined
+    });
+    if (!response.ok) return;
+    const latest = BUILD_META_PATTERN.exec(await response.text())?.[1];
+    if (latest && latest !== own) onNewerBuildFound(latest);
+  } catch (err) {
+    // offline, timed out or blocked: try again next time
+  } finally {
+    clearTimeout(timer);
+    updateCheckBusy = false;
+  }
+}
+
+function initUpdateCheck() {
+  const markInteracted = () => { userHasInteracted = true; };
+  window.addEventListener("pointerdown", markInteracted, { capture: true, once: true });
+  window.addEventListener("keydown", markInteracted, { capture: true, once: true });
+  document.getElementById("btnUpdateReload")?.addEventListener("click", () => {
+    reloadForUpdate(document.getElementById("updateBar").dataset.build || "");
+  });
+  document.getElementById("btnUpdateLater")?.addEventListener("click", () => {
+    document.getElementById("updateBar").classList.add("hidden");
+  });
+  // Back in the app after a while (another tab or app, phone unlocked). Telegram's "activated" is in section 12.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
+  checkForUpdate();
+}
 </script>
 </body>
 </html>
