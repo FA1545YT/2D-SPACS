@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!-- 2D SPACS — welcome page. The modes are acceleration.html and colliding.html. After editing any file run: node build.js (see README.md) -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="spacs-build" content="5e5f958ae086">
+<!-- BEGIN SHARED: head -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
+<link rel="icon" href="icons/icon-32.png?v=c8ad4916e1" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg?v=d328bdd02b" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c9f594b4b6">
+<!-- Page changes are animated by the browser (css/base.css, "PAGE CHANGES"). Opted in here, not in base.css: from a file
+     the opt-in can be read too late, and the browser then skips the animation. -->
+<style>@view-transition { navigation: auto; }</style>
+<!-- Loaded async so a slow or blocked telegram.org never delays the page; WebApp.ready() is signalled once both this script and the app have loaded. -->
+<script id="tgWebAppScript" src="https://telegram.org/js/telegram-web-app.js" async></script>
+<script>
+// Which page change brought us here (js/shared/navigation.js leaves a note in sessionStorage): marked on
+// <html> before the page is first drawn, for the page-change animation (css/base.css, "PAGE CHANGES").
+(function () {
+  var root = document.documentElement;
+  if (window.CSSViewTransitionRule) root.setAttribute("data-vt", "");
+  function arrive() {
+    var note = null;
+    try {
+      note = JSON.parse(sessionStorage.getItem("spacs.nav") || "null");
+      sessionStorage.removeItem("spacs.nav");
+    } catch (err) {
+      note = null;
+    }
+    var fresh = note && typeof note.kind === "string" && typeof note.t === "number" && Date.now() - note.t < 10000;
+    window.spacsArrival = fresh ? note : null;
+    if (fresh) root.setAttribute("data-nav", note.kind);
+    else root.removeAttribute("data-nav");
+  }
+  arrive();
+  // A page kept in memory by the browser (Back, Forward) runs no scripts again when it comes back
+  window.addEventListener("pageshow", function (e) { if (e.persisted) arrive(); });
+  // When the browser does not animate this page change after all, the arriving page animates itself
+  window.addEventListener("pagereveal", function (e) {
+    var transition = e.viewTransition;
+    if (!transition) {
+      root.removeAttribute("data-vt");
+      return;
+    }
+    root.setAttribute("data-vt", "");
+    transition.ready.catch(function () { root.removeAttribute("data-vt"); });
+  });
+})();
+</script>
+<!-- END SHARED: head -->
+<title>2D SPACS — Synchrotron Particle Accelerator & Collider Simulation</title>
+<script>
+// Deep links straight into a mode: ?screen=acceleration|colliding, or a Telegram direct link's startapp
+// parameter (t.me/<bot>/<app>?startapp=colliding). Followed once per visit, before the welcome page is
+// drawn; Back (outside Telegram) and the Home button then lead to this page as usual.
+(function () {
+  var sources = [new URLSearchParams(location.search), new URLSearchParams(location.hash.slice(1))];
+  var mode = null;
+  for (var i = 0; i < sources.length && !mode; i++) {
+    var value = (sources[i].get("screen") || sources[i].get("tgWebAppStartParam") || "").toLowerCase();
+    if (value === "acceleration" || value === "accel") mode = "acceleration";
+    else if (value === "colliding" || value === "collide" || value === "collider") mode = "colliding";
+  }
+  if (!mode) return;
+  var inTelegram = /[#?&]tgWebApp(Data|Version|Platform)=/.test(location.href) || typeof window.TelegramWebviewProxy !== "undefined";
+  try {
+    if (sessionStorage.getItem("spacs.startLinkDone")) return; // already followed in this visit
+    sessionStorage.setItem("spacs.startLinkDone", "1");
+    inTelegram = inTelegram || Boolean(sessionStorage.getItem("__telegram__initParams"));
+  } catch (err) {
+    return; // without storage the link could not be told apart from a return home: stay on this page
+  }
+  var params = new URLSearchParams(location.search);
+  params.delete("screen");
+  params.delete("tgWebAppStartParam");
+  var query = params.toString() ? "?" + params.toString() : "";
+  var url = mode + ".html" + query + location.hash;
+  // Outside Telegram the welcome page stays in the browser history behind the mode page, as when a card is
+  // tapped. A page that is still loading cannot add a history entry by opening another page (the browser
+  // replaces it instead), so this page adds a second entry for itself, without the link, and the mode
+  // page then takes that entry's place.
+  var welcomeBehind = false;
+  if (!inTelegram) {
+    try {
+      history.replaceState(null, "", location.pathname + query + location.hash);
+      history.pushState(null, "", location.pathname + query + location.hash);
+      welcomeBehind = true;
+    } catch (err) {
+      welcomeBehind = false;
+    }
+  }
+  try {
+    sessionStorage.setItem("spacs.nav", JSON.stringify({ kind: "deeplink", t: Date.now(), welcomeBehind: welcomeBehind }));
+  } catch (err) {
+    // the mode page then opens without its arrival note
+  }
+  var root = document.documentElement;
+  root.setAttribute("data-deeplink", mode); // css/welcome.css: the welcome page stays hidden meanwhile
+  setTimeout(function () { root.removeAttribute("data-deeplink"); }, 4000); // the mode page did not open after all
+  location.replace(url);
+})();
+</script>
+<link rel="stylesheet" href="css/base.css?v=0d23872269">
+<link rel="stylesheet" href="css/welcome.css?v=047d2de8f2">
+<script src="js/shared/platform.js?v=60e97e08fa" defer></script>
+<script src="js/shared/settings.js?v=5b085949c3" defer></script>
+<script src="js/shared/navigation.js?v=93cd8311e1" defer></script>
+<script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
+<script src="js/welcome.js?v=e3d6ba7d87" defer></script>
+</head>
+<body data-page="welcome" data-screen="welcome">
+<!-- WELCOME PAGE: its two cards open the Acceleration and Colliding pages (js/welcome.js) -->
+<section id="screenWelcome" class="welcome-screen" tabindex="-1" aria-labelledby="welcomeTitle">
+  <div class="welcome-inner">
+    <div class="welcome-hero">
+      <div class="welcome-ring" aria-hidden="true">
+        <span class="welcome-orbit cw"><span class="welcome-bunch"></span></span>
+        <span class="welcome-orbit ccw"><span class="welcome-bunch"></span></span>
+        <span class="welcome-ring-core">⚛</span>
+      </div>
+      <h1 id="welcomeTitle" class="welcome-title">2D SPAC<span class="sim-accent-s">S</span></h1>
+      <p class="welcome-sub">Synchrotron Particle Accelerator &amp; Collider Simulation</p>
+      <p class="welcome-facts">R = 4,000 m · C = 25.13 km</p>
+    </div>
+    <div class="welcome-cards">
+      <button class="welcome-card accel" type="button" data-enter-mode="acceleration">
+        <span class="wc-head"><span class="wc-icon" aria-hidden="true">⚡</span><span class="wc-title">Acceleration Mode</span></span>
+        <span class="wc-desc">Ramp a particle beam or a material sphere around the ring, close to the speed of light. Watch synchrotron radiation, heating, fragmentation and nuclear transmutation.</span>
+        <span class="wc-tags"><span class="wc-tag"><span data-count="particles">7</span> particle beams</span><span class="wc-tag"><span data-count="materials">50</span> materials</span><span class="wc-tag">Live telemetry</span></span>
+        <span class="wc-go" aria-hidden="true">Open ›</span>
+      </button>
+      <button class="welcome-card collide" type="button" data-enter-mode="colliding">
+        <span class="wc-head"><span class="wc-icon" aria-hidden="true">💥</span><span class="wc-title">Colliding Mode</span></span>
+        <span class="wc-desc">Smash two beams head-on or into a fixed target, then tap any track in the 4-layer detector to see what was created.</span>
+        <span class="wc-tags"><span class="wc-tag">LHC · LEP · RHIC</span><span class="wc-tag">Superheavy fusion</span><span class="wc-tag">Track inspector</span></span>
+        <span class="wc-go" aria-hidden="true">Open ›</span>
+      </button>
+    </div>
+    <p class="welcome-foot">Switch between the two modes at any time with the tabs at the top.</p>
+    <button class="welcome-settings" type="button" data-open-settings><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2.5h-4.2l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Graphics: <span data-quality-summary>Auto (High)</span></span></button>
+  </div>
+</section>
+
+<!-- BEGIN SHARED: settings-popup -->
+<!-- SETTINGS: GRAPHICS QUALITY -->
+<div id="settingsModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="science-modal-card settings-card">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat">Settings</span>
+        <div id="settingsTitle" class="science-modal-title">Graphics Quality</div>
+      </div>
+      <button id="btnCloseSettings" class="science-modal-close" type="button" aria-label="Close Settings">✕</button>
+    </div>
+    <div class="quality-options" role="radiogroup" aria-labelledby="settingsTitle">
+      <button class="quality-opt" type="button" role="radio" aria-checked="true" data-quality="auto"><strong>Auto</strong><span>Recommended. Full quality whenever the device keeps up.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="high"><strong>High</strong><span>Full resolution and all glow effects.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="medium"><strong>Medium</strong><span>Viewports drawn at lower resolution.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="low"><strong>Low</strong><span>Lowest resolution, no glow effects. For weak phones.</span></button>
+    </div>
+    <p id="qualityStatus" class="quality-status"></p>
+    <p class="quality-note">The simulation and its numbers are identical at every quality; only the drawing changes.</p>
+  </div>
+</div>
+<!-- END SHARED: settings-popup -->
+
+<!-- BEGIN SHARED: update-bar -->
+<!-- NEW VERSION BAR: shown when a newer upload is found while a run is in progress (js/shared/update-check.js) -->
+<div id="updateBar" class="update-bar hidden" role="status">
+  <span class="update-bar-text">A new version is ready.</span>
+  <button id="btnUpdateReload" class="btn primary" type="button">Reload</button>
+  <button id="btnUpdateLater" class="btn btn-icon" type="button" title="Later" aria-label="Later">✕</button>
+</div>
+<!-- END SHARED: update-bar -->
+<!-- The mode pages and their files, fetched in the background while this page is open (written by build.js) -->
+<script type="application/json" id="spacsPrefetch">[
+"acceleration.html",
+"css/simulator.css?v=34294669f4",
+"data/particles.json?v=4cfe195434",
+"data/materials.json?v=89636e7ec4",
+"data/emissions.json?v=7fdb646e1b",
+"data/elements.json?v=8825064d7c",
+"data/discoveries.json?v=62eef99542",
+"js/sim/data.js?v=b2846351fc",
+"js/sim/core.js?v=1f147fe91a",
+"js/sim/state.js?v=3d172bf580",
+"js/sim/telemetry.js?v=c89cf0fffa",
+"js/sim/help.js?v=cabaa0fe38",
+"js/sim/discoveries.js?v=28806dca90",
+"js/sim/audio.js?v=4c691cf1da",
+"js/sim/physics.js?v=e4c5f49afa",
+"js/sim/render.js?v=6618469fb8",
+"js/sim/readouts.js?v=0dc224a024",
+"js/sim/charts.js?v=98f83b5324",
+"js/sim/export.js?v=754a7a47af",
+"js/sim/quality.js?v=9f10394415",
+"js/sim/controls.js?v=deae68fc8e",
+"js/acceleration/beam.js?v=07b8debb07",
+"js/acceleration/draw.js?v=63a2dee5fd",
+"js/acceleration/mode.js?v=9c0b6b6e53",
+"js/sim/main.js?v=45fe50d425",
+"colliding.html",
+"data/created-particles.json?v=7db1583f16",
+"data/collision-matrix.json?v=b5ab5dbc2a",
+"data/labels.json?v=5c4d8be84a",
+"data/experiments.json?v=1d2b3ba13e",
+"js/colliding/collision.js?v=530ffd74cf",
+"js/colliding/detector.js?v=dfb2d956bd",
+"js/colliding/mode.js?v=da6bbe73cf"
+]</script>
+</body>
+</html>

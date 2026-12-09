@@ -1,0 +1,74 @@
+[
+  {
+    "key": "H_zero",
+    "matches": ["H_zero"],
+    "label": "H⁰",
+    "title": "Higgs Boson (125.2 GeV)",
+    "help": "H_zero",
+    "helpLabel": "Higgs Boson"
+  },
+  {
+    "key": "Z_zero",
+    "matches": ["Z_zero"],
+    "label": "Z⁰",
+    "title": "Neutral Z Boson (91.2 GeV)",
+    "help": "Z_zero",
+    "helpLabel": "Z Boson"
+  },
+  {
+    "key": "W_boson",
+    "matches": ["W_plus", "W_minus"],
+    "label": "W±",
+    "title": "Charged W± Bosons (80.4 GeV)",
+    "help": "W_plus",
+    "helpLabel": "W Boson"
+  },
+  {
+    "key": "top_quark",
+    "matches": ["top_quark", "antitop_quark"],
+    "label": "t / t̄",
+    "title": "Top & Antitop Quarks (172.6 GeV)",
+    "help": "top_quark",
+    "helpLabel": "Top Quark"
+  },
+  {
+    "key": "qgp_fireball",
+    "matches": ["qgp_fireball"],
+    "label": "QGP",
+    "title": "Quark-Gluon Plasma Fireball",
+    "help": "qgp_fireball",
+    "helpLabel": "Quark-Gluon Plasma"
+  },
+  {
+    "key": "lambda_zero",
+    "matches": ["lambda_zero"],
+    "label": "Λ⁰",
+    "title": "Strange Lambda Hyperon (Λ⁰)",
+    "help": "lambda_zero",
+    "helpLabel": "Lambda Hyperon"
+  },
+  {
+    "key": "Au_79",
+    "matches": ["Au_79"],
+    "label": "Au-79",
+    "title": "Gold-197 Nuclear Transmutation / Synthesis (Z=79)",
+    "help": "disc_Au79",
+    "helpLabel": "Gold-79 Transmutation"
+  },
+  {
+    "key": "Fl_114",
+    "matches": ["Fl_114"],
+    "label": "Fl-114",
+    "title": "Flerovium Superheavy Element Synthesis (Z=114)",
+    "help": "disc_Fl114",
+    "helpLabel": "Flerovium-114 Fusion"
+  },
+  {
+    "key": "Og_118",
+    "matches": ["Og_118"],
+    "label": "Og-118",
+    "title": "Oganesson Superheavy Element Synthesis (Z=118)",
+    "help": "disc_Og118",
+    "helpLabel": "Oganesson-118 Fusion"
+  }
+]

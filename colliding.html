@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!-- 2D SPACS — Colliding Mode. The welcome page is index.html. After editing any file run: node build.js (see README.md) -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="spacs-build" content="5e5f958ae086">
+<!-- BEGIN SHARED: head -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
+<link rel="icon" href="icons/icon-32.png?v=c8ad4916e1" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg?v=d328bdd02b" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=c9f594b4b6">
+<!-- Page changes are animated by the browser (css/base.css, "PAGE CHANGES"). Opted in here, not in base.css: from a file
+     the opt-in can be read too late, and the browser then skips the animation. -->
+<style>@view-transition { navigation: auto; }</style>
+<!-- Loaded async so a slow or blocked telegram.org never delays the page; WebApp.ready() is signalled once both this script and the app have loaded. -->
+<script id="tgWebAppScript" src="https://telegram.org/js/telegram-web-app.js" async></script>
+<script>
+// Which page change brought us here (js/shared/navigation.js leaves a note in sessionStorage): marked on
+// <html> before the page is first drawn, for the page-change animation (css/base.css, "PAGE CHANGES").
+(function () {
+  var root = document.documentElement;
+  if (window.CSSViewTransitionRule) root.setAttribute("data-vt", "");
+  function arrive() {
+    var note = null;
+    try {
+      note = JSON.parse(sessionStorage.getItem("spacs.nav") || "null");
+      sessionStorage.removeItem("spacs.nav");
+    } catch (err) {
+      note = null;
+    }
+    var fresh = note && typeof note.kind === "string" && typeof note.t === "number" && Date.now() - note.t < 10000;
+    window.spacsArrival = fresh ? note : null;
+    if (fresh) root.setAttribute("data-nav", note.kind);
+    else root.removeAttribute("data-nav");
+  }
+  arrive();
+  // A page kept in memory by the browser (Back, Forward) runs no scripts again when it comes back
+  window.addEventListener("pageshow", function (e) { if (e.persisted) arrive(); });
+  // When the browser does not animate this page change after all, the arriving page animates itself
+  window.addEventListener("pagereveal", function (e) {
+    var transition = e.viewTransition;
+    if (!transition) {
+      root.removeAttribute("data-vt");
+      return;
+    }
+    root.setAttribute("data-vt", "");
+    transition.ready.catch(function () { root.removeAttribute("data-vt"); });
+  });
+})();
+</script>
+<!-- END SHARED: head -->
+<title>Colliding Mode — 2D SPACS</title>
+<link rel="stylesheet" href="css/base.css?v=0d23872269">
+<link rel="stylesheet" href="css/simulator.css?v=34294669f4">
+<!-- Data files (data/*.json), fetched while the page loads; the simulator starts once all have arrived (js/sim/data.js) -->
+<link rel="preload" as="fetch" crossorigin href="data/particles.json?v=4cfe195434" data-spacs-data="particles">
+<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=89636e7ec4" data-spacs-data="materials">
+<link rel="preload" as="fetch" crossorigin href="data/created-particles.json?v=7db1583f16" data-spacs-data="created-particles">
+<link rel="preload" as="fetch" crossorigin href="data/collision-matrix.json?v=b5ab5dbc2a" data-spacs-data="collision-matrix">
+<link rel="preload" as="fetch" crossorigin href="data/elements.json?v=8825064d7c" data-spacs-data="elements">
+<link rel="preload" as="fetch" crossorigin href="data/labels.json?v=5c4d8be84a" data-spacs-data="labels">
+<link rel="preload" as="fetch" crossorigin href="data/experiments.json?v=1d2b3ba13e" data-spacs-data="experiments">
+<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=62eef99542" data-spacs-data="discoveries">
+<!-- The help texts behind every "?", fetched when the first one is pressed (js/sim/help.js) -->
+<meta name="spacs-glossary" content="data/glossary.json?v=992e4ede5d">
+<script src="js/shared/platform.js?v=60e97e08fa" defer></script>
+<script src="js/shared/settings.js?v=5b085949c3" defer></script>
+<script src="js/shared/navigation.js?v=93cd8311e1" defer></script>
+<script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
+<script src="js/sim/data.js?v=b2846351fc" defer></script>
+<script src="js/sim/core.js?v=1f147fe91a" defer></script>
+<script src="js/sim/state.js?v=3d172bf580" defer></script>
+<script src="js/sim/telemetry.js?v=c89cf0fffa" defer></script>
+<script src="js/sim/help.js?v=cabaa0fe38" defer></script>
+<script src="js/sim/discoveries.js?v=28806dca90" defer></script>
+<script src="js/sim/audio.js?v=4c691cf1da" defer></script>
+<script src="js/sim/physics.js?v=e4c5f49afa" defer></script>
+<script src="js/sim/render.js?v=6618469fb8" defer></script>
+<script src="js/sim/readouts.js?v=0dc224a024" defer></script>
+<script src="js/sim/charts.js?v=98f83b5324" defer></script>
+<script src="js/sim/export.js?v=754a7a47af" defer></script>
+<script src="js/sim/quality.js?v=9f10394415" defer></script>
+<script src="js/sim/controls.js?v=deae68fc8e" defer></script>
+<script src="js/colliding/collision.js?v=530ffd74cf" defer></script>
+<script src="js/colliding/detector.js?v=dfb2d956bd" defer></script>
+<script src="js/colliding/mode.js?v=da6bbe73cf" defer></script>
+<script src="js/sim/main.js?v=45fe50d425" defer></script>
+</head>
+<body data-page="colliding" data-mode="colliding">
+<div class="app-shell">
+<!-- BEGIN SHARED: topbar -->
+  <!-- TOP CONTROL BAR -->
+  <header class="topbar">
+    <div class="brand-box">
+      <button id="btnHome" class="btn btn-home" type="button" title="Home: choose Acceleration or Colliding" aria-label="Home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.5v-5.5h3V20H18V9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="brand-title" title="2D Synchrotron Particle Accelerator & Collider Simulation">⚛ <span>2D SPAC<span class="sim-accent-s" title="Simulation">S</span></span></div>
+      <div class="brand-sub" title="R = 4,000 m | C = 25.13 km">R = 4,000 m | C = 25.13 km</div>
+    </div>
+    <div class="mode-tabs" role="group" aria-label="Simulator mode">
+      <button id="tabAccel" class="tab-btn" type="button" data-mode="acceleration">⚡ Acceleration Mode</button>
+      <button id="tabCollide" class="tab-btn" type="button" data-mode="colliding">💥 Colliding Mode</button>
+    </div>
+    <div class="playback-group">
+      <button id="btnStart" class="btn primary" type="button">▶ Start</button>
+      <button id="btnPause" class="btn" type="button">⏸ Pause</button>
+      <button id="btnReset" class="btn" type="button">↺ Reset</button>
+      <button id="btnExportRun" class="btn btn-export hidden" type="button" title="Export Post-Run Metric Charts (PNG) or Telemetry Data (CSV)">⬇ Export</button>
+      <div class="top-slider-box">
+        <label for="sldRampDur">Ramp Duration <span id="lblRampDur">5.0 s</span></label>
+        <input id="sldRampDur" type="range" min="1.0" max="30.0" step="0.5" value="5.0">
+      </div>
+      <div class="top-slider-box" title="Simulation speed. 1× is the default slow motion, 198.8 times slower than real time (a particle at the speed of light goes round the ring 3,600 times a minute). Slide right to speed up, up to 2× (99.4 times slower than real time); slide left to slow down, to 0.1×.">
+        <label for="sldTimeScale">Time Scale <span id="lblTimeScale">1.00× (÷198.8)</span></label>
+        <input id="sldTimeScale" type="range" min="0" max="1" step="0.005" value="0.5" aria-valuetext="1.00× (÷198.8)">
+      </div>
+      <button id="btnSnapSlowMo" class="btn" type="button" title="Reset to 1× Default Slow-Mo" aria-label="Reset time scale to 1× default slow-motion">1×</button>
+      <button id="btnMute" class="btn btn-mute" type="button" title="Toggle Sound" aria-label="Mute sound" aria-pressed="false">🔊</button>
+      <button id="btnSettings" class="btn btn-icon" type="button" data-open-settings title="Settings: graphics quality" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2.5h-4.2l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+<!-- END SHARED: topbar -->
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- SIDEBAR CONTROLS -->
+    <aside class="sidebar">
+      <!-- COLLIDING MODE CONTROLS -->
+      <div id="panelCollideCtrls" class="ctrl-card">
+        <div class="card-hdr"><span>1. Famous Experiments (One-Tap Load)</span></div>
+        <!-- One button per entry of data/experiments.json (js/colliding/mode.js) -->
+        <div id="expPresetList" class="exp-preset-list"></div>
+
+        <div class="card-hdr" style="margin-top:4px;"><span>Collider Geometry & Beams</span></div>
+        <div class="seg-row">
+          <button id="btnGeoHeadOn" class="seg-btn active" type="button">Head-On Collider</button>
+          <button id="btnGeoFixed" class="seg-btn" type="button">Fixed-Target (IP1)</button>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--cyan);display:block;margin-bottom:3px;">Projectile A (Clockwise ↻)</label>
+          <select id="selProjA" class="dropdown"></select>
+        </div>
+        <div>
+          <label id="lblProjBTitle" style="font-size:11px;color:var(--pink);display:block;margin-bottom:3px;">Projectile B (Counter-CW ↺)</label>
+          <select id="selProjB" class="dropdown"></select>
+        </div>
+
+        <!-- Live Higgs & Regime Threshold Meter -->
+        <div class="threshold-meter-box">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;">
+            <span style="color:var(--muted);">Live Energy (<strong style="color:#fbbf24;">√s</strong>)</span>
+            <span id="lblLiveSqrtS" style="color:#fbbf24;font-weight:700;">1.88 GeV</span>
+          </div>
+          <div class="threshold-bar-track">
+            <div id="barLiveThreshold" class="threshold-bar-fill" style="width:10%;"></div>
+            <div class="threshold-tick" style="left:72%;" title="216.4 GeV: Z⁰ + H⁰ Higgs Threshold"></div>
+            <div class="threshold-tick" style="left:82%;" title="346 GeV: t + t̄ Top Quark Pair Threshold"></div>
+          </div>
+          <div class="threshold-milestones">
+            <span>1 GeV</span>
+            <span style="color:#fde047;">216.4 GeV: Z⁰+H⁰</span>
+            <span style="color:#fb7185;">346 GeV: t+t̄</span>
+          </div>
+        </div>
+
+        <!-- Rare Particle Discovery Tracker -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted);margin-bottom:4px;font-family:var(--mono);">
+            <span>Rare Particle &amp; Element Discovery Tracker</span>
+            <span id="lblDiscoveryCount" style="color:#fde047;font-weight:700;">0 / 9 Unlocked</span>
+          </div>
+          <!-- One badge per entry of data/discoveries.json (js/colliding/mode.js) -->
+          <div id="discoveryGrid" class="discovery-grid"></div>
+        </div>
+
+        <label class="chk-row">
+          <input id="chkAutoCollide" type="checkbox" checked>
+          <span>Auto-Collide at Target Speed</span>
+        </label>
+        <button id="btnTriggerCollide" class="btn danger" type="button">💥 Trigger Collision Now</button>
+      </div>
+
+      <!-- COLLIDING PAIR PROPERTIES CARD -->
+      <div class="ctrl-card">
+        <div class="card-hdr"><span id="lblPropCardTitle">2. Colliding Pair Properties (A vs B)</span></div>
+        <div class="prop-grid">
+          <div class="prop-item"><span class="k">Symbol / Name</span><span id="propSym" class="v">p⁺ vs p⁺</span></div>
+          <div class="prop-item"><span class="k">Rest Mass</span><span id="propMass" class="v">9.38e+2 / 9.38e+2 MeV</span></div>
+          <div class="prop-item"><span class="k">Net Charge (q)</span><span id="propCharge" class="v">1e / 1e</span></div>
+          <div class="prop-item"><span class="k">Radius / Threshold</span><span id="propRadius" class="v">Hadron vs. Hadron</span></div>
+        </div>
+      </div>
+
+<!-- BEGIN SHARED: goal-speed -->
+      <!-- GOAL SPEED CONTROL CARD -->
+      <div class="ctrl-card">
+        <div class="card-hdr">
+          <span>3. Goal Speed (Target Velocity)</span>
+          <span id="lblGoalGamma" style="font-family:var(--mono);color:var(--amber);">γ = 7.09</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;">
+          <span>Target β = v/c</span>
+          <span id="lblGoalBeta" style="color:var(--cyan);font-weight:700;">0.99000000 c</span>
+        </div>
+        <input id="sldGoalSpeed" type="range" min="0" max="1" step="0.0005" value="0.5357">
+        <div class="pill-row">
+          <button class="pill v-pill" data-beta="0.10" type="button">0.10c</button>
+          <button class="pill v-pill" data-beta="0.50" type="button">0.50c</button>
+          <button class="pill v-pill" data-beta="0.99" type="button">0.99c</button>
+          <button class="pill v-pill" data-beta="0.9999" type="button">0.9999c</button>
+          <button class="pill v-pill" data-delta="1e-8" type="button">1-10⁻⁸c</button>
+          <button class="pill v-pill" data-delta="1e-13" type="button">1-10⁻¹³c</button>
+        </div>
+      </div>
+<!-- END SHARED: goal-speed -->
+
+      <!-- COLLISION EVENT LOG -->
+      <div id="cardEventLog" class="ctrl-card">
+        <div class="card-hdr">
+          <span>4. Collision Vertex Event Log</span>
+          <span id="lblEventRegime" style="font-family:var(--mono);font-size:10px;color:var(--emerald);">Standby</span>
+        </div>
+        <div id="eventLogBox" class="event-log">
+          <div style="color:var(--muted);">Accelerate beams to target speed or click "Trigger Collision Now" to collide the beams and inspect every created particle.</div>
+        </div>
+      </div>
+    </aside>
+
+<!-- BEGIN SHARED: viewport-a -->
+    <!-- VIEWPORT A: 4 KM SYNCHROTRON RING -->
+    <section class="viewport-panel vp-a">
+      <div class="vp-header">
+        <span class="vp-title">VIEWPORT A — 4 km Synchrotron Ring (C = 25.13 km)</span>
+        <span id="badgeVpA" class="vp-badge">Dipole Field = 0.000 T</span>
+      </div>
+      <div class="canvas-wrap" id="wrapCanvasA">
+        <canvas id="canvasA" role="img" aria-label="Viewport A: the 4 km synchrotron ring with the circulating beam"></canvas>
+      </div>
+    </section>
+<!-- END SHARED: viewport-a -->
+
+    <!-- VIEWPORT B: PRE-COLLISION RAMP / 4-LAYER DETECTOR -->
+    <section class="viewport-panel vp-b">
+      <div class="vp-header">
+        <span id="titleVpB" class="vp-title">VIEWPORT B — Pre-Collision Beam Ramp & Thermal Map</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btnDetectorHelp" class="help-pill-btn" type="button">? Detector Guide</button>
+          <span id="badgeVpB" class="vp-badge">T = 300 K</span>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="wrapCanvasB">
+        <canvas id="canvasB" role="img" aria-label="Viewport B: the two beams approaching each other, or the particle detector after a collision"></canvas>
+        <button id="btnReplayImpact" class="vp-overlay-btn hidden" type="button">↺ Replay Impact</button>
+      </div>
+      <div id="vpBGuideFooter" class="vp-guide-footer" title="Click for full scientific explanation" role="button" tabindex="0"></div>
+    </section>
+  </main>
+
+<!-- BEGIN SHARED: telemetry-1-2 -->
+  <!-- BOTTOM TELEMETRY BAR -->
+  <section class="telemetry-grid">
+    <div class="tele-card">
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">1. Current Speed <span class="no-caps">(v, β, γ)</span></span>
+        <div style="display:inline-flex;gap:4px;">
+          <button class="chart-icon-btn" data-chart="beta" type="button" title="Open Velocity (β) × Time Diagram" aria-label="Open Velocity (β) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>β</span></button>
+          <button class="chart-icon-btn" data-chart="gamma" type="button" title="Open Lorentz Factor (γ) × Time Diagram" aria-label="Open Lorentz Factor (γ) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>γ</span></button>
+        </div>
+      </div>
+      <div id="teleSpeedMain" class="tele-main">0.000000 c</div>
+      <div class="tele-sub">
+        <span id="teleSpeedMs">v = 0.00 m/s</span>
+        <span id="teleGamma">γ = 1.0000</span>
+      </div>
+    </div>
+    <div class="tele-card">
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">2. Orbital Revolution Rate</span>
+        <button class="chart-icon-btn" data-chart="gamma" type="button" title="Open Lorentz Factor (γ) × Time Diagram" aria-label="Open Lorentz Factor (γ) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div id="teleRpmVis" class="tele-main">0.0 RPM (vis)</div>
+      <div class="tele-sub">
+        <span id="teleRpmTrue">True: 0 RPM</span>
+        <span id="teleHz">f = 0.00 Hz</span>
+      </div>
+    </div>
+<!-- END SHARED: telemetry-1-2 -->
+    <div class="tele-card">
+      <div class="tele-hdr-row">
+        <span id="teleCard3Lbl" class="tele-lbl">3. Center-of-Mass Energy (√s)</span>
+        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy / Sync Power × Time Diagram" aria-label="Open Energy / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div id="teleCard3Main" class="tele-main">√s = 1.88 GeV</div>
+      <div class="tele-sub">
+        <span id="teleCard3Sub1">Available Q = 0.00 GeV</span>
+        <span id="teleCard3Sub2">Multiplicity = 0 tracks</span>
+      </div>
+    </div>
+<!-- BEGIN SHARED: telemetry-4-5 -->
+    <div class="tele-card">
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">4. Effective System Temperature</span>
+        <button class="chart-icon-btn" data-chart="temp" type="button" title="Open Temperature / Sync Power × Time Diagram" aria-label="Open Temperature / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div id="teleTempMain" class="tele-main">300 K</div>
+      <div class="thermal-bar-bg">
+        <div id="thermalMarker" class="thermal-marker" style="left:0%;"></div>
+      </div>
+      <div class="tele-sub" style="font-size:10px;color:var(--muted);">
+        <span>300 K (#0a1652)</span>
+        <span id="teleThermalState">Cryogenic Equilibrium</span>
+        <span>Peak (#ff2010)</span>
+      </div>
+    </div>
+    <div id="teleRadCard" class="tele-card">
+      <div class="tele-hdr-row">
+        <span class="tele-lbl">5. Dosimeter (RAD)</span>
+        <div style="display:inline-flex;align-items:center;gap:5px;">
+          <button class="help-q-btn" data-help="rad_dosimeter" type="button" aria-label="Help: Control Room Dosimeter">?</button>
+          <button class="chart-icon-btn" data-chart="rad" type="button" title="Open Radiation Dosimeter (RAD) × Time Diagram" aria-label="Open Radiation Dosimeter (RAD) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div id="teleRadMain" class="tele-main" style="color:#34d399;">0.12 µSv/h</div>
+        <span id="teleRadStatus" class="rad-status-tag">NOMINAL</span>
+      </div>
+      <div class="tele-sub">
+        <span id="teleRadSub1">Baseline: 0.12 µSv/h</span>
+        <span id="teleRadSub2">Geiger: Standby</span>
+      </div>
+    </div>
+  </section>
+<!-- END SHARED: telemetry-4-5 -->
+
+<!-- BEGIN SHARED: status-footer -->
+  <!-- STATUS TICKER & 8 SECONDARY EMISSION BADGES -->
+  <footer class="status-footer">
+    <div id="statusTicker" class="ticker-text">Paused at Rest: Choose your particle or material and press ▶ Start to accelerate.</div>
+    <div class="badge-strip">
+      <span id="bdgSync" class="em-badge" title="Synchrotron Radiation Photon">γ Synchrotron <button class="help-q-btn" data-help="em_sync" type="button" aria-label="Help: Synchrotron Radiation">?</button></span>
+      <span id="bdgDelta" class="em-badge" title="Delta-Ray Knock-On Electron">e⁻ Delta Ray <button class="help-q-btn" data-help="em_delta" type="button" aria-label="Help: Delta Ray">?</button></span>
+      <span id="bdgBrem" class="em-badge" title="Residual-Gas Bremsstrahlung Photon">γ Bremsstrahlung <button class="help-q-btn" data-help="em_brem" type="button" aria-label="Help: Bremsstrahlung">?</button></span>
+      <span id="bdgSpall" class="em-badge" title="Spallation / Photoneutron">n Spallation <button class="help-q-btn" data-help="em_spall" type="button" aria-label="Help: Spallation Neutron">?</button></span>
+      <span id="bdgPion" class="em-badge" title="Beam-Halo Hadronic Pions & Muons">π± / π⁰ / μ± <button class="help-q-btn" data-help="em_pion" type="button" aria-label="Help: Pions and Muons">?</button></span>
+      <span id="bdgPe" class="em-badge" title="Wall Photoelectron Multipacting Cloud">e⁻ Photo-Cloud <button class="help-q-btn" data-help="em_pe" type="button" aria-label="Help: Photo-Cloud">?</button></span>
+      <span id="bdgPair" class="em-badge" title="Bethe-Heitler e+e- Pair Production">e⁺e⁻ Pair <button class="help-q-btn" data-help="em_pair" type="button" aria-label="Help: Pair Production">?</button></span>
+      <span id="bdgStrip" class="em-badge" title="Orbital Stripping & Structural Fragmentation">e⁻ Stripped / Debris <button class="help-q-btn" data-help="em_strip" type="button" aria-label="Help: Stripped Electrons & Debris">?</button></span>
+    </div>
+  </footer>
+</div>
+<!-- END SHARED: status-footer -->
+</div>
+
+<!-- BEGIN SHARED: help-and-chart-popups -->
+<!-- SCIENCE HELP MODAL POPUP -->
+<div id="scienceHelpModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scienceHelpTitle">
+  <div id="scienceHelpCard" class="science-modal-card">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span id="scienceHelpCat" class="science-modal-cat">Detector Ring</span>
+        <div id="scienceHelpTitle" class="science-modal-title">Scientific Guide</div>
+      </div>
+      <button id="btnCloseScienceHelp" class="science-modal-close" type="button" aria-label="Close Help">✕</button>
+    </div>
+    <div id="scienceHelpBody" class="science-modal-body"></div>
+  </div>
+</div>
+
+<!-- METRIC × TIME INTERACTIVE DIAGRAM MODAL -->
+<div id="metricChartModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="metricChartTitle">
+  <div class="chart-modal-card">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat" style="color:#38bdf8;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);">Telemetry Time-Series &amp; Key Moments</span>
+        <div id="metricChartTitle" class="science-modal-title">Velocity (β = v/c) × Simulated Lab Time</div>
+      </div>
+      <button id="btnCloseMetricChart" class="science-modal-close" type="button" aria-label="Close Chart">✕</button>
+    </div>
+    <div class="chart-toolbar">
+      <div class="chart-metric-tabs">
+        <button class="chart-tab-btn active" data-metric="beta" type="button">Velocity (β)</button>
+        <button class="chart-tab-btn" data-metric="gamma" type="button">Lorentz (γ)</button>
+        <button class="chart-tab-btn" data-metric="energy" type="button">Energy (MeV)</button>
+        <button class="chart-tab-btn" data-metric="temp" type="button">Temp / Sync Power</button>
+        <button class="chart-tab-btn" data-metric="rad" type="button">Dosimeter (RAD)</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="btnToggleTempPower" class="chart-tab-btn hidden" type="button" title="Switch between Temperature (K) and Synchrotron Power (W)">Mode: Temp (K)</button>
+        <button id="btnChartScaleToggle" class="chart-tab-btn" type="button" title="Toggle Linear / Logarithmic Y-Axis">Y-Axis: Linear</button>
+      </div>
+    </div>
+    <div class="chart-canvas-box" id="wrapMetricChartCanvas">
+      <canvas id="canvasMetricChart"></canvas>
+    </div>
+    <div class="chart-legend-bar">
+      <span id="chartHoverReadout" style="color:var(--cyan);">Hover or drag across the curve to inspect exact values &amp; timestamps.</span>
+      <span id="chartSampleInfo">0 samples • 0 Key Moments</span>
+    </div>
+  </div>
+</div>
+<!-- END SHARED: help-and-chart-popups -->
+
+<!-- BEGIN SHARED: settings-popup -->
+<!-- SETTINGS: GRAPHICS QUALITY -->
+<div id="settingsModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="science-modal-card settings-card">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat">Settings</span>
+        <div id="settingsTitle" class="science-modal-title">Graphics Quality</div>
+      </div>
+      <button id="btnCloseSettings" class="science-modal-close" type="button" aria-label="Close Settings">✕</button>
+    </div>
+    <div class="quality-options" role="radiogroup" aria-labelledby="settingsTitle">
+      <button class="quality-opt" type="button" role="radio" aria-checked="true" data-quality="auto"><strong>Auto</strong><span>Recommended. Full quality whenever the device keeps up.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="high"><strong>High</strong><span>Full resolution and all glow effects.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="medium"><strong>Medium</strong><span>Viewports drawn at lower resolution.</span></button>
+      <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="low"><strong>Low</strong><span>Lowest resolution, no glow effects. For weak phones.</span></button>
+    </div>
+    <p id="qualityStatus" class="quality-status"></p>
+    <p class="quality-note">The simulation and its numbers are identical at every quality; only the drawing changes.</p>
+  </div>
+</div>
+<!-- END SHARED: settings-popup -->
+
+<!-- BEGIN SHARED: export-popup -->
+<!-- POST-RUN EXPORT MODAL -->
+<div id="exportRunModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="science-modal-card" style="max-width:520px;border-top-color:#34d399;">
+    <div class="science-modal-hdr">
+      <div style="display:flex;flex-direction:column;">
+        <span class="science-modal-cat" style="color:#34d399;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);">Post-Run Data &amp; Lab Report Export</span>
+        <div id="exportModalTitle" class="science-modal-title" style="color:#34d399;">Export Simulation Telemetry</div>
+      </div>
+      <button id="btnCloseExportModal" class="science-modal-close" type="button" aria-label="Close Export">✕</button>
+    </div>
+    <div id="exportModalSummary" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);"></div>
+    <button id="btnSendTelegramExport" class="export-opt-btn hidden" type="button" style="width:100%;border-color:#38bdf8;background:linear-gradient(135deg,rgba(2,132,199,0.28),rgba(37,99,235,0.28));">
+      <span id="lblSendTelegramTitle" style="font-family:var(--mono);font-size:13.5px;font-weight:800;color:#38bdf8;">✈ Send Files to My Telegram Chat</span>
+      <span id="lblSendTelegramStatus" style="font-size:11px;color:var(--text);">Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.</span>
+    </button>
+    <div class="export-options-grid">
+      <button id="btnDownloadPNG" class="export-opt-btn" type="button">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#38bdf8;">📊 Download Charts (PNG)</span>
+        <span style="font-size:11px;color:var(--muted);">1200×1400 High-DPI lab report with all 5 Metric × Time graphs &amp; Key Moments log.</span>
+      </button>
+      <button id="btnDownloadCSV" class="export-opt-btn" type="button">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#34d399;">📄 Download Data (CSV)</span>
+        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_or_power, rad_uSv_h, key_event).</span>
+      </button>
+    </div>
+  </div>
+</div>
+<!-- END SHARED: export-popup -->
+
+<!-- BEGIN SHARED: update-bar -->
+<!-- NEW VERSION BAR: shown when a newer upload is found while a run is in progress (js/shared/update-check.js) -->
+<div id="updateBar" class="update-bar hidden" role="status">
+  <span class="update-bar-text">A new version is ready.</span>
+  <button id="btnUpdateReload" class="btn primary" type="button">Reload</button>
+  <button id="btnUpdateLater" class="btn btn-icon" type="button" title="Later" aria-label="Later">✕</button>
+</div>
+<!-- END SHARED: update-bar -->
+</body>
+</html>

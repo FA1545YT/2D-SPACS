@@ -1,0 +1,364 @@
+{
+  "em_sync": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "γ Synchrotron — Synchrotron Radiation Photon",
+    "body": "When charged particles curve inside <strong style='color:#38bdf8;'>dipole magnets</strong> at near-light speed, they shed energy as a narrow <strong style='color:#fbbf24;'>forward cone of light (~1/γ)</strong>. As the Lorentz factor climbs, this beam shifts from <strong style='color:#fb923c;'>infrared & visible light</strong> into <strong style='color:#c084fc;'>ultraviolet</strong>, <strong style='color:#22d3ee;'>X-rays</strong>, and <strong style='color:#fde047;'>hard gamma rays</strong>."
+  },
+  "em_delta": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "e⁻ Delta Ray — Knock-On Electron",
+    "body": "Fast beam particles sideswipe stray gas atoms inside the vacuum pipe and knock out high-speed <strong style='color:#f472b6;'>atomic electrons (e⁻, charge −1e)</strong>, which curl tightly inside the surrounding <strong style='color:#38bdf8;'>magnetic field</strong>."
+  },
+  "em_brem": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "γ Bremsstrahlung — Braking Radiation",
+    "body": "German for <strong style='color:#fbbf24;'>'braking radiation'</strong>: when a high-speed charged particle is deflected by the electric field of a residual gas nucleus, it emits a sharp forward flash of <strong style='color:#fde047;'>X-ray or gamma-ray light (γ)</strong>."
+  },
+  "em_spall": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "n Spallation — Spallation & Photoneutrons",
+    "body": "Above <strong style='color:#fbbf24;'>~15 MeV</strong>, stray beam particles or gamma rays striking the beam pipe chip free <strong style='color:#34d399;'>neutrons (n⁰, charge 0)</strong> out of metal nuclei. Being electrically neutral, they fly in <strong style='color:#34d399;'>straight undeflected lines</strong>."
+  },
+  "em_pion": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "π± / π⁰ / μ± — Hadronic Pions & Muons",
+    "body": "When protons or nuclei collide above <strong style='color:#fbbf24;'>~280 MeV</strong>, kinetic energy converts into quark-antiquark <strong style='color:#38bdf8;'>pions (π⁺, π⁻, π⁰)</strong>. Charged pions rapidly decay in flight into deeply penetrating <strong style='color:#c084fc;'>muons (μ⁺, μ⁻)</strong>."
+  },
+  "em_pe": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "e⁻ Photo-Cloud — Wall Photoelectron Cloud",
+    "body": "Once synchrotron UV/X-ray photons exceed the <strong style='color:#fbbf24;'>~4.5 eV work function</strong> of the metal vacuum wall, they knock loose a mist of <strong style='color:#22d3ee;'>photoelectrons (e⁻)</strong> that bounce across positively charged beams."
+  },
+  "em_pair": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "e⁺e⁻ Pair — Matter-Antimatter Pair Production",
+    "body": "When a photon carries more than <strong style='color:#fbbf24;'>1.022 MeV</strong> of energy (2 × electron mass) near an atomic nucleus, pure light converts directly into a real <strong style='color:#f472b6;'>electron (e⁻)</strong> and its antimatter twin, a <strong style='color:#38bdf8;'>positron (e⁺)</strong>."
+  },
+  "em_strip": {
+    "cat": "Beam Radiation",
+    "color": "#fbbf24",
+    "title": "e⁻ Stripped / Debris — Electron Stripping & Breakup",
+    "body": "Composite molecules, proteins, fullerenes, and dust grains lose their <strong style='color:#38bdf8;'>orbital electrons</strong> via gas collisions and motional Lorentz fields, while extreme <strong style='color:#fb7185;'>centrifugal tension and heat</strong> shatter them into a swirling plasma cloud."
+  },
+  "ACCEL_VIEWPORT_GUIDE": {
+    "cat": "Comoving Beam View",
+    "color": "#38bdf8",
+    "title": "How to Read the Comoving Beam & Flying Sparks View",
+    "body": [
+      "Viewport B rides along beside your accelerating beam inside the vacuum chamber:",
+      "",
+      "• <strong style='color:#38bdf8;'>Dashed Orbit & Core</strong>: The horizontal dashed line marks the ideal magnetic path, while the central <strong style='color:#38bdf8;'>cyan bunch</strong> (or <strong style='color:#fb923c;'>stretching material oval</strong>) shows your primary accelerated particles.",
+      "• <strong style='color:#fb7185;'>Thermal Background</strong>: Shifts smoothly from <strong style='color:#38bdf8;'>dark blue (300 K cool)</strong> to <strong style='color:#fb7185;'>bright red (extreme relativistic heat)</strong> as beam energy climbs.",
+      "• <strong style='color:#fbbf24;'>Flying Colored Streaks</strong>: Secondary radiation and debris shedding off the beam:",
+      "  — <strong style='color:#38bdf8;'>Cyan / Blue</strong>: Synchrotron light (<strong style='color:#38bdf8;'>γ</strong>) and knocked-loose delta electrons (<strong style='color:#67e8f9;'>e⁻</strong>).",
+      "  — <strong style='color:#fde047;'>Yellow / Gold</strong>: Bremsstrahlung braking gamma rays (<strong style='color:#fde047;'>γ</strong>).",
+      "  — <strong style='color:#f472b6;'>Pink</strong>: High-energy pions/muons (<strong style='color:#fb7185;'>π±, μ±</strong>) and matter-antimatter pairs (<strong style='color:#f472b6;'>e⁺e⁻</strong>).",
+      "  — <strong style='color:#c084fc;'>Grey / Purple</strong>: Stray spallation neutrons (<strong style='color:#fbbf24;'>n</strong>) and low-energy photo-cloud electrons (<strong style='color:#22d3ee;'>e⁻</strong>)."
+    ]
+  },
+  "detector_overview": {
+    "cat": "Detector Ring",
+    "color": "#c084fc",
+    "title": "How to Read the 4-Layer Detector Cross-Section",
+    "body": [
+      "You are looking straight down the barrel of a cylindrical collider detector (like <strong style='color:#38bdf8;'>CMS at CERN</strong>) sliced perpendicular to the beam pipe inside a <strong style='color:#fbbf24;'>+3.8 Tesla</strong> magnetic field:",
+      "",
+      "• <strong style='color:#38bdf8;'>Blue (+q)</strong> & <strong style='color:#f472b6;'>Pink (−q) Curved Arcs</strong>: Charged particles bending in opposite directions in the <strong style='color:#38bdf8;'>Inner Vertex Tracker</strong>.",
+      "• <strong style='color:#34d399;'>Dashed Straight Lines</strong>: Neutral particles (<strong style='color:#fde047;'>γ photons</strong> and <strong style='color:#fb923c;'>n⁰ neutrons</strong>) unaffected by magnets.",
+      "• <strong style='color:#fde047;'>Yellow (ECAL)</strong> & <strong style='color:#fb923c;'>Orange-Red (HCAL) Wedges</strong>: Energy absorbed in the Electromagnetic and Hadron Calorimeters.",
+      "• <strong style='color:#c084fc;'>Purple S-Curves</strong>: Heavy <strong style='color:#c084fc;'>muons (μ±)</strong> reaching the <strong style='color:#c084fc;'>Outer Muon Chambers</strong>.",
+      "",
+      "<strong style='color:#34d399;'>Tip:</strong> Tap directly on any detector ring in Viewport B to inspect that layer!"
+    ]
+  },
+  "det_fireball": {
+    "cat": "Detector Ring",
+    "color": "#fb7185",
+    "title": "Center Fireball — Primary Collision Vertex",
+    "body": "The heart of the collision inside the <strong style='color:#38bdf8;'>2.9 cm vacuum beam pipe</strong> where counter-rotating beams smash together. Kinetic energy (<strong style='color:#fbbf24;'>√s</strong>) converts into a superheated fireball (<strong style='color:#fb7185;'>up to 10¹³ Kelvin</strong>) that spawns new particles, quarks, and heavy bosons."
+  },
+  "det_tracker": {
+    "cat": "Detector Ring",
+    "color": "#38bdf8",
+    "title": "Ring 1 — Inner Vertex Tracker (+3.8 T Magnet)",
+    "body": "Concentric silicon pixel and strip sensors inside a <strong style='color:#fbbf24;'>+3.8 Tesla solenoid magnet</strong> (radius <strong style='color:#38bdf8;'>1.10 m</strong>). It records the curved paths of all electrically charged particles (<strong style='color:#38bdf8;'>+q bends clockwise</strong>, <strong style='color:#f472b6;'>−q bends counter-clockwise</strong>) to measure momentum."
+  },
+  "det_ecal": {
+    "cat": "Detector Ring",
+    "color": "#34d399",
+    "title": "Ring 2 — Electromagnetic Calorimeter (ECAL)",
+    "body": "A dense ring of scintillating lead-tungstate crystals (radius <strong style='color:#34d399;'>1.29–1.75 m</strong>) that completely stops and absorbs <strong style='color:#f472b6;'>electrons (e⁻)</strong>, <strong style='color:#38bdf8;'>positrons (e⁺)</strong>, and <strong style='color:#fde047;'>photons (γ, straight dashed rays)</strong>, producing bright <strong style='color:#fde047;'>yellow energy flashes</strong>."
+  },
+  "det_hcal": {
+    "cat": "Detector Ring",
+    "color": "#fb923c",
+    "title": "Ring 3 — Hadron Calorimeter (HCAL) & Solenoid Coil",
+    "body": "Alternating layers of dense brass absorber plates and plastic scintillators (radius <strong style='color:#fb923c;'>1.77–2.95 m</strong>) that stop quark-based hadrons like <strong style='color:#38bdf8;'>protons (p⁺)</strong>, <strong style='color:#34d399;'>neutrons (n⁰)</strong>, <strong style='color:#f472b6;'>pions (π±)</strong>, and <strong style='color:#38bdf8;'>kaons (K±)</strong>. Surrounded by the <strong style='color:#94a3b8;'>3.80 m superconducting solenoid coil</strong>."
+  },
+  "det_muon": {
+    "cat": "Detector Ring",
+    "color": "#c084fc",
+    "title": "Ring 4 — Outer Muon Chambers (−2.0 T Return Yoke)",
+    "body": "Because <strong style='color:#c084fc;'>muons (μ⁻, μ⁺)</strong> are <strong style='color:#fbbf24;'>207× heavier than electrons</strong> and ignore the strong nuclear force, they punch straight through the inner calorimeters. In the outer steel return yoke (radius <strong style='color:#c084fc;'>4.0–7.4 m</strong>), the <strong style='color:#fbbf24;'>−2.0 Tesla reversed magnetic field</strong> bends their tracks into an <strong style='color:#c084fc;'>S-curve</strong>."
+  },
+  "gamma": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "γ — High-Energy Photon",
+    "body": "A <strong style='color:#34d399;'>massless, electrically neutral (q = 0)</strong> quantum of light. It travels in a <strong style='color:#fde047;'>straight dashed line</strong> through the +3.8 T magnetic field and deposits all of its energy as a golden flash in the <strong style='color:#34d399;'>EM Calorimeter (ECAL)</strong>."
+  },
+  "e_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "e⁻ — Electron",
+    "body": "A lightweight, <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> elementary lepton (mass <strong style='color:#fbbf24;'>0.511 MeV</strong>). It leaves a <strong style='color:#f472b6;'>pink curved track</strong> in the <strong style='color:#38bdf8;'>Inner Vertex Tracker</strong> and stops inside the <strong style='color:#34d399;'>EM Calorimeter (ECAL)</strong>."
+  },
+  "e_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "e⁺ — Positron (Antielectron)",
+    "body": "The antimatter twin of the electron with <strong style='color:#38bdf8;'>positive charge (q = +1e)</strong>. It curves in the <strong style='color:#38bdf8;'>opposite direction (sky-blue arc)</strong> inside the <strong style='color:#38bdf8;'>Inner Vertex Tracker</strong> before annihilating in the <strong style='color:#34d399;'>EM Calorimeter (ECAL)</strong>."
+  },
+  "mu_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#c084fc",
+    "title": "μ⁻ — Negative Muon",
+    "body": "A heavy cousin of the electron (<strong style='color:#fbbf24;'>mass 105.7 MeV, ~207× e⁻</strong>, <strong style='color:#f472b6;'>charge −1e</strong>). It penetrates every inner calorimeter and bends into a signature <strong style='color:#c084fc;'>purple S-curve</strong> through the <strong style='color:#c084fc;'>Outer Muon Chambers (−2.0 T)</strong>."
+  },
+  "mu_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#c084fc",
+    "title": "μ⁺ — Positive Antimuon",
+    "body": "The <strong style='color:#38bdf8;'>positively charged (q = +1e)</strong> antimatter partner of the muon (<strong style='color:#fbbf24;'>105.7 MeV</strong>). It punches straight through the inner calorimeters into the <strong style='color:#c084fc;'>Outer Muon Chambers</strong>, bending in an opposite S-curve."
+  },
+  "tau_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "τ⁻ — Tau Lepton",
+    "body": "The heaviest known lepton (<strong style='color:#fbbf24;'>mass 1,777 MeV, ~3,477× e⁻</strong>, <strong style='color:#f472b6;'>charge −1e</strong>). With a lifetime of just <strong style='color:#fbbf24;'>0.29 ps</strong>, it decays near the vertex into lighter leptons or a tight bundle of pions in the <strong style='color:#38bdf8;'>Inner Tracker</strong>."
+  },
+  "tau_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "τ⁺ — Antitau Lepton",
+    "body": "The <strong style='color:#38bdf8;'>positively charged (q = +1e)</strong> antimatter partner of the tau lepton (<strong style='color:#fbbf24;'>1,777 MeV</strong>). It decays promptly at the vertex into positrons, antimuons, or charged pions plus invisible neutrinos."
+  },
+  "nu_e": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "ν — Neutrino",
+    "body": "An almost massless, <strong style='color:#34d399;'>electrically neutral (q = 0)</strong> ghost particle interacting only via the weak nuclear force. It <strong style='color:#fbbf24;'>escapes all four detector layers</strong> completely unseen as missing transverse energy."
+  },
+  "pi_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "π⁺ — Positive Pion",
+    "body": "The lightest quark-antiquark meson (<strong style='color:#fbbf24;'>up + anti-down, 139.6 MeV</strong>, <strong style='color:#38bdf8;'>charge +1e</strong>). It follows a <strong style='color:#38bdf8;'>sky-blue curved path</strong> in the <strong style='color:#38bdf8;'>Inner Tracker</strong> and triggers a strong shower in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "pi_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "π⁻ — Negative Pion",
+    "body": "A <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> meson (<strong style='color:#fbbf24;'>down + anti-up, 139.6 MeV</strong>). It bends along a <strong style='color:#f472b6;'>rose-pink arc</strong> in the tracker and is absorbed in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "pi_zero": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "π⁰ — Neutral Pion",
+    "body": "An <strong style='color:#34d399;'>uncharged (q = 0)</strong> meson (<strong style='color:#fbbf24;'>135.0 MeV</strong>) that decays in <strong style='color:#fbbf24;'>8.4×10⁻¹⁷ seconds</strong> right at the vertex into two high-energy gamma-ray photons (<strong style='color:#fde047;'>γ + γ</strong>) absorbed in the <strong style='color:#34d399;'>EM Calorimeter (ECAL)</strong>."
+  },
+  "K_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "K⁺ — Positive Kaon",
+    "body": "A <strong style='color:#38bdf8;'>positively charged (q = +1e)</strong> strange meson (<strong style='color:#fbbf24;'>up + anti-strange, 493.7 MeV</strong>). It curves in a <strong style='color:#38bdf8;'>blue arc</strong> through the tracker and stops in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "K_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "K⁻ — Negative Kaon",
+    "body": "A <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> strange meson (<strong style='color:#fbbf24;'>strange + anti-up, 493.7 MeV</strong>) that curves in a <strong style='color:#f472b6;'>pink arc</strong> through the tracker and stops in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "K_zero_S": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "K⁰ (Short) — K-Short Neutral Kaon",
+    "body": "A <strong style='color:#34d399;'>neutral (q = 0)</strong> strange meson (<strong style='color:#fbbf24;'>497.6 MeV</strong>) that flies a few centimeters before decaying into a V-shaped pair of oppositely curved pions (<strong style='color:#38bdf8;'>π⁺</strong> + <strong style='color:#f472b6;'>π⁻</strong>) inside the <strong style='color:#38bdf8;'>Inner Vertex Tracker</strong>."
+  },
+  "K_zero_L": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "K⁰ (Long) — K-Long Neutral Kaon",
+    "body": "The longer-lived quantum partner of the K-Short meson (<strong style='color:#34d399;'>q = 0</strong>, <strong style='color:#fbbf24;'>497.6 MeV</strong>). Being electrically neutral, it flies in a <strong style='color:#34d399;'>straight dashed line</strong> into the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "proton": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "p⁺ — Proton",
+    "body": "A stable, <strong style='color:#38bdf8;'>positively charged (q = +1e)</strong> baryon (<strong style='color:#fbbf24;'>uud quarks, 938.3 MeV</strong>). It traces a <strong style='color:#38bdf8;'>sky-blue curve</strong> in the <strong style='color:#38bdf8;'>Inner Tracker</strong> and triggers a shower in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "antiproton": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "p̄⁻ — Antiproton",
+    "body": "The <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> antimatter twin of the proton (<strong style='color:#fbbf24;'>938.3 MeV</strong>). It traces a <strong style='color:#f472b6;'>rose-pink curve</strong> in the tracker and annihilates inside the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "neutron": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "n⁰ — Neutron",
+    "body": "A <strong style='color:#34d399;'>neutral baryon (q = 0, udd quarks, 939.6 MeV)</strong>. Unaffected by the +3.8 T magnetic field, it flies in a <strong style='color:#34d399;'>straight dashed line</strong> until it crashes into the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+  },
+  "lambda_zero": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "Λ⁰ — Lambda Hyperon",
+    "body": "A <strong style='color:#34d399;'>neutral strange baryon (q = 0, uds quarks, 1,115.7 MeV)</strong>. It travels a short distance unseen before decaying into a V-shaped <strong style='color:#38bdf8;'>proton (p⁺)</strong> and <strong style='color:#f472b6;'>negative pion (π⁻)</strong> pair in the <strong style='color:#38bdf8;'>Inner Tracker</strong>."
+  },
+  "sigma_plus": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "Σ⁺ — Positive Sigma Hyperon",
+    "body": "A heavy <strong style='color:#38bdf8;'>positively charged (q = +1e)</strong> strange baryon (<strong style='color:#fbbf24;'>uus quarks, 1,189.4 MeV</strong>) that leaves a kinked track in the <strong style='color:#38bdf8;'>Inner Vertex Tracker</strong> when it decays into a nucleon and a pion."
+  },
+  "sigma_zero": {
+    "cat": "Neutral Particle",
+    "color": "#34d399",
+    "title": "Σ⁰ — Neutral Sigma Hyperon",
+    "body": "A <strong style='color:#34d399;'>neutral strange baryon (q = 0, uds quarks, 1,192.6 MeV)</strong> that decays in <strong style='color:#fbbf24;'>7.4×10⁻²⁰ s</strong> at the collision vertex into a <strong style='color:#34d399;'>Lambda hyperon (Λ⁰)</strong> and a <strong style='color:#fde047;'>gamma photon (γ)</strong>."
+  },
+  "sigma_minus": {
+    "cat": "Charged Track (−q)",
+    "color": "#f472b6",
+    "title": "Σ⁻ — Negative Sigma Hyperon",
+    "body": "A <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> strange baryon (<strong style='color:#fbbf24;'>dds quarks, 1,197.4 MeV</strong>) that leaves a short curved stub in the <strong style='color:#38bdf8;'>Inner Tracker</strong> before decaying into <strong style='color:#34d399;'>n⁰</strong> + <strong style='color:#f472b6;'>π⁻</strong>."
+  },
+  "W_plus": {
+    "cat": "Higgs / Heavy Boson",
+    "color": "#fde047",
+    "title": "W⁺ — Positive W Boson",
+    "body": "A massive <strong style='color:#fde047;'>electroweak gauge boson (mass 80,369 MeV, ~86× a proton, q = +1e)</strong> that carries the weak nuclear force. It decays instantaneously (<strong style='color:#fbbf24;'>3×10⁻²⁵ s</strong>) at the vertex into energetic <strong style='color:#38bdf8;'>leptons (e⁺/μ⁺ + ν)</strong> or <strong style='color:#fb923c;'>hadron jets</strong>."
+  },
+  "W_minus": {
+    "cat": "Higgs / Heavy Boson",
+    "color": "#fde047",
+    "title": "W⁻ — Negative W Boson",
+    "body": "The <strong style='color:#fde047;'>negatively charged weak gauge boson (mass 80,369 MeV, q = −1e)</strong>. Like the W⁺, it decays instantaneously at the collision vertex into high-energy <strong style='color:#f472b6;'>leptons (e⁻/μ⁻ + ν)</strong> or <strong style='color:#fb923c;'>quark jets</strong>."
+  },
+  "Z_zero": {
+    "cat": "Higgs / Heavy Boson",
+    "color": "#fde047",
+    "title": "Z⁰ — Neutral Z Boson",
+    "body": "The massive <strong style='color:#fde047;'>neutral carrier of the weak force (mass 91,188 MeV, ~97× a proton, q = 0)</strong>. It decays instantaneously (<strong style='color:#fbbf24;'>2.6×10⁻²⁵ s</strong>) at the vertex into opposite-sign lepton pairs (<strong style='color:#38bdf8;'>e⁺</strong><strong style='color:#f472b6;'>e⁻</strong>, <strong style='color:#c084fc;'>μ⁺μ⁻</strong>) or hadron jets."
+  },
+  "H_zero": {
+    "cat": "Higgs / Heavy Boson",
+    "color": "#fde047",
+    "title": "H⁰ — Higgs Boson",
+    "body": "The quantum excitation of the <strong style='color:#fde047;'>Higgs field</strong> that gives fundamental particles mass (<strong style='color:#fde047;'>125,200 MeV, ~133× a proton, q = 0</strong>). Discovered at CERN in 2012, it decays promptly at the vertex into <strong style='color:#fb923c;'>heavy quark jets</strong>, <strong style='color:#fde047;'>W/Z bosons</strong>, <strong style='color:#f472b6;'>τ⁺τ⁻</strong>, or <strong style='color:#34d399;'>γ + γ photon pairs</strong>."
+  },
+  "top_quark": {
+    "cat": "Top Quark / Plasma",
+    "color": "#fde047",
+    "title": "t — Top Quark",
+    "body": "The <strong style='color:#fde047;'>heaviest elementary particle in the Standard Model (172,570 MeV, nearly as heavy as a Gold atom, q = +2/3e)</strong>! It decays in <strong style='color:#fbbf24;'>4.6×10⁻²⁵ s</strong> before hadronizing into a <strong style='color:#fde047;'>W⁺ boson</strong> and a <strong style='color:#fb923c;'>b-quark hadron jet</strong>."
+  },
+  "antitop_quark": {
+    "cat": "Top Quark / Plasma",
+    "color": "#fde047",
+    "title": "t̄ — Antitop Quark",
+    "body": "The antimatter partner of the top quark (<strong style='color:#fde047;'>mass 172,570 MeV, q = −2/3e</strong>), decaying instantaneously at the collision point into a <strong style='color:#fde047;'>W⁻ boson</strong> and an <strong style='color:#fb923c;'>antibottom-quark jet</strong>."
+  },
+  "qgp_fireball": {
+    "cat": "Top Quark / Plasma",
+    "color": "#fde047",
+    "title": "QGP — Quark-Gluon Plasma Fireball",
+    "body": "A primordial state of matter from the first microseconds after the Big Bang. Above <strong style='color:#fb7185;'>~1.8 trillion Kelvin</strong>, protons and neutrons melt into a deconfined soup of <strong style='color:#fde047;'>free quarks and gluons</strong>, which rapidly freezes out into dozens of <strong style='color:#38bdf8;'>pions, kaons, and baryons</strong>."
+  },
+  "nuclear_spallation_fragment": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "ᴬXᶻ⁺ — Nuclear Spallation / Fission Fragment",
+    "body": "A heavy, <strong style='color:#38bdf8;'>multiply charged (+Ze)</strong> atomic nucleus fragment chipped apart or split when a large ion (such as Gold, Lead, or Uranium) undergoes a high-energy nuclear collision."
+  },
+  "molecular_ion_fragment": {
+    "cat": "Charged Track (+q)",
+    "color": "#38bdf8",
+    "title": "Mᶠ⁺ — Molecular or Fullerene Ion Fragment",
+    "body": "A <strong style='color:#38bdf8;'>positively charged chemical subunit</strong> (such as OH⁺, CF₃⁺, or a C₅₈⁺ carbon cage) snapped off when a molecule or nanocluster undergoes bond cleavage and Coulomb explosion."
+  },
+  "dust_plasma_ejecta": {
+    "cat": "Charged Track (+q)",
+    "color": "#fb923c",
+    "title": "Pl/Ej — Hypervelocity Vapor Plasma & Micro-Ejecta",
+    "body": "A glowing cloud of <strong style='color:#fb923c;'>ionized mineral vapor and molten micro-droplets</strong> blasted outward inside the beam pipe when a mesoscopic dust grain or protein collides at hypervelocity."
+  },
+  "nuclear_transmutation": {
+    "cat": "Cascading Spallation",
+    "color": "#fde047",
+    "title": "4-Stage Cascading Relativistic Nuclear Spallation",
+    "body": [
+      "Protons and neutrons inside an atomic nucleus are bound by the <strong style='color:#34d399;'>strong nuclear force (~7–8 MeV/nucleon)</strong>. As the Lorentz factor (<strong style='color:#fbbf24;'>γ</strong>) climbs across ultra-relativistic regimes, high-energy residual-gas impacts and synchrotron gamma photons drive a <strong style='color:#fde047;'>4-stage cascading nuclear breakdown</strong> inside the comoving RF bucket:",
+      "",
+      "• <strong style='color:#fde047;'>Stage 1 — Initial Proton Knockout (γ ≥ 15, ~0.9978c)</strong>: Strips 1 proton and 1–2 neutrons (<strong style='color:#fde047;'>²⁰⁰Hg → ¹⁹⁷Au Gold + p⁺ + 2n</strong>, or shatters <strong style='color:#38bdf8;'>⁴He → 2p⁺ + 2n</strong>).",
+      "• <strong style='color:#e2e8f0;'>Stage 2 — Deep Spallation (γ ≥ 150, ~0.99998c)</strong>: Strips alpha clusters and protons from heavy nuclei (<strong style='color:#e2e8f0;'>¹⁹⁷Au → ¹⁸⁹Ir Iridium / ¹⁹²Pt Platinum + α + p⁺ + 3n</strong>), shifting the core to silver-platinum.",
+      "• <strong style='color:#fb923c;'>Stage 3 — Nuclear Multi-Fragmentation (γ ≥ 5,000, ~1−2×10⁻⁸c)</strong>: Shatters heavy cores into medium-mass sub-clusters (<strong style='color:#fb923c;'>⁵⁶Fe Iron + ⁴He α clusters + p⁺ + n</strong>) swirling inside the stretched magnetic oval.",
+      "• <strong style='color:#38bdf8;'>Stage 4 — Complete Disintegration (γ ≥ 500,000, ~1−2×10⁻¹²c)</strong>: Overcomes all remaining nuclear binding energy, dissolving the nucleus into a pure <strong style='color:#38bdf8;'>free proton (p⁺)</strong> and <strong style='color:#34d399;'>neutron (n⁰)</strong> plasma (<strong style='color:#38bdf8;'>Z× p⁺</strong> + <strong style='color:#34d399;'>(A−Z)× n</strong>)."
+    ]
+  },
+  "fused_compound_nucleus": {
+    "cat": "Heavy-Ion Fusion",
+    "color": "#fde047",
+    "title": "Coulomb-Barrier Heavy-Ion Nuclear Fusion",
+    "body": [
+      "To fuse two positively charged nuclei into a new heavier element (<strong style='color:#fde047;'>Z_new = Z₁ + Z₂</strong>), the collision energy must hit the narrow <strong style='color:#fbbf24;'>Coulomb-Barrier Fusion Window (3.5–9.5 MeV/u, ~0.11c)</strong>:",
+      "",
+      "• <strong style='color:#38bdf8;'>Too Slow (&lt; 3.5 MeV/u)</strong>: Electrostatic repulsion pushes the two nuclei apart before they touch.",
+      "• <strong style='color:#fde047;'>Goldilocks Fusion Window (~0.09c–0.15c Fixed-Target / ~0.045c–0.075c Head-On)</strong>: The nuclei overcome the Coulomb barrier and merge into an excited <strong style='color:#fde047;'>compound nucleus</strong>, cooling down by evaporating <strong style='color:#34d399;'>1–3 neutrons (n⁰)</strong> and <strong style='color:#fde047;'>gamma rays (γ)</strong>.",
+      "• <strong style='color:#fb7185;'>Too Fast (&gt; 0.25c)</strong>: Violent relativistic collisions shatter both nuclei into spallation fragments instead of fusing them!"
+    ]
+  },
+  "disc_Au79": {
+    "cat": "Element Discovery (Z=79)",
+    "color": "#fde047",
+    "title": "¹⁹⁷Au — Gold-197 Transmutation (Z = 79)",
+    "body": "Historic nuclear chrysopoeia! You synthesized <strong style='color:#fde047;'>Gold (Z = 79)</strong> either by accelerating <strong style='color:#94a3b8;'>Mercury-200 (²⁰⁰Hg, Z = 80)</strong> past the relativistic proton-knockout threshold (<strong style='color:#fde047;'>²⁰⁰Hg → ¹⁹⁷Au + p⁺ + 2n</strong>) in Acceleration Mode, or by fusing lighter nuclei to <strong style='color:#fde047;'>Z₁ + Z₂ = 79</strong> in the Coulomb-barrier window."
+  },
+  "disc_Fl114": {
+    "cat": "Superheavy Element (Z=114)",
+    "color": "#fde047",
+    "title": "Fl — Flerovium (Element 114, Island of Stability)",
+    "body": "A synthetic superheavy element (<strong style='color:#fde047;'>Z = 114</strong>) near the predicted nuclear <strong style='color:#38bdf8;'>Island of Stability</strong>. Produced via warm heavy-ion fusion in the <strong style='color:#fbbf24;'>3.5–9.5 MeV/u (~0.11c)</strong> Coulomb-barrier window (for example, <strong style='color:#38bdf8;'>⁴⁸Ca + ²⁴²Pu</strong> or <strong style='color:#38bdf8;'>²⁸Si + ¹⁸⁴W / ⁴⁰Ar + ²⁰⁸Pb</strong> combinations)."
+  },
+  "disc_Og118": {
+    "cat": "Superheavy Element (Z=118)",
+    "color": "#fde047",
+    "title": "²⁹⁴Og — Oganesson (Element 118, Heaviest Element)",
+    "body": [
+      "The heaviest element on the Periodic Table (<strong style='color:#fde047;'>Z = 118, Noble Gas group</strong>), synthesized by firing a <strong style='color:#38bdf8;'>Calcium-48 (Z = 20)</strong> beam into a <strong style='color:#fb923c;'>Californium-249 (Z = 98)</strong> target at <strong style='color:#fbbf24;'>~0.11c (5.7 MeV/u)</strong>:",
+      "",
+      "<strong style='color:#fde047;'>⁴⁸Ca + ²⁴⁹Cf → ²⁹⁴Og + 3n⁰</strong>",
+      "",
+      "Note: If you accelerate above <strong style='color:#fb7185;'>0.25c</strong>, the nuclei carry too much angular momentum and excitation energy and shatter into multifragmentation debris rather than fusing!"
+    ]
+  },
+  "rad_dosimeter": {
+    "cat": "Radiation Telemetry",
+    "color": "#34d399",
+    "title": "RAD — Control Room Radiation Dosimeter",
+    "body": [
+      "Monitors the equivalent ionizing radiation dose rate (<strong style='color:#34d399;'>µSv/h → mSv/h → Sv/h</strong>) outside the synchrotron vacuum chamber:",
+      "",
+      "• <strong style='color:#34d399;'>NOMINAL (&lt; 1 mSv/h)</strong>: Natural ambient background (<strong style='color:#34d399;'>0.12 µSv/h</strong>) plus low-energy infrared/visible synchrotron emission.",
+      "• <strong style='color:#fbbf24;'>ELEVATED (1 – 50 mSv/h)</strong>: Relativistic <strong style='color:#fbbf24;'>X-ray synchrotron flux (~γ⁴)</strong> and beam-gas bremsstrahlung; activates subtle <strong style='color:#fbbf24;'>Geiger counter micro-clicks</strong>.",
+      "• <strong style='color:#f87171;'>HIGH FLUX (&gt; 50 mSv/h)</strong>: Intense ultra-relativistic hard gamma walls and <strong style='color:#f87171;'>transient spallation / collision radiation bursts</strong> that decay over ~1.5 seconds."
+    ]
+  }
+}

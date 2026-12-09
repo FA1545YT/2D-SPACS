@@ -1,0 +1,246 @@
+/* =============================================================================
+   2D SPACS — WELCOME PAGE (index.html)
+   Title, the two mode cards and the settings button.
+   ============================================================================= */
+  /* WELCOME SCREEN */
+  body[data-screen="welcome"] { overflow: hidden; }
+  .welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100; /* above the simulator, below the popups */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(56, 189, 248, 0.13), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(244, 114, 182, 0.08), transparent 70%),
+      var(--bg);
+    outline: none;
+  }
+  /* A start link (?screen=… or startapp=…) is leaving for a mode page: hide the welcome
+     page meanwhile so it does not flash (index.html shows it again after 4 s or on Back) */
+  html[data-deeplink] .welcome-screen { visibility: hidden; }
+  .welcome-inner {
+    width: 100%;
+    max-width: 880px;
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    padding: calc(20px + var(--safe-top)) calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  }
+  .welcome-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .welcome-ring {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    border: 2px solid rgba(59, 130, 246, 0.6);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.16), inset 0 0 22px rgba(56, 189, 248, 0.1);
+  }
+  .welcome-ring::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+  }
+  .welcome-ring-core {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+  }
+  /* Two counter-rotating bunches that meet at the top and bottom of the ring, like the collider's beams */
+  .welcome-orbit {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    animation: welcomeOrbit 3.2s linear infinite;
+  }
+  .welcome-orbit.ccw { animation-direction: reverse; }
+  .welcome-bunch {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+  }
+  .welcome-orbit.cw .welcome-bunch { background: #e0f2fe; box-shadow: 0 0 8px 3px rgba(56, 189, 248, 0.85); }
+  .welcome-orbit.ccw .welcome-bunch { background: #fce7f3; box-shadow: 0 0 8px 3px rgba(244, 114, 182, 0.85); }
+  @keyframes welcomeOrbit { to { transform: rotate(360deg); } }
+  .welcome-title {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: clamp(28px, 8vw, 40px);
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .welcome-sub {
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .welcome-facts {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+  }
+  .welcome-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .welcome-cards { grid-template-columns: 1fr 1fr; }
+  }
+  .welcome-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 16px;
+    text-align: left;
+    font-size: 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cyan);
+    background: linear-gradient(160deg, var(--card), var(--panel));
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .welcome-card.collide { border-top-color: var(--pink); }
+  .welcome-card:hover, .welcome-card:focus-visible {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    outline: none;
+  }
+  .welcome-card.collide:hover, .welcome-card.collide:focus-visible {
+    border-color: var(--pink);
+    box-shadow: 0 0 20px rgba(244, 114, 182, 0.2);
+  }
+  .welcome-card:active { transform: scale(0.985); }
+  .wc-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wc-icon { font-size: 24px; line-height: 1; }
+  .wc-title {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.03em;
+    color: var(--cyan);
+  }
+  .welcome-card.collide .wc-title { color: var(--pink); }
+  .wc-desc {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .wc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wc-tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .wc-go {
+    margin-top: auto;
+    align-self: flex-end;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .welcome-foot {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .welcome-settings {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .welcome-settings:hover, .welcome-settings:focus-visible { color: var(--text); border-color: var(--cyan); }
+  /* Shorter phone screens: tighter welcome layout so both cards and the settings button fit */
+  @media (max-height: 900px) {
+    .welcome-inner { gap: 16px; padding-top: calc(14px + var(--safe-top)); padding-bottom: calc(14px + var(--safe-bottom)); }
+    .welcome-ring { width: 96px; height: 96px; margin-bottom: 4px; }
+    .welcome-ring-core { font-size: 28px; }
+    .welcome-hero { gap: 6px; }
+    .welcome-card { padding: 14px; gap: 8px; }
+  }
+
+  /* Choosing a mode: the card lights up and a glow in its colour spreads from it (then the page changes) */
+  .welcome-card.chosen {
+    transform: scale(1.03);
+    border-color: var(--cyan);
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.45);
+  }
+  .welcome-card.collide.chosen {
+    border-color: var(--pink);
+    box-shadow: 0 0 34px rgba(244, 114, 182, 0.45);
+  }
+  .mode-burst {
+    position: fixed;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    z-index: 101; /* just above the welcome screen */
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.6) 0%, rgba(56, 189, 248, 0.2) 45%, rgba(56, 189, 248, 0) 70%);
+    animation: modeBurst 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  .mode-burst.collide {
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.6) 0%, rgba(244, 114, 182, 0.2) 45%, rgba(244, 114, 182, 0) 70%);
+  }
+  @keyframes modeBurst {
+    from { opacity: 1; transform: scale(0.3); }
+    to   { opacity: 0; transform: scale(45); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .welcome-orbit { animation: none; }
+    .welcome-orbit.ccw { transform: rotate(180deg); }
+    .mode-burst { display: none; }
+    .welcome-card.chosen { transform: none; }
+  }

@@ -1,0 +1,334 @@
+/* =============================================================================
+   2D SPACS — BASE STYLES (all three pages)
+   Colours, reset, buttons, popups, graphics-quality settings, new-version bar, page transitions.
+   ============================================================================= */
+  :root {
+    color-scheme: dark;
+    --bg: #060a12;
+    --panel: #0d1526;
+    --card: #131e36;
+    --card-alt: #182644;
+    --border: #1e2f52;
+    --cyan: #38bdf8;
+    --blue: #3b82f6;
+    --pink: #f472b6;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --red: #fb7185;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #1e3a5f #060a12;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #060a12; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; border: 1px solid #0d1526; }
+  ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  ::-webkit-scrollbar-corner { background: #060a12; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, input {
+    font-family: inherit;
+    color: inherit;
+    touch-action: manipulation;
+  }
+  .sim-accent-s {
+    font: inherit;
+    color: #38bdf8;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  }
+  .btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn:hover { border-color: var(--cyan); background: var(--card-alt); }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  .btn.danger {
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    border-color: #fb7185;
+    color: #fff;
+  }
+  .btn.sm {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  /* POPUPS (info, charts, export, settings) */
+  .science-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 18, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .science-modal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cyan);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(56, 189, 248, 0.22);
+    border-radius: 12px;
+    max-width: 490px;
+    width: 100%;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .science-modal-cat {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .science-modal-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .science-modal-title {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-top: 5px;
+  }
+  .science-modal-close {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .science-modal-close:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .science-modal-body {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .hidden { display: none !important; }
+
+  /* SAFE AREAS */
+  :root {
+    /* Room kept free around the content: the phone's notch / home indicator, plus Telegram's own
+       header buttons when the Mini App runs full-screen (Telegram sets the --tg-* variables). */
+    --safe-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+    --safe-right: calc(max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
+    --safe-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+    --safe-left: calc(max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+  }
+
+  /* SETTINGS (graphics quality) */
+  .btn-icon {
+    min-width: 44px;
+    padding: 0;
+    color: var(--muted);
+  }
+  .btn-icon:hover, .btn-icon:focus-visible { color: var(--text); }
+  .settings-card { max-width: 460px; }
+  .quality-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quality-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-height: 44px;
+    padding: 9px 12px;
+    text-align: left;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .quality-opt strong { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .quality-opt span { font-size: 11.5px; color: var(--muted); }
+  .quality-opt:hover { border-color: var(--cyan); }
+  .quality-opt.active {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(59, 130, 246, 0.18));
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+  }
+  .quality-opt.active strong { color: var(--cyan); }
+  .quality-opt:disabled { opacity: 0.6; cursor: default; }
+  .quality-status {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--cyan);
+  }
+  .quality-note {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* NEW VERSION BAR (section 15 of the JS): bottom centre, above everything except the popups */
+  .update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 6px 6px 14px;
+    background: var(--card);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .update-bar.hidden { display: none; }
+  .update-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Popups (info, charts, export, settings): the backdrop fades in and the card pops up */
+  .science-modal-backdrop:not(.hidden) { animation: popupFadeIn 0.18s ease-out both; }
+  .science-modal-backdrop:not(.hidden) > .science-modal-card { animation: popupPopIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .science-modal-backdrop:not(.hidden) > .chart-modal-card { animation: popupSlideIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes popupFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes popupPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.92); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes popupSlideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* Closing: a short fade. The popup is already closed for the app and lets clicks through. */
+  .science-modal-backdrop.hidden.closing {
+    display: flex !important;
+    pointer-events: none;
+    animation: popupFadeOut 0.16s ease-in forwards;
+  }
+  .science-modal-backdrop.hidden.closing > * { animation: popupSlideOut 0.16s ease-in forwards; }
+  @keyframes popupFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+  @keyframes popupSlideOut {
+    from { transform: none; }
+    to   { transform: translateY(8px); }
+  }
+
+  /* PAGE CHANGES (welcome page ⇄ mode pages). The page being left and the page arriving are animated
+     together by the browser (cross-document view transitions; their opt-in, @view-transition, is in each
+     page's <head>); the JS marks which change it is on <html>: data-nav="enter" (welcome → mode), "home"
+     (mode → welcome) or "switch" (mode tab). Without a page transition (data-vt not set: an older browser,
+     or one that skips it this time) only the arriving page is animated. */
+  html[data-nav]::view-transition-old(root),
+  html[data-nav]::view-transition-new(root) { mix-blend-mode: normal; }
+  /* Choosing a mode: the welcome page zooms away over the simulator, which slides in */
+  html[data-nav="enter"]::view-transition-old(root) { z-index: 1; animation: welcomeLeave 0.45s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html[data-nav="enter"]::view-transition-new(root) { animation: shellEnter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+  /* Home: the welcome page zooms back in */
+  html[data-nav="home"]::view-transition-old(root) { animation: pageFadeOut 0.2s ease-in both; }
+  html[data-nav="home"]::view-transition-new(root) { animation: welcomeEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html[data-nav="enter"]:not([data-vt]) .app-shell { animation: shellEnter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html[data-nav="home"]:not([data-vt]) .welcome-screen { animation: welcomeEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes welcomeLeave {
+    0%   { opacity: 1; transform: none; }
+    25%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+  @keyframes shellEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes welcomeEnter {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes pageFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+
+  /* Shown instead of the simulator when its data files cannot be loaded (e.g. the page was opened from disk) */
+  .load-error {
+    max-width: 560px;
+    margin: 12vh auto 0;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid rgba(251, 113, 133, 0.55);
+    border-radius: 12px;
+    line-height: 1.55;
+  }
+  .load-error h1 { font-size: 16px; color: var(--red); margin-bottom: 8px; }
+  .load-error p + p { margin-top: 8px; }
+  .load-error code { font-family: var(--mono); color: var(--cyan); }
+
+  /* "Reduce motion" accessibility setting: no decorative animation (the simulation itself still moves) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    .science-modal-backdrop, .science-modal-backdrop > * { animation: none !important; }
+    .science-modal-backdrop.hidden.closing { display: none !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    html[data-nav] .app-shell, html[data-nav] .welcome-screen { animation: none !important; }
+  }

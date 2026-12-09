@@ -1,0 +1,308 @@
+{
+  "LEP_LEP": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "mott_bhabha_or_positronium_annihilation",
+      "T_model": "QED_VERTEX",
+      "channels": [
+        { "out": ["e_minus", "e_plus"], "w": 0.55 },
+        { "out": ["gamma", "gamma"], "w": 0.35 },
+        { "out": ["gamma", "gamma", "gamma"], "w": 0.1 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "qed_dilepton_and_vector_meson_resonances",
+      "T_model": "QED_VERTEX",
+      "channels": [
+        { "out": ["e_minus", "e_plus", "gamma"], "w": 0.3 },
+        { "out": ["mu_minus", "mu_plus"], "w": 0.3, "min": 211.32 },
+        { "out": ["pi_plus", "pi_minus", "pi_zero"], "w": 0.25, "min": 420 },
+        { "out": ["K_plus", "K_minus"], "w": 0.15, "min": 987.35 }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "electroweak_Z_pole_and_diboson",
+      "T_model": "EW_VERTEX",
+      "channels": [
+        { "out": ["Z_zero"], "w": 0.38, "min": 86000 },
+        { "out": ["pi_plus", "pi_minus", "K_plus", "K_minus", "pi_zero"], "w": 0.25, "min": 2000 },
+        { "out": ["mu_minus", "mu_plus"], "w": 0.12, "min": 211.32 },
+        { "out": ["tau_minus", "tau_plus"], "w": 0.12, "min": 3553.86 },
+        { "out": ["W_plus", "W_minus"], "w": 0.13, "min": 160738.4 }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "multi_tev_ee_collider",
+      "T_model": "EW_VERTEX",
+      "channels": [
+        { "out": ["top_quark", "antitop_quark"], "w": 0.25, "min": 345140 },
+        { "out": ["W_plus", "W_minus"], "w": 0.28, "min": 160738.4 },
+        { "out": ["Z_zero", "H_zero"], "w": 0.22, "min": 216388 },
+        { "out": ["H_zero", "nu_e", "nu_e"], "w": 0.25, "min": 125200 }
+      ]
+    }
+  },
+  "LEP_HAD_NUC": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "mott_elastic_bremsstrahlung",
+      "T_model": "BREMSSTRAHLUNG",
+      "channels": [
+        { "out": ["e_minus", "proton"], "w": 0.78 },
+        { "out": ["e_minus", "proton", "gamma"], "w": 0.22 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "nuclear_knockout_delta_resonance",
+      "T_model": "FERMI_GAS",
+      "channels": [
+        { "out": ["e_minus", "proton", "gamma"], "w": 0.3 },
+        { "out": ["e_minus", "proton", "neutron", "nuclear_spallation_fragment"], "w": 0.35, "min": 15 },
+        { "out": ["e_minus", "proton", "pi_zero"], "w": 0.2, "min": 140 },
+        { "out": ["e_minus", "proton", "pi_plus", "pi_minus"], "w": 0.15, "min": 285 }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "deep_inelastic_scattering",
+      "T_model": "HARD_QCD",
+      "channels": [
+        {
+          "out": ["e_minus", "pi_plus", "pi_minus", "K_plus", "proton", "nuclear_spallation_fragment"],
+          "w": 0.85,
+          "min": 2000
+        },
+        {
+          "out": ["nu_e", "pi_plus", "pi_minus", "neutron", "nuclear_spallation_fragment"],
+          "w": 0.15,
+          "min": 50000
+        }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "ew_dis_high_Q2_jets",
+      "T_model": "HARD_QCD",
+      "channels": [
+        { "out": ["e_minus", "pi_plus", "pi_minus", "K_plus", "K_minus", "proton"], "w": 0.6, "min": 350000 },
+        { "out": ["nu_e", "W_minus", "pi_plus", "pi_minus", "proton"], "w": 0.22, "min": 350000 },
+        { "out": ["e_minus", "H_zero", "pi_plus", "pi_minus", "proton"], "w": 0.18, "min": 350000 }
+      ]
+    }
+  },
+  "HAD_HAD": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "coulomb_rutherford_elastic",
+      "T_model": "ELASTIC",
+      "channels": [
+        { "out": ["proton", "proton"], "w": 0.9 },
+        { "out": ["proton", "proton", "gamma"], "w": 0.1 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "resonance_pion_strangeness_onset",
+      "T_model": "HADRON_GAS",
+      "channels": [
+        { "out": ["proton", "proton", "pi_zero"], "w": 0.3, "min": 135 },
+        { "out": ["proton", "neutron", "pi_plus"], "w": 0.3, "min": 141 },
+        { "out": ["proton", "lambda_zero", "K_plus"], "w": 0.2, "min": 672 },
+        { "out": ["proton", "sigma_plus", "K_zero_S"], "w": 0.2, "min": 749 }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "inelastic_hadron_shower_and_ew",
+      "T_model": "HADRON_GAS",
+      "channels": [
+        {
+          "out": ["proton", "neutron", "pi_plus", "pi_minus", "pi_zero", "K_plus", "K_minus"],
+          "w": 0.72,
+          "min": 2000
+        },
+        { "out": ["W_plus", "pi_plus", "pi_minus", "proton"], "w": 0.14, "min": 120000 },
+        { "out": ["Z_zero", "pi_plus", "pi_minus", "proton"], "w": 0.1, "min": 140000 },
+        { "out": ["H_zero", "pi_plus", "pi_minus", "proton"], "w": 0.04, "min": 200000 }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "lhc_pp_hard_parton_collider",
+      "T_model": "QGP_DROPLET",
+      "channels": [
+        {
+          "out": ["qgp_fireball", "pi_plus", "pi_minus", "K_plus", "K_minus", "proton", "antiproton"],
+          "w": 0.56,
+          "min": 350000
+        },
+        { "out": ["W_plus", "W_minus", "pi_plus", "pi_minus", "proton"], "w": 0.14, "min": 350000 },
+        { "out": ["Z_zero", "pi_plus", "pi_minus", "proton"], "w": 0.1, "min": 350000 },
+        { "out": ["top_quark", "antitop_quark", "pi_plus", "pi_minus"], "w": 0.12, "min": 600000 },
+        { "out": ["H_zero", "pi_plus", "pi_minus", "proton"], "w": 0.08, "min": 400000 }
+      ]
+    }
+  },
+  "HAD_HEAVY_ION": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "coulomb_sub_barrier_capture",
+      "T_model": "FERMI_GAS",
+      "channels": [
+        { "out": ["proton", "nuclear_spallation_fragment"], "w": 0.85 },
+        { "out": ["nuclear_spallation_fragment", "gamma"], "w": 0.15 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "spallation_inc_cascade_and_fission",
+      "T_model": "FERMI_GAS",
+      "channels": [
+        { "out": ["neutron", "neutron", "proton", "nuclear_spallation_fragment"], "w": 0.65, "min": 20 },
+        {
+          "out": ["nuclear_spallation_fragment", "nuclear_spallation_fragment", "neutron", "neutron"],
+          "w": 0.25,
+          "min": 10
+        },
+        { "out": ["neutron", "pi_plus", "pi_minus", "nuclear_spallation_fragment"], "w": 0.1, "min": 280 }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "pA_multiscatter_strangeness_enhancement",
+      "T_model": "BJORKEN_QGP",
+      "channels": [
+        {
+          "out": [
+            "pi_plus",
+            "pi_minus",
+            "pi_zero",
+            "K_plus",
+            "K_zero_S",
+            "lambda_zero",
+            "nuclear_spallation_fragment"
+          ],
+          "w": 0.75,
+          "min": 2000
+        },
+        {
+          "out": ["qgp_fireball", "pi_plus", "pi_minus", "nuclear_spallation_fragment"],
+          "w": 0.25,
+          "min": 30000
+        }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "pA_micro_qgp_and_hard_probes",
+      "T_model": "BJORKEN_QGP",
+      "channels": [
+        {
+          "out": ["qgp_fireball", "pi_plus", "pi_minus", "K_plus", "K_minus", "proton"],
+          "w": 0.72,
+          "min": 350000
+        },
+        { "out": ["qgp_fireball", "Z_zero", "pi_plus", "pi_minus"], "w": 0.16, "min": 350000 },
+        { "out": ["qgp_fireball", "H_zero", "pi_plus", "pi_minus"], "w": 0.12, "min": 400000 }
+      ]
+    }
+  },
+  "HEAVY_HEAVY_ION": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "coulomb_excitation_or_fusion",
+      "T_model": "FERMI_GAS",
+      "channels": [
+        { "out": ["nuclear_spallation_fragment", "nuclear_spallation_fragment", "gamma"], "w": 0.7 },
+        { "out": ["nuclear_spallation_fragment", "neutron", "neutron"], "w": 0.3 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "multifragmentation_spallation_fission",
+      "T_model": "FERMI_GAS",
+      "channels": [
+        {
+          "out": [
+            "neutron",
+            "neutron",
+            "proton",
+            "nuclear_spallation_fragment",
+            "nuclear_spallation_fragment"
+          ],
+          "w": 0.75,
+          "min": 15
+        },
+        {
+          "out": ["pi_plus", "pi_minus", "pi_zero", "K_plus", "nuclear_spallation_fragment", "neutron"],
+          "w": 0.25,
+          "min": 300
+        }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "qgp_deconfinement_fireball",
+      "T_model": "BJORKEN_QGP",
+      "channels": [
+        {
+          "out": ["qgp_fireball", "pi_plus", "pi_minus", "K_plus", "K_minus", "lambda_zero", "proton"],
+          "w": 0.85,
+          "min": 5000
+        },
+        { "out": ["qgp_fireball", "gamma", "pi_plus", "pi_minus", "K_zero_S"], "w": 0.15, "min": 25000 }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "lhc_qgp_perfect_fluid_fireball",
+      "T_model": "BJORKEN_QGP",
+      "channels": [
+        {
+          "out": [
+            "qgp_fireball",
+            "pi_plus",
+            "pi_minus",
+            "K_plus",
+            "K_minus",
+            "proton",
+            "antiproton",
+            "lambda_zero"
+          ],
+          "w": 0.8,
+          "min": 350000
+        },
+        { "out": ["qgp_fireball", "Z_zero", "pi_plus", "pi_minus"], "w": 0.12, "min": 350000 },
+        { "out": ["qgp_fireball", "H_zero", "pi_plus", "pi_minus"], "w": 0.08, "min": 400000 }
+      ]
+    }
+  },
+  "COMPOSITE_MESO": {
+    "R1_ATOMIC_CHEM": {
+      "mech": "bond_cleavage_coulomb_explosion_and_vaporization",
+      "T_model": "SHOCK_HUGONIOT_OR_COULOMB",
+      "channels": [
+        { "out": ["molecular_ion_fragment", "molecular_ion_fragment", "e_minus", "gamma"], "w": 0.55 },
+        { "out": ["molecular_ion_fragment", "dust_plasma_ejecta", "e_minus", "gamma"], "w": 0.45 }
+      ]
+    },
+    "R2_NUCLEAR_RES": {
+      "mech": "electronic_stripping_plus_subnuclear_spallation",
+      "T_model": "FERMI_GAS_PLUS_PLASMA",
+      "channels": [
+        {
+          "out": [
+            "neutron",
+            "nuclear_spallation_fragment",
+            "dust_plasma_ejecta",
+            "molecular_ion_fragment",
+            "e_minus"
+          ],
+          "w": 1
+        }
+      ]
+    },
+    "R3_EW_DIS_QGP_ONSET": {
+      "mech": "independent_nuclei_dis_and_localized_qgp_microfireball",
+      "T_model": "BJORKEN_MICRO_QGP",
+      "channels": [
+        { "out": ["qgp_fireball", "pi_plus", "pi_minus", "dust_plasma_ejecta", "e_minus"], "w": 1 }
+      ]
+    },
+    "R4_MULTI_TEV_FRONTIER": {
+      "mech": "relativistic_grain_superposition_shower_and_qgp_microfireballs",
+      "T_model": "BJORKEN_MICRO_QGP",
+      "channels": [
+        {
+          "out": ["qgp_fireball", "pi_plus", "pi_minus", "K_plus", "K_minus", "dust_plasma_ejecta", "e_minus"],
+          "w": 0.85
+        },
+        { "out": ["qgp_fireball", "Z_zero", "dust_plasma_ejecta", "e_minus"], "w": 0.15 }
+      ]
+    }
+  }
+}
