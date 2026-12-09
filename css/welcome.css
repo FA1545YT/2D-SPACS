@@ -209,7 +209,8 @@
     .welcome-card { padding: 14px; gap: 8px; }
   }
 
-  /* Choosing a mode: the card lights up and a glow in its colour spreads from it (then the page changes) */
+  /* Choosing a mode: the card lights up and a glow in its colour spreads from it (then the page changes;
+     the glow is over by then: ANIM_MS.modeBurst in js/shared/platform.js) */
   .welcome-card.chosen {
     transform: scale(1.03);
     border-color: var(--cyan);
@@ -228,7 +229,7 @@
     z-index: 101; /* just above the welcome screen */
     pointer-events: none;
     background: radial-gradient(circle, rgba(56, 189, 248, 0.6) 0%, rgba(56, 189, 248, 0.2) 45%, rgba(56, 189, 248, 0) 70%);
-    animation: modeBurst 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation: modeBurst 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
   .mode-burst.collide {
     background: radial-gradient(circle, rgba(244, 114, 182, 0.6) 0%, rgba(244, 114, 182, 0.2) 45%, rgba(244, 114, 182, 0) 70%);

@@ -6,8 +6,9 @@
 // written by build.js), so the chosen mode opens at once. Deep links (?screen=colliding, Telegram's
 // startapp=colliding) are followed by the small script in index.html's <head>, before anything is drawn.
 
-// Choosing a mode: the card lights up and a glow in its colour spreads from it; the page change then
-// zooms the welcome page away while the simulator slides in (css/base.css, "PAGE CHANGES").
+// Choosing a mode: the card lights up and a glow in its colour spreads from it while the rest of the page
+// fades; the simulator then slides in (css/base.css, "PAGE CHANGES"). The card stays lit until the page
+// changes (navigation.js takes it off if the page change does not happen).
 function playEnterModeAnimation(card) {
   if (reducedMotion()) return;
   const r = card.getBoundingClientRect();
@@ -18,7 +19,7 @@ function playEnterModeAnimation(card) {
   burst.style.top = `${Math.round(r.top + r.height / 2)}px`;
   document.body.appendChild(burst);
   setTimeout(() => burst.remove(), ANIM_MS.modeBurst);
-  playAnimationClass(card, "chosen", ANIM_MS.cardChosen);
+  card.classList.add("chosen");
 }
 
 // Puts the mode pages and their files in the browser cache (skipped with the browser's Data Saver on)

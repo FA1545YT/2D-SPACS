@@ -12,12 +12,20 @@
 // Each page change leaves a note in sessionStorage ("spacs.nav") for the page that arrives: which change
 // it was, for its animation (css/base.css "PAGE CHANGES"), and whether the welcome page is the history
 // entry behind it. The <head> of every page reads the note into window.spacsArrival.
+//
+// The page being left plays its part of the animation first, and the next page is opened when it is over:
+// from that moment until the next page is ready, the browser shows this page as it is, without motion.
 const NAV_TOKEN_KEY = "spacs.nav";
 const PAGE_URLS = Object.freeze({ welcome: "./", acceleration: "acceleration.html", colliding: "colliding.html" });
 const LAUNCH_PARAMS = ["screen", "tgWebAppStartParam"]; // a deep link opens its mode once, not on every return home
 
 let leavingPage = false;     // a page change has started: further taps are ignored
 let popupBackPending = false; // a popup's history entry is being removed (see initPopupHistory)
+let leaveTimer = 0;
+
+// How long the page being left animates before the next one is opened (css/base.css, "PAGE CHANGES")
+const LEAVE_MS = Object.freeze({ enter: 240, switch: 150, home: 180 });
+const LEAVE_GIVE_UP_MS = 4000; // the next page has not opened by then (slow or no connection): this one comes back
 
 function useBrowserHistory() {
   return !launchedInsideTelegram() && typeof history.pushState === "function";
@@ -40,14 +48,40 @@ function leavePage() {
   pageHooks.saveSession();
 }
 
+// Plays the leaving animation (<html data-leaving="enter|switch|home">), then opens the next page
+function leaveThen(kind, openNextPage) {
+  if (reducedMotion()) {
+    openNextPage();
+    return;
+  }
+  document.documentElement.setAttribute("data-leaving", kind);
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(() => {
+    openNextPage();
+    leaveTimer = setTimeout(cancelLeave, LEAVE_GIVE_UP_MS);
+  }, LEAVE_MS[kind]);
+}
+
+// This page is in use again: the next page did not open, or the browser brought this one back from its
+// memory (Back, Forward)
+function cancelLeave() {
+  clearTimeout(leaveTimer);
+  leavingPage = false;
+  document.documentElement.removeAttribute("data-leaving");
+  document.querySelectorAll(".welcome-card.chosen").forEach(card => card.classList.remove("chosen"));
+  if (PAGE !== "welcome") document.body.dataset.mode = PAGE;
+}
+
 // Welcome cards: the mode page becomes the next history entry, so Back returns to the welcome page
 function enterMode(mode) {
   if (leavingPage) return;
   leavePage();
   const push = useBrowserHistory();
   setNavToken("enter", { welcomeBehind: push });
-  if (push) location.assign(pageUrl(mode));
-  else location.replace(pageUrl(mode));
+  leaveThen("enter", () => {
+    if (push) location.assign(pageUrl(mode));
+    else location.replace(pageUrl(mode));
+  });
 }
 
 // Mode tabs: the other mode takes this page's place in the history (one entry for both modes, so Back
@@ -60,7 +94,8 @@ function switchMode(mode) {
   }
   leavePage();
   setNavToken("switch", { welcomeBehind: Boolean(history.state?.spacsWelcomeBehind) });
-  location.replace(pageUrl(mode));
+  document.body.dataset.mode = mode; // its tab lights up at once
+  leaveThen("switch", () => location.replace(pageUrl(mode)));
 }
 
 // Home button, Telegram's Back button
@@ -68,12 +103,14 @@ function goHome() {
   if (PAGE === "welcome" || leavingPage) return;
   leavePage();
   setNavToken("home");
-  if (useBrowserHistory() && history.state?.spacsWelcomeBehind) {
-    // The welcome page is the entry before this one (before this one and an open popup's entry)
-    history.go(history.state.spacsPopup && !popupBackPending ? -2 : -1);
-  } else {
-    location.replace(pageUrl("welcome"));
-  }
+  // The welcome page is the history entry before this one (before this one and an open popup's entry)
+  const steps = useBrowserHistory() && history.state?.spacsWelcomeBehind
+    ? (history.state.spacsPopup && !popupBackPending ? 2 : 1)
+    : 0;
+  leaveThen("home", () => {
+    if (steps) history.go(-steps);
+    else location.replace(pageUrl("welcome"));
+  });
 }
 
 // Back with a popup open closes the popup and stays on the page: while a popup is open the page has one
@@ -133,7 +170,7 @@ function initNavigation() {
   });
   // A page kept in memory by the browser (Back, Forward) is usable again when it comes back
   window.addEventListener("pageshow", e => {
-    if (e.persisted) leavingPage = false;
+    if (e.persisted) cancelLeave();
   });
   window.addEventListener("pageswap", noteBrowserNavigation);
   if (PAGE !== "welcome" && useBrowserHistory()) initPopupHistory();

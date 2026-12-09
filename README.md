@@ -1,6 +1,6 @@
-# 2D SPACS — split into three pages (from v0.36beta)
+# 2D SPACS v0.41beta — three pages
 
-2D SPACS (Synchrotron Particle Accelerator & Collider Simulation) used to be one 355 KB HTML file. It is now
+2D SPACS (Synchrotron Particle Accelerator & Collider Simulation) used to be one 355 KB HTML file (v0.36beta). It is now
 three pages that share their styles and scripts, with every catalog (particles, materials, collision
 table, help texts, …) in its own JSON file:
 
@@ -14,7 +14,7 @@ While the welcome page is open, the browser fetches the mode pages in the backgr
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
 (8 KB) are fetched the first time one is pressed.
 
-The physics and the drawing are the same as in v0.36beta: the same run, with the same random numbers,
+The physics and the drawing are the same as in the single-file v0.36beta: the same run, with the same random numbers,
 gives the same numbers and the same pixels as the single-file version.
 
 ---
@@ -426,5 +426,10 @@ pages. Telegram's launch data (after `#`) is kept:
 screen (at most once a minute). A page nobody has touched yet reloads at once. Otherwise a small bar
 offers **Reload**, so a run is never lost.
 
-**Page changes** are animated by the browser (cross-document view transitions). Browsers without
-them, or when the browser skips it, animate just the arriving page.
+**Page changes** come in two steps. The page you leave animates first: the chosen card stays lit
+while the rest fades, the mode tab lights up while the content fades, or the simulator fades out for
+Home. Then the next page opens. The new page takes a moment to build (a fraction of a second on a
+phone), and the screen holds still on that last picture meanwhile. Then the new page comes in. The browser animates this
+(cross-document view transitions); browsers without them get the same steps, with the new page
+animating itself. With "Reduce motion" switched on in the phone's settings, pages change at once. The
+timings are `LEAVE_MS` in `js/shared/navigation.js` and the "PAGE CHANGES" part of `css/base.css`.

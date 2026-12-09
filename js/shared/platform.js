@@ -61,7 +61,7 @@ function closeAllModals() {
 
 // ---- Animations. Visual only: the state changes at once, exactly as without them. ----
 // Durations match the CSS (css/base.css "POPUPS", css/welcome.css)
-const ANIM_MS = Object.freeze({ modeBurst: 520, cardChosen: 450, popupClose: 160 });
+const ANIM_MS = Object.freeze({ modeBurst: 300, popupClose: 160 });
 const animTimers = new WeakMap();
 
 function reducedMotion() {

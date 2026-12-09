@@ -275,25 +275,50 @@
     to   { transform: translateY(8px); }
   }
 
-  /* PAGE CHANGES (welcome page ⇄ mode pages). The page being left and the page arriving are animated
-     together by the browser (cross-document view transitions; their opt-in, @view-transition, is in each
-     page's <head>); the JS marks which change it is on <html>: data-nav="enter" (welcome → mode), "home"
-     (mode → welcome) or "switch" (mode tab). Without a page transition (data-vt not set: an older browser,
-     or one that skips it this time) only the arriving page is animated. */
+  /* PAGE CHANGES (welcome page ⇄ mode pages), in two steps.
+     1. The page being left moves first, while it is still live: js/shared/navigation.js sets
+        <html data-leaving="enter|switch|home"> and opens the next page when this is over (LEAVE_MS). From
+        then until the next page is ready the browser shows this page as it is, without motion, so the
+        leaving animation ends on a still picture: the chosen card alone, the top bar alone, or nothing.
+     2. The arriving page comes in: animated by the browser together with that last picture (cross-document
+        view transitions; their opt-in, @view-transition, is in each page's <head>), or by the page itself
+        when there is no page transition (data-vt not set: an older browser, or one that skips it this time).
+        The JS marks which change it is on <html>: data-nav="enter" (welcome → mode), "home" (mode → welcome)
+        or "switch" (mode tab). */
+  html[data-leaving] body { pointer-events: none; }
+  html[data-leaving="enter"] .welcome-inner > :not(.welcome-cards),
+  html[data-leaving="enter"] .welcome-card:not(.chosen) { animation: pageLeave 0.24s ease-in both; }
+  html[data-leaving="switch"] .app-shell > :not(.topbar) { animation: pageFadeOut 0.15s ease-in both; }
+  html[data-leaving="home"] body > * { animation: pageLeave 0.18s ease-in both; }
+
   html[data-nav]::view-transition-old(root),
   html[data-nav]::view-transition-new(root) { mix-blend-mode: normal; }
-  /* Choosing a mode: the welcome page zooms away over the simulator, which slides in */
-  html[data-nav="enter"]::view-transition-old(root) { z-index: 1; animation: welcomeLeave 0.45s cubic-bezier(0.4, 0, 0.2, 1) both; }
-  html[data-nav="enter"]::view-transition-new(root) { animation: shellEnter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+  /* Choosing a mode: the chosen card zooms away over the simulator, which slides in */
+  html[data-nav="enter"]::view-transition-old(root) { z-index: 1; animation: welcomeLeave 0.36s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html[data-nav="enter"]::view-transition-new(root) { animation: shellEnter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html[data-nav="enter"]:not([data-vt]) .app-shell { animation: shellEnter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* Mode tab: the top bar stays where it is (its own part of the transition), the rest fades in */
+  html[data-leaving="switch"] .topbar,
+  html[data-nav="switch"] .topbar { view-transition-name: spacs-topbar; }
+  html[data-nav="switch"]::view-transition-old(root) { animation: none; }
+  html[data-nav="switch"]::view-transition-new(root) { animation: contentEnter 0.26s ease-out both; }
+  html[data-nav="switch"]::view-transition-group(spacs-topbar) { animation-duration: 0.26s; }
+  html[data-nav="switch"]:not([data-vt]) .app-shell > :not(.topbar) { animation: contentEnter 0.26s ease-out both; }
   /* Home: the welcome page zooms back in */
   html[data-nav="home"]::view-transition-old(root) { animation: pageFadeOut 0.2s ease-in both; }
   html[data-nav="home"]::view-transition-new(root) { animation: welcomeEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  html[data-nav="enter"]:not([data-vt]) .app-shell { animation: shellEnter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   html[data-nav="home"]:not([data-vt]) .welcome-screen { animation: welcomeEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes pageLeave {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: scale(0.97); }
+  }
   @keyframes welcomeLeave {
-    0%   { opacity: 1; transform: none; }
-    25%  { opacity: 1; }
-    100% { opacity: 0; transform: scale(1.08); }
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: scale(1.08); }
+  }
+  @keyframes contentEnter {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes shellEnter {
     from { opacity: 0; transform: translateY(14px); }
@@ -330,5 +355,5 @@
     .science-modal-backdrop, .science-modal-backdrop > * { animation: none !important; }
     .science-modal-backdrop.hidden.closing { display: none !important; }
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-    html[data-nav] .app-shell, html[data-nav] .welcome-screen { animation: none !important; }
+    html[data-nav] .app-shell, html[data-nav] .app-shell > *, html[data-nav] .welcome-screen { animation: none !important; }
   }
