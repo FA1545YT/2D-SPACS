@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="f24efe7497b8">
+<meta name="spacs-build" content="d06e0db6a93e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>2D SPACS — Synchrotron Particle Accelerator & Collider Simulation</title>
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -1455,6 +1455,103 @@
   }
   .update-bar.hidden { display: none; }
   .update-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* SCREEN AND POPUP ANIMATIONS (section 11 of the JS adds and removes the classes; durations match ANIM_MS).
+     Only opacity and transform are animated, which phones draw cheaply. The simulator (.app-shell) and the chart
+     popup are moved but never scaled, because their canvases take their size from their on-screen boxes. */
+
+  /* Choosing a mode: the card lights up, a glow in its colour spreads from it, the welcome screen zooms away… */
+  .welcome-card.chosen {
+    transform: scale(1.03);
+    border-color: var(--cyan);
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.45);
+  }
+  .welcome-card.collide.chosen {
+    border-color: var(--pink);
+    box-shadow: 0 0 34px rgba(244, 114, 182, 0.45);
+  }
+  .welcome-screen.leaving {
+    pointer-events: none;
+    animation: welcomeLeave 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .welcome-screen.hidden.leaving { display: block !important; } /* already closed for the app; visible while it fades */
+  @keyframes welcomeLeave {
+    0%   { opacity: 1; transform: none; }
+    25%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+  .mode-burst {
+    position: fixed;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    z-index: 101; /* just above the welcome screen */
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.6) 0%, rgba(56, 189, 248, 0.2) 45%, rgba(56, 189, 248, 0) 70%);
+    animation: modeBurst 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  .mode-burst.collide {
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.6) 0%, rgba(244, 114, 182, 0.2) 45%, rgba(244, 114, 182, 0) 70%);
+  }
+  @keyframes modeBurst {
+    from { opacity: 1; transform: scale(0.3); }
+    to   { opacity: 0; transform: scale(45); }
+  }
+  /* …and the simulator slides in */
+  .app-shell.entering { animation: shellEnter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+  @keyframes shellEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Back on the welcome screen: it zooms back in */
+  .welcome-screen.entering { animation: welcomeEnter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes welcomeEnter {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Popups (info, charts, export, settings): the backdrop fades in and the card pops up */
+  .science-modal-backdrop:not(.hidden) { animation: popupFadeIn 0.18s ease-out both; }
+  .science-modal-backdrop:not(.hidden) > .science-modal-card { animation: popupPopIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .science-modal-backdrop:not(.hidden) > .chart-modal-card { animation: popupSlideIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes popupFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes popupPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.92); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes popupSlideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* Closing: a short fade. The popup is already closed for the app and lets clicks through. */
+  .science-modal-backdrop.hidden.closing {
+    display: flex !important;
+    pointer-events: none;
+    animation: popupFadeOut 0.16s ease-in forwards;
+  }
+  .science-modal-backdrop.hidden.closing > * { animation: popupSlideOut 0.16s ease-in forwards; }
+  @keyframes popupFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+  @keyframes popupSlideOut {
+    from { transform: none; }
+    to   { transform: translateY(8px); }
+  }
+
+  /* "Reduce motion": no screen or popup animations (the JS doesn't start them either) */
+  @media (prefers-reduced-motion: reduce) {
+    .welcome-screen.leaving, .welcome-screen.entering, .app-shell.entering,
+    .science-modal-backdrop, .science-modal-backdrop > * { animation: none !important; }
+    .welcome-screen.hidden.leaving, .science-modal-backdrop.hidden.closing { display: none !important; }
+    .mode-burst { display: none; }
+    .welcome-card.chosen { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -6628,11 +6725,83 @@ function applyScreen(screen) {
   for (const listener of screenChangeListeners) listener(screen);
 }
 
+// ---- Animations. Visual only: the screen and popup state changes at once, exactly as without them. ----
+// Durations match the CSS (screens.css, "SCREEN AND POPUP ANIMATIONS").
+const ANIM_MS = Object.freeze({ welcomeLeave: 450, shellEnter: 530, welcomeEnter: 320, modeBurst: 520, popupClose: 160 });
+const animTimers = new WeakMap();
+
+function reducedMotion() {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Adds a CSS class that plays an animation, and takes it off again when the animation is over
+function playAnimationClass(el, cls, ms) {
+  clearTimeout(animTimers.get(el)?.[cls]);
+  el.classList.remove(cls);
+  void el.offsetWidth; // restarts the animation if the class was already on
+  el.classList.add(cls);
+  const timers = animTimers.get(el) || {};
+  timers[cls] = setTimeout(() => el.classList.remove(cls), ms);
+  animTimers.set(el, timers);
+}
+
+function stopAnimationClass(el, cls) {
+  clearTimeout(animTimers.get(el)?.[cls]);
+  el.classList.remove(cls);
+}
+
+// Choosing a mode on the welcome screen: the card lights up, a glow in its colour spreads from it,
+// the welcome screen zooms away and the simulator slides in. (The simulator is only faded and moved,
+// never scaled: its canvases take their size from their on-screen boxes.)
+function playEnterModeAnimation(card) {
+  if (reducedMotion()) return;
+  const welcome = document.getElementById("screenWelcome");
+  const shell = document.querySelector(".app-shell");
+  const r = card.getBoundingClientRect();
+  const burst = document.createElement("div");
+  burst.className = `mode-burst ${card.dataset.enterMode === "colliding" ? "collide" : "accel"}`;
+  burst.setAttribute("aria-hidden", "true");
+  burst.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  burst.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), ANIM_MS.modeBurst);
+  stopAnimationClass(welcome, "entering");
+  playAnimationClass(card, "chosen", ANIM_MS.welcomeLeave);
+  playAnimationClass(welcome, "leaving", ANIM_MS.welcomeLeave);
+  playAnimationClass(shell, "entering", ANIM_MS.shellEnter);
+}
+
+// Back on the welcome screen: it zooms back in
+function playWelcomeReturnAnimation() {
+  const welcome = document.getElementById("screenWelcome");
+  stopAnimationClass(welcome, "leaving");
+  stopAnimationClass(document.querySelector(".app-shell"), "entering");
+  if (!reducedMotion()) playAnimationClass(welcome, "entering", ANIM_MS.welcomeEnter);
+}
+
+// Popups open with a CSS animation of their own. Closing one adds "closing" for a short fade-out:
+// it stays visible but ignores clicks, and the app already treats it as closed (it has .hidden).
+function watchPopupsForCloseAnimation() {
+  const watcher = new MutationObserver(records => {
+    for (const rec of records) {
+      const el = rec.target;
+      const wasHidden = /(^|\s)hidden(\s|$)/.test(rec.oldValue || "");
+      const isHidden = el.classList.contains("hidden");
+      if (isHidden && !wasHidden && !reducedMotion()) playAnimationClass(el, "closing", ANIM_MS.popupClose);
+      else if (!isHidden && wasHidden) stopAnimationClass(el, "closing");
+    }
+  });
+  for (const id of MODAL_IDS) {
+    watcher.observe(document.getElementById(id), { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+  }
+}
+
 function showWelcomeScreen() {
   // Nothing on the welcome screen needs the simulation: pause it (▶ Start resumes it later)
   if (state.running) pauseSimulation("welcome");
   closeAllModals();
   applyScreen("welcome");
+  playWelcomeReturnAnimation();
   const welcome = document.getElementById("screenWelcome");
   welcome.scrollTop = 0;
   welcome.focus({ preventScroll: true });
@@ -6705,11 +6874,13 @@ function initScreens() {
   document.querySelectorAll("[data-enter-mode]").forEach(btn => {
     btn.addEventListener("click", () => {
       haptic("selection");
+      playEnterModeAnimation(btn);
       goToMode(btn.dataset.enterMode);
     });
   });
   document.getElementById("btnHome").addEventListener("click", goHome);
   if (useBrowserHistory) window.addEventListener("popstate", handleBrowserBackForward);
+  watchPopupsForCloseAnimation();
 
   // A reload keeps the browser-history entry, so it reopens the screen that was showing
   const reloadedScreen = useBrowserHistory ? history.state?.spacsScreen : null;
