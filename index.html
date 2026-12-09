@@ -227,6 +227,15 @@
     white-space: nowrap;
   }
   .top-slider-box label span { color: var(--cyan); font-weight: 700; }
+  /* Fixed-width readouts: if the text changed the box's width while dragging, the whole bar would shift and move
+     the slider under the pointer, which then jumps to another value (the Time Scale "stuck near 2x" bug). */
+  #lblRampDur, #lblTimeScale {
+    display: inline-block;
+    text-align: right;
+    white-space: nowrap;
+  }
+  #lblRampDur { width: 6ch; }      /* "30.0 s" */
+  #lblTimeScale { width: 18ch; }   /* "198.8× (Real-Time)" */
   .top-slider-box input[type="range"] {
     width: 100%;
     min-width: 90px;
@@ -1478,12 +1487,12 @@
       <button id="btnReset" class="btn" type="button">↺ Reset</button>
       <button id="btnExportRun" class="btn btn-export hidden" type="button" title="Export Post-Run Metric Charts (PNG) or Telemetry Data (CSV)">⬇ Export</button>
       <div class="top-slider-box">
-        <label>Ramp Duration <span id="lblRampDur">5.0 s</span></label>
+        <label for="sldRampDur">Ramp Duration <span id="lblRampDur">5.0 s</span></label>
         <input id="sldRampDur" type="range" min="1.0" max="30.0" step="0.5" value="5.0">
       </div>
-      <div class="top-slider-box">
-        <label>Time Scale <span id="lblTimeScale">1.00× Slow-Mo (÷198.8)</span></label>
-        <input id="sldTimeScale" type="range" min="0" max="1" step="0.005" value="0.5">
+      <div class="top-slider-box" title="Simulation speed. 1× is the default slow motion, 198.8 times slower than real time (a particle at the speed of light goes round the ring 3,600 times a minute). Slide right to speed up, as far as real time (198.8×); slide left to slow down, to 0.1×.">
+        <label for="sldTimeScale">Time Scale <span id="lblTimeScale">1.00× (÷198.8)</span></label>
+        <input id="sldTimeScale" type="range" min="0" max="1" step="0.005" value="0.5" aria-valuetext="1.00× (÷198.8)">
       </div>
       <button id="btnSnapSlowMo" class="btn" type="button" title="Reset to 1× Default Slow-Mo" aria-label="Reset time scale to 1× default slow-motion">1×</button>
       <button id="btnMute" class="btn btn-mute" type="button" title="Toggle Sound" aria-label="Mute sound" aria-pressed="false">🔊</button>
@@ -2588,6 +2597,17 @@ function timeScaleFromSlider(sVal) {
   }
   // 1.0x default slow-mo up to 1.0x real-time physical speed
   return S0 * Math.pow(CONST.slowMoDefault, (s - 0.5) * 2.0);
+}
+
+// Time Scale readout, in one unit over the whole slider: the speed relative to the default slow motion
+// (1x = 1/198.8 of real time), then how much slower than real time that is. 0.1x ... 1x ... 198.8x = real time.
+function formatTimeScale(mult) {
+  const k = mult * CONST.slowMoDefault;
+  const kTxt = k < 10 ? k.toFixed(2) : k.toFixed(1);
+  const slower = 1 / mult;
+  if (slower < 1.0005) return `${kTxt}× (Real-Time)`;
+  const slowerTxt = slower >= 1000 ? slower.toFixed(0) : slower >= 10 ? slower.toFixed(1) : slower.toFixed(2);
+  return `${kTxt}× (÷${slowerTxt})`;
 }
 
 // =============================================================================
@@ -4094,11 +4114,9 @@ function wireControls() {
 
   const sldTime = document.getElementById("sldTimeScale");
   const updateTimeLbl = () => {
-    const mult = timeScaleFromSlider(state.timeScaleSlider);
-    const relSlow = mult * CONST.slowMoDefault;
-    document.getElementById("lblTimeScale").textContent = relSlow <= 2.0
-      ? `${relSlow.toFixed(2)}× Slow-Mo (÷198.8)`
-      : `${(mult * 100).toFixed(2)}% Real-Time`;
+    const text = formatTimeScale(timeScaleFromSlider(state.timeScaleSlider));
+    document.getElementById("lblTimeScale").textContent = text;
+    sldTime.setAttribute("aria-valuetext", text);
   };
   sldTime.addEventListener("input", e => {
     state.timeScaleSlider = parseFloat(e.target.value);
