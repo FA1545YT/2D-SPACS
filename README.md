@@ -1,4 +1,4 @@
-# 2D SPACS v0.41beta — three pages
+# 2D SPACS v0.43beta — three pages
 
 2D SPACS (Synchrotron Particle Accelerator & Collider Simulation) used to be one 355 KB HTML file (v0.36beta). It is now
 three pages that share their styles and scripts, with every catalog (particles, materials, collision
@@ -6,16 +6,17 @@ table, help texts, …) in its own JSON file:
 
 | Page | What it is | First visit (compressed, as GitHub Pages sends it) |
 |---|---|---|
-| `index.html` | Welcome page: pick a mode | 21 KB (the single file was 99 KB) |
-| `acceleration.html` | Acceleration Mode | 83 KB |
-| `colliding.html` | Colliding Mode | 93 KB |
+| `index.html` | Welcome page: pick a mode | 22 KB (the single file was 99 KB) |
+| `acceleration.html` | Acceleration Mode | 85 KB |
+| `colliding.html` | Colliding Mode | 95 KB |
 
 While the welcome page is open, the browser fetches the mode pages in the background (skipped when the
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
-(8 KB) are fetched the first time one is pressed.
+(9 KB) are fetched the first time one is pressed.
 
-The physics and the drawing are the same as in the single-file v0.36beta: the same run, with the same random numbers,
-gives the same numbers and the same pixels as the single-file version.
+The drawing and the controls are the same as in the single-file v0.36beta. The physics data and rules were
+checked against the reference data of December 2026 (CODATA 2022, PDG 2026, AME2020) and corrected where
+they were out of date or wrong: see [11. Data sources](#11-data-sources).
 
 ---
 
@@ -31,6 +32,7 @@ gives the same numbers and the same pixels as the single-file version.
 8. [Publishing on GitHub Pages](#8-publishing-on-github-pages)
 9. [Telegram: the Mini App link and start links](#9-telegram-the-mini-app-link-and-start-links)
 10. [How the app behaves](#10-how-the-app-behaves)
+11. [Data sources](#11-data-sources)
 
 ---
 
@@ -58,7 +60,7 @@ data/                 the catalogs — edit these to add things (sections 4–6)
   created-particles.json  particles a collision can create, their decays and detector layer
   collision-matrix.json   what a collision makes, by pair family and energy regime
   labels.json             readable names for the code words (families, regimes, detector layers, …)
-  elements.json           element symbols and names, Z = 1 … 118
+  elements.json           element symbols and names, Z = 1 … 122
 
 icons/                tab and home-screen icons
 
@@ -179,7 +181,7 @@ Example, a nickel ion:
     "category": "Transition & Post-Transition Metals",
     "catCode": "C05",
     "structure": "atomic",
-    "mass_u": 57.927114,
+    "mass_u": 57.927113,
     "charge_e": 15,
     "max_charge_e": 28,
     "Z": 28,
@@ -204,7 +206,7 @@ Example, a nickel ion:
 | `category` | The group it is listed under. | Exactly the same text as the other materials with its `catCode`. |
 | `catCode` | Its category (below). It also decides how it collides in Colliding Mode. | `C03` … `C10`. |
 | `structure` | `atomic` (one atom), `molecular`, `cluster`, `macromolecule` or `dust_grain`. | One of those. |
-| `mass_u` | Mass of the ion in u (atomic mass units): the atom's mass minus the missing electrons. | Above 0. |
+| `mass_u` | Mass of the ion in u (atomic mass units): the atom's mass (AME2020) minus the missing electrons, `charge_e` × 0.000548580 u. For ⁵⁸Ni¹⁵⁺: 57.935342 − 15 × 0.000548580 = 57.927113. | Above 0. |
 | `charge_e` | Charge it starts with, in e. | A whole number, 1 or more. |
 | `max_charge_e` | Highest charge it can be stripped to while it is accelerated. | A whole number, 1 or more; for an atom, at most `Z`. |
 | `Z`, `A` | Atomic number and mass number of its nucleus. They are used for nuclear reactions (fusion, spallation). Molecules, clusters and grains use the values of a representative nucleus (C₆₀ has `Z` 6, `A` 12). | Whole numbers; `Z` 1 to 118. |
@@ -272,19 +274,22 @@ These are the preset buttons of Colliding Mode.
   {
     "id": "rhic_qgp",
     "label": "🔥 Quark-Gluon Plasma (Au⁷⁹⁺ + Au⁷⁹⁺)",
-    "tag": "0.9999c • QGP",
+    "tag": "100 GeV/u • QGP",
     "geometry": "HEAD_ON",
     "a": "au197_ion",
     "b": "au197_ion",
-    "speed": { "beta": 0.9999 }
+    "speed": { "delta": 4.336e-5 },
+    "note": "100 GeV per nucleon (√s_NN = 200 GeV), RHIC's top gold–gold energy"
   }
 ```
 
 - `geometry` is `HEAD_ON` (two beams) or `FIXED_TARGET` (`b` stands still).
 - `a` and `b` are ids from `particles.json` or `materials.json`.
 - `speed` is either `{ "beta": v/c }`, or, for speeds extremely close to light, `{ "delta": 1 − v/c }`
-  (`{ "delta": 1e-13 }` means 1 − 10⁻¹³ c).
-- `note` is an optional sentence shown with it.
+  (`{ "delta": 1e-13 }` means 1 − 10⁻¹³ c). For a real beam energy: γ = energy per nucleon ÷ mass per
+  nucleon (about 0.931 GeV for nuclei, 0.938 GeV for a proton), then delta ≈ 1 / (2γ²). A 6.8 TeV proton
+  has γ = 7247 and delta = 9.52e-9.
+- `note` is an optional sentence, shown as the button's tooltip (and read out by screen readers).
 
 ### Discoveries — `data/discoveries.json`
 
@@ -338,11 +343,11 @@ These drive the physics of Colliding Mode and are best changed with the specific
 
 | File | What it holds |
 |---|---|
-| `created-particles.json` | Every particle a collision can create: `mass` (MeV), charge `q`, lifetime `tau` (s, `null` = stable), the detector `layer` where it ends, its `decays` (`{ "br": branching ratio, "out": [ids] }`), `"rare": true` for the ones shown in gold. |
-| `collision-matrix.json` | For each pair family (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`, `HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and energy regime (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`): the mechanism and the possible outcomes, each with a weight `w` and an optional minimum energy `min` (MeV). |
+| `created-particles.json` | Every particle a collision can create: `mass` (MeV), charge `q`, lifetime `tau` (s, `null` = stable), the detector `layer` where it ends, its `decays` (`{ "br": branching ratio, "out": [ids] }`), `"rare": true` for the ones shown in gold. A particle that lives less than 10⁻¹² s decays at the collision point, and each decay is picked as often as its `br` (they need not add up to exactly 1). |
+| `collision-matrix.json` | For each pair family (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`, `HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and energy regime (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`): the mechanism and the possible outcomes, each with a weight `w` and an optional minimum energy `min` (MeV). `min` is compared with the kinetic energy one colliding pair brings into the centre of mass; nuclei, molecules and grains count per nucleon, because new particles are made in single nucleon–nucleon collisions (gold on gold at RHIC makes a plasma, not Higgs bosons). If no outcome of the regime is allowed, the collision uses the regime below. The extra "shower" particles of a collision are only added while that energy can pay for their mass. |
 | `emissions.json` | The secondary radiation of Acceleration Mode (synchrotron light, bremsstrahlung, …) and its badges. |
 | `labels.json` | Readable names for code words like `HEAVY_HEAVY_ION` or `DISPLACED_V0_TRACKER`; a missing one is shown with spaces for underscores (`build.js` warns). |
-| `elements.json` | Symbol and name for Z = 1 … 118 (used for fusion products). |
+| `elements.json` | Symbol and name for Z = 1 … 122 (used for fusion products; 119–122 have the temporary IUPAC names Ununennium, Unbinilium, Unbiunium and Unbibium). |
 
 ---
 
@@ -433,3 +438,29 @@ phone), and the screen holds still on that last picture meanwhile. Then the new 
 (cross-document view transitions); browsers without them get the same steps, with the new page
 animating itself. With "Reduce motion" switched on in the phone's settings, pages change at once. The
 timings are `LEAVE_MS` in `js/shared/navigation.js` and the "PAGE CHANGES" part of `css/base.css`.
+
+---
+
+## 11. Data sources
+
+The numbers were checked in December 2026 against the current editions, and corrected where they differed:
+
+- **Beam particles** (`particles.json`: electron, proton, deuteron, …): CODATA 2022 (NIST).
+- **Ions** (`materials.json`): AME2020 atomic masses minus the missing electrons (`charge_e` × 0.000548580 u).
+  Electron binding energies (below 10⁻⁵ u) are left out. Tc-99m includes its 142.68 keV isomer energy.
+- **Created particles** (`created-particles.json`: W, Z, Higgs, top, τ, kaons, Λ, …): masses, lifetimes
+  and branching ratios from the PDG 2026 Review of Particle Physics.
+- **Reaction thresholds** (`collision-matrix.json`): W pair 160.7 GeV, Z + Higgs 216.3 GeV, top pair 345.2 GeV.
+- **Experiment presets** (`experiments.json`): the real beam energies: LHC 6.8 TeV per beam (2022–2026),
+  LEP 104.5 GeV per beam (2000), RHIC 100 GeV per nucleon, and Dubna's ⁴⁸Ca beam at about 5.2 MeV/u.
+- **Help texts** (`glossary.json`): discovery history (Fl, Og, gold), the CMS detector, and the ICRP 103
+  dose limits in the dosimeter text.
+
+Some parts stay simplified game models:
+
+- the four-stage spallation cascade of Acceleration Mode;
+- the fusion window, 3.5–9.5 MeV/u for every pair (real Coulomb barriers depend on the pair; superheavy
+  experiments use about 4.8–5.7 MeV/u, because a hotter nucleus splits apart);
+- the weights `w` of the outcomes, which are chosen for the game, not measured cross sections;
+- the top speeds: 1 − 10⁻¹³ c cannot be reached in a real 4 km ring (electrons would lose about 54 TeV
+  per turn to synchrotron light, and protons would need 2,500-tesla magnets).
