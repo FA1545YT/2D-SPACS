@@ -7,8 +7,8 @@ table, help texts, …) in its own JSON file:
 | Page | What it is | First visit (compressed, as GitHub Pages sends it) |
 |---|---|---|
 | `index.html` | Welcome page: pick a mode | 22 KB (the single file was 99 KB) |
-| `acceleration.html` | Acceleration Mode | 85 KB |
-| `colliding.html` | Colliding Mode | 95 KB |
+| `acceleration.html` | Acceleration Mode | 87 KB |
+| `colliding.html` | Colliding Mode | 102 KB |
 
 While the welcome page is open, the browser fetches the mode pages in the background (skipped when the
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
@@ -343,8 +343,8 @@ These drive the physics of Colliding Mode and are best changed with the specific
 
 | File | What it holds |
 |---|---|
-| `created-particles.json` | Every particle a collision can create: `mass` (MeV), charge `q`, lifetime `tau` (s, `null` = stable), the detector `layer` where it ends, its `decays` (`{ "br": branching ratio, "out": [ids] }`), `"rare": true` for the ones shown in gold. A particle that lives less than 10⁻¹² s decays at the collision point, and each decay is picked as often as its `br` (they need not add up to exactly 1). |
-| `collision-matrix.json` | For each pair family (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`, `HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and energy regime (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`): the mechanism and the possible outcomes, each with a weight `w` and an optional minimum energy `min` (MeV). `min` is compared with the kinetic energy one colliding pair brings into the centre of mass; nuclei, molecules and grains count per nucleon, because new particles are made in single nucleon–nucleon collisions (gold on gold at RHIC makes a plasma, not Higgs bosons). If no outcome of the regime is allowed, the collision uses the regime below. The extra "shower" particles of a collision are only added while that energy can pay for their mass. |
+| `created-particles.json` | Every particle a collision can create: `mass` (MeV), charge `q`, baryon number `B` (optional, 0 if missing: 1 for p, n, Λ and Σ, −1 for p̄, the number of nucleons for nuclear pieces), lifetime `tau` (s, `null` = stable), the detector `layer` where it ends, its `decays` (`{ "br": branching ratio, "out": [ids] }`), `"rare": true` for the ones shown in gold. A particle that lives less than 10⁻¹² s decays at the collision point, and so do its own short-lived products (a Higgs → W⁺ e⁻ ν, then the W⁺ → hadrons); only the long-lived ones leave tracks. Each decay is picked as often as its `br` (they need not add up to exactly 1). |
+| `collision-matrix.json` | For each pair family (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`, `HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and energy regime (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`): the mechanism and the possible outcomes, each with a weight `w` and an optional minimum energy `min` (MeV). `min` is compared with the kinetic energy one colliding pair brings into the centre of mass; nuclei, molecules and grains count per nucleon, because new particles are made in single nucleon–nucleon collisions (gold on gold at RHIC makes a plasma, not Higgs bosons). If no outcome of the regime is allowed, the collision uses the regime below. An outcome may name its own `mech` (shown in the event log as the process, e.g. "Quark Pair → Hadrons"); otherwise the regime's is used. The extra "shower" particles of a collision are only added while that energy can pay for their mass. Charge and baryon number are conserved: what an outcome does not make stays in the **beam remnants**, which fly on down the beam pipe (not drawn, listed in the event log), and an outcome is only allowed if such remnants can exist and everything fits in √s. Energy and momentum are shared exactly, so the tracks and the remnants add up to √s. |
 | `emissions.json` | The secondary radiation of Acceleration Mode (synchrotron light, bremsstrahlung, …) and its badges. |
 | `labels.json` | Readable names for code words like `HEAVY_HEAVY_ION` or `DISPLACED_V0_TRACKER`; a missing one is shown with spaces for underscores (`build.js` warns). |
 | `elements.json` | Symbol and name for Z = 1 … 122 (used for fusion products; 119–122 have the temporary IUPAC names Ununennium, Unbinilium, Unbiunium and Unbibium). |
@@ -462,5 +462,7 @@ Some parts stay simplified game models:
 - the fusion window, 3.5–9.5 MeV/u for every pair (real Coulomb barriers depend on the pair; superheavy
   experiments use about 4.8–5.7 MeV/u, because a hotter nucleus splits apart);
 - the weights `w` of the outcomes, which are chosen for the game, not measured cross sections;
+- how many shower particles a collision makes and how the energy is shared among them (energy, momentum,
+  charge and baryon number add up exactly, but the energy spectra are not measured ones);
 - the top speeds: 1 − 10⁻¹³ c cannot be reached in a real 4 km ring (electrons would lose about 54 TeV
   per turn to synchrotron light, and protons would need 2,500-tesla magnets).

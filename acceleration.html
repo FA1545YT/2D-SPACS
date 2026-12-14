@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="d639c21660a2">
+<meta name="spacs-build" content="35d22ef60cfe">
 <!-- BEGIN SHARED: head -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -52,36 +52,36 @@
 <!-- END SHARED: head -->
 <title>Acceleration Mode — 2D SPACS</title>
 <link rel="stylesheet" href="css/base.css?v=be284072f3">
-<link rel="stylesheet" href="css/simulator.css?v=34294669f4">
+<link rel="stylesheet" href="css/simulator.css?v=573a5d7043">
 <!-- Data files (data/*.json), fetched while the page loads; the simulator starts once all have arrived (js/sim/data.js) -->
 <link rel="preload" as="fetch" crossorigin href="data/particles.json?v=4cfe195434" data-spacs-data="particles">
-<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=89636e7ec4" data-spacs-data="materials">
+<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=87b3b3ad9d" data-spacs-data="materials">
 <link rel="preload" as="fetch" crossorigin href="data/emissions.json?v=7fdb646e1b" data-spacs-data="emissions">
-<link rel="preload" as="fetch" crossorigin href="data/elements.json?v=8825064d7c" data-spacs-data="elements">
-<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=62eef99542" data-spacs-data="discoveries">
+<link rel="preload" as="fetch" crossorigin href="data/elements.json?v=a02399b529" data-spacs-data="elements">
+<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=b87615775f" data-spacs-data="discoveries">
 <!-- The help texts behind every "?", fetched when the first one is pressed (js/sim/help.js) -->
-<meta name="spacs-glossary" content="data/glossary.json?v=992e4ede5d">
+<meta name="spacs-glossary" content="data/glossary.json?v=34a923f117">
 <script src="js/shared/platform.js?v=55632216cd" defer></script>
 <script src="js/shared/settings.js?v=5b085949c3" defer></script>
 <script src="js/shared/navigation.js?v=55065a36c3" defer></script>
 <script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
 <script src="js/sim/data.js?v=b2846351fc" defer></script>
-<script src="js/sim/core.js?v=1f147fe91a" defer></script>
+<script src="js/sim/core.js?v=16d89bae3d" defer></script>
 <script src="js/sim/state.js?v=3d172bf580" defer></script>
-<script src="js/sim/telemetry.js?v=c89cf0fffa" defer></script>
+<script src="js/sim/telemetry.js?v=05937fc4f4" defer></script>
 <script src="js/sim/help.js?v=cabaa0fe38" defer></script>
 <script src="js/sim/discoveries.js?v=28806dca90" defer></script>
 <script src="js/sim/audio.js?v=4c691cf1da" defer></script>
 <script src="js/sim/physics.js?v=e4c5f49afa" defer></script>
-<script src="js/sim/render.js?v=6618469fb8" defer></script>
-<script src="js/sim/readouts.js?v=0dc224a024" defer></script>
-<script src="js/sim/charts.js?v=98f83b5324" defer></script>
-<script src="js/sim/export.js?v=754a7a47af" defer></script>
+<script src="js/sim/render.js?v=ca8e880bb8" defer></script>
+<script src="js/sim/readouts.js?v=75afe27046" defer></script>
+<script src="js/sim/charts.js?v=fd3aa6cfaa" defer></script>
+<script src="js/sim/export.js?v=b334e3e60d" defer></script>
 <script src="js/sim/quality.js?v=9f10394415" defer></script>
 <script src="js/sim/controls.js?v=deae68fc8e" defer></script>
-<script src="js/acceleration/beam.js?v=07b8debb07" defer></script>
-<script src="js/acceleration/draw.js?v=63a2dee5fd" defer></script>
-<script src="js/acceleration/mode.js?v=9c0b6b6e53" defer></script>
+<script src="js/acceleration/beam.js?v=f20d34f2d8" defer></script>
+<script src="js/acceleration/draw.js?v=75cbfaacdf" defer></script>
+<script src="js/acceleration/mode.js?v=786f5593f4" defer></script>
 <script src="js/sim/main.js?v=45fe50d425" defer></script>
 </head>
 <body data-page="acceleration" data-mode="acceleration">
@@ -97,8 +97,8 @@
       <div class="brand-sub" title="R = 4,000 m | C = 25.13 km">R = 4,000 m | C = 25.13 km</div>
     </div>
     <div class="mode-tabs" role="group" aria-label="Simulator mode">
-      <button id="tabAccel" class="tab-btn" type="button" data-mode="acceleration">⚡ Acceleration Mode</button>
-      <button id="tabCollide" class="tab-btn" type="button" data-mode="colliding">💥 Colliding Mode</button>
+      <button id="tabAccel" class="tab-btn" type="button" data-mode="acceleration">⚡ Acceleration<span class="tab-word"> Mode</span></button>
+      <button id="tabCollide" class="tab-btn" type="button" data-mode="colliding">💥 Colliding<span class="tab-word"> Mode</span></button>
     </div>
     <div class="playback-group">
       <button id="btnStart" class="btn primary" type="button">▶ Start</button>
@@ -204,22 +204,22 @@
           <button class="pill v-pill" data-beta="0.50" type="button">0.50c</button>
           <button class="pill v-pill" data-beta="0.99" type="button">0.99c</button>
           <button class="pill v-pill" data-beta="0.9999" type="button">0.9999c</button>
-          <button class="pill v-pill" data-delta="1e-8" type="button">1-10⁻⁸c</button>
-          <button class="pill v-pill" data-delta="1e-13" type="button">1-10⁻¹³c</button>
+          <button class="pill v-pill" data-delta="1e-8" type="button">1 − 10⁻⁸ c</button>
+          <button class="pill v-pill" data-delta="1e-13" type="button">1 − 10⁻¹³ c</button>
         </div>
       </div>
 <!-- END SHARED: goal-speed -->
     </aside>
 
 <!-- BEGIN SHARED: viewport-a -->
-    <!-- VIEWPORT A: 4 KM SYNCHROTRON RING -->
+    <!-- VIEWPORT A: SYNCHROTRON RING (RADIUS 4 KM) -->
     <section class="viewport-panel vp-a">
       <div class="vp-header">
-        <span class="vp-title">VIEWPORT A — 4 km Synchrotron Ring (C = 25.13 km)</span>
+        <span class="vp-title">VIEWPORT A — R = 4 km Synchrotron Ring (C = 25.13 km)</span>
         <span id="badgeVpA" class="vp-badge">Dipole Field = 0.000 T</span>
       </div>
       <div class="canvas-wrap" id="wrapCanvasA">
-        <canvas id="canvasA" role="img" aria-label="Viewport A: the 4 km synchrotron ring with the circulating beam"></canvas>
+        <canvas id="canvasA" role="img" aria-label="Viewport A: the synchrotron ring (radius 4 km) with the circulating beam"></canvas>
       </div>
     </section>
 <!-- END SHARED: viewport-a -->
@@ -276,7 +276,7 @@
     <div class="tele-card">
       <div class="tele-hdr-row">
         <span id="teleCard3Lbl" class="tele-lbl">3. Synchrotron Radiation</span>
-        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy / Sync Power × Time Diagram" aria-label="Open Energy / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy × Time Diagram" aria-label="Open Energy × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div id="teleCard3Main" class="tele-main">0.00 W</div>
       <div class="tele-sub">
@@ -296,7 +296,7 @@
       </div>
       <div class="tele-sub" style="font-size:10px;color:var(--muted);">
         <span>300 K (#0a1652)</span>
-        <span id="teleThermalState">Cryogenic Equilibrium</span>
+        <span id="teleThermalState">Ambient</span>
         <span>Peak (#ff2010)</span>
       </div>
     </div>
@@ -434,7 +434,7 @@
       </button>
       <button id="btnDownloadCSV" class="export-opt-btn" type="button">
         <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#34d399;">📄 Download Data (CSV)</span>
-        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_or_power, rad_uSv_h, key_event).</span>
+        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_K, sync_power_W, rad_uSv_h, key_event).</span>
       </button>
     </div>
   </div>

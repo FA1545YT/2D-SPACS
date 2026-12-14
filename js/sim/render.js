@@ -292,7 +292,7 @@ function drawViewportA(tel) {
   ctxA.textAlign = "center";
   ctxA.fillText("R = 4,000 m | C = 25,132.74 m", cx, cy - 8);
   ctxA.fillStyle = "#38bdf8";
-  ctxA.fillText(`Sync Band: ${photonCol.band} (εc = ${tel.eps_c_eV >= 1e3 ? (tel.eps_c_eV/1e3).toFixed(2)+' keV' : tel.eps_c_eV.toFixed(2)+' eV'})`, cx, cy + 10);
+  ctxA.fillText(`Sync Band: ${photonCol.band} (εc = ${formatPhotonEnergyEV(tel.eps_c_eV)})`, cx, cy + 10);
 
   ctxA.restore();
 }

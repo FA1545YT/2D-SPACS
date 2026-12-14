@@ -1,39 +1,42 @@
 [
   {
     "id": "lhc_higgs",
-    "label": "🏆 LHC Higgs Hunt (p⁺ + p⁺)",
-    "tag": "1−10⁻¹³c • H⁰ / t",
+    "label": "🏆 LHC Higgs Hunt (p⁺\u00a0+\u00a0p⁺)",
+    "tag": "6.8 TeV • H⁰ / t",
     "geometry": "HEAD_ON",
     "a": "proton",
     "b": "proton",
-    "speed": { "delta": 1e-13 }
+    "speed": { "delta": 9.52e-9 },
+    "note": "6.8 TeV per beam (√s = 13.6 TeV), the LHC's energy in 2022–2026"
   },
   {
     "id": "lep_boson",
-    "label": "⚡ LEP Boson Factory (e⁻ + e⁺)",
-    "tag": "1−10⁻¹³c • Z⁰ / W±",
+    "label": "⚡ LEP Boson Factory (e⁻\u00a0+\u00a0e⁺)",
+    "tag": "104.5 GeV • Z⁰ / W±",
     "geometry": "HEAD_ON",
     "a": "electron",
     "b": "positron",
-    "speed": { "delta": 1e-13 }
+    "speed": { "delta": 1.196e-11 },
+    "note": "104.5 GeV per beam (√s = 209 GeV), the highest energy LEP reached (2000)"
   },
   {
     "id": "rhic_qgp",
-    "label": "🔥 Quark-Gluon Plasma (Au⁷⁹⁺ + Au⁷⁹⁺)",
-    "tag": "0.9999c • QGP",
+    "label": "🔥 Quark-Gluon Plasma (¹⁹⁷Au\u00a0+\u00a0¹⁹⁷Au)",
+    "tag": "100 GeV/u • QGP",
     "geometry": "HEAD_ON",
     "a": "au197_ion",
     "b": "au197_ion",
-    "speed": { "beta": 0.9999 }
+    "speed": { "delta": 4.336e-5 },
+    "note": "100 GeV per nucleon (√s_NN = 200 GeV), RHIC's top gold–gold energy"
   },
   {
     "id": "superheavy_og",
-    "label": "⚗️ Superheavy Fusion (Ca⁴⁸ + Cf²⁴⁹ → Og)",
-    "tag": "0.11c FT • Z=118",
+    "label": "⚗️ Superheavy Fusion (⁴⁸Ca\u00a0+\u00a0²⁴⁹Cf\u00a0→\u00a0Og)",
+    "tag": "0.105c FT • Z=118",
     "geometry": "FIXED_TARGET",
     "a": "ca48_ion",
     "b": "cf249_ion",
-    "speed": { "beta": 0.11 },
-    "note": "0.11c (~5.7 MeV/u, inside the Coulomb-barrier fusion window), fired at a stationary target"
+    "speed": { "beta": 0.105 },
+    "note": "0.105c (about 5.2 MeV/u, a 248 MeV beam, as used at Dubna), fired at a stationary target"
   }
 ]

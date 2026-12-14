@@ -107,22 +107,30 @@ function syncAccelControls() {
 function updateAccelPropertiesCard() {
   let sp = getActiveAccelSpecies();
   document.getElementById("lblPropCardTitle").textContent = "2. Injected Species Properties";
-  document.getElementById("propSym").textContent = `${sp.symbol} (${sp.name})`;
+  // After a spallation: what the beam has become, and what it was (¹⁹⁷Au (Gold), from ²⁰⁰Hg³⁰⁺)
+  const symName = sp.symbol.endsWith(")") ? `${sp.symbol} — ${sp.name}` : `${sp.symbol} (${sp.name})`;
+  document.getElementById("propSym").textContent = state.nuclearBroken && state.transmutationInfo
+    ? `${accelLiveSymbol(sp)}, from ${sp.symbol}`
+    : symName;
   const mMeV = speciesMassMeV(sp);
   document.getElementById("propMass").textContent = mMeV >= 1e4 ? `${sp.mass_u.toExponential(3)} u` : `${mMeV.toFixed(3)} MeV`;
-  const qMaxStr = sp.max_charge_e ? ` (max +${sp.max_charge_e}e)` : "";
+  const qMax = state.subMode === "material_sphere" ? accelMaxChargeE(sp) : sp.max_charge_e;
+  const qMaxStr = qMax ? ` (max +${qMax}e)` : "";
   document.getElementById("propCharge").textContent = `${state.dynamicChargeE} e${qMaxStr}`;
   const radStr = sp.radius_m < 1e-12 ? `${(sp.radius_m * 1e15).toFixed(2)} fm` : `${(sp.radius_m * 1e10).toFixed(2)} Å`;
-  const thStr = sp.T_break ? ` | Limit ${sp.T_break} K` : "";
+  // A limit to 0.1 K with thousands separators (857.5 K, 700,000 K)
+  const thStr = sp.T_break ? ` | Limit ${INT_FMT.format(Math.round(sp.T_break * 10) / 10)} K` : "";
   document.getElementById("propRadius").textContent = radStr + thStr;
 }
 
 // Telemetry card 3: synchrotron radiation
 function updateAccelCard3(tel) {
+  // A particle beam's power and loss per turn are for the whole bunch (N particles radiating together)
+  const bunch = state.subMode === "particle_beam" ? " (whole bunch)" : "";
   setText(byId("teleCard3Lbl"), "3. Synchrotron Radiation");
-  setText(byId("teleCard3Main"), formatSI(tel.P_total_W, "W"));
-  setText(byId("teleCard3Sub1"), formatSI(tel.U0_total_eV, "eV/turn"));
-  setText(byId("teleCard3Sub2"), `Critical Photon = ${formatSI(tel.eps_c_eV, "eV")}`);
+  setText(byId("teleCard3Main"), formatSI(tel.P_total_W, "W") + bunch);
+  setText(byId("teleCard3Sub1"), formatSI(tel.U0_total_eV, "eV/turn") + bunch);
+  setText(byId("teleCard3Sub2"), `Critical Photon = ${formatPhotonEnergyEV(tel.eps_c_eV)}`);
 }
 
 // Status line messages of this mode (after the shared "paused" ones)
@@ -130,7 +138,9 @@ function accelTickerHtml(tel) {
   if (state.nuclearBroken && state.transmutationInfo) {
     const stNum = state.transmutationInfo.stage || 1;
     const colHdr = state.transmutationInfo.isGold ? "#fde047" : "#38bdf8";
-    return `<strong style="color:${colHdr};">Cascading Spallation (Stage ${stNum}/4):</strong> <span style="color:#fde047;font-weight:700;">${state.transmutationInfo.pillText}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 1)}</span> (<span style="color:#fb7185;font-weight:700;">T = ${fmtInt(tel.tempK)} K</span>).`;
+    // The pill's text without its "Stage N:" (the header already says which stage)
+    const eqText = state.transmutationInfo.pillText.replace(/^Stage \d+( Breakdown)?:\s*/, "");
+    return `<strong style="color:${colHdr};">Cascading Spallation (Stage ${stNum}/4):</strong> <span style="color:#fde047;font-weight:700;">${eqText}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 1)}</span> (<span style="color:#fb7185;font-weight:700;">T = ${fmtInt(tel.tempK)} K</span>).`;
   }
   if (state.subMode === "material_sphere" && state.fragmented) {
     return `<strong style="color:#fb7185;">Material Breakup:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> exceeded its structural or thermal limit (<span style="color:#fb7185;font-weight:700;">T = ${fmtInt(tel.tempK)} K</span>, <span style="color:#fbbf24;">strain = ${(tel.tidalStrain * 100).toFixed(0)}%</span>) and shattered into a confined plasma oval.`;
@@ -139,7 +149,7 @@ function accelTickerHtml(tel) {
     return `<strong style="color:#fb7185;">Dipole Magnet Limit Reached (16.0 T):</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> magnetic rigidity is clamped at <span style="color:#fbbf24;font-weight:700;">β = ${tel.kin.beta.toFixed(5)} c</span>.`;
   }
   if (state.subMode === "particle_beam") {
-    return `<strong style="color:#34d399;">Beam Focused:</strong> Magnetic focusing and radiation cooling squeeze <span style="color:#38bdf8;font-weight:700;">${state.particleN}× ${tel.sp.symbol}</span> into a tight single-file line (<span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 2)}</span>, <span style="color:#fb7185;">T = ${fmtTempK(tel.tempK)} K</span>).`;
+    return `<strong style="color:#34d399;">Beam Focused:</strong> Magnetic focusing squeezes <span style="color:#38bdf8;font-weight:700;">${state.particleN}× ${tel.sp.symbol}</span> into a tight single-file line (<span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 2)}</span>, <span style="color:#fb7185;">T = ${fmtTempK(tel.tempK)} K</span>).`;
   }
   return "";
 }

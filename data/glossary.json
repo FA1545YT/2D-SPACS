@@ -82,7 +82,7 @@
     "cat": "Detector Ring",
     "color": "#fb7185",
     "title": "Center Fireball — Primary Collision Vertex",
-    "body": "The heart of the collision inside the <strong style='color:#38bdf8;'>2.9 cm vacuum beam pipe</strong> where counter-rotating beams smash together. Kinetic energy (<strong style='color:#fbbf24;'>√s</strong>) converts into a superheated fireball (<strong style='color:#fb7185;'>up to 10¹³ Kelvin</strong>) that spawns new particles, quarks, and heavy bosons."
+    "body": "The heart of the collision inside the <strong style='color:#38bdf8;'>2.9 cm vacuum beam pipe</strong> where counter-rotating beams smash together. The collision energy (<strong style='color:#fbbf24;'>√s</strong>) converts into a superheated fireball (<strong style='color:#fb7185;'>up to 10¹³ Kelvin</strong>) that spawns new particles, quarks, and heavy bosons."
   },
   "det_tracker": {
     "cat": "Detector Ring",
@@ -100,7 +100,7 @@
     "cat": "Detector Ring",
     "color": "#fb923c",
     "title": "Ring 3 — Hadron Calorimeter (HCAL) & Solenoid Coil",
-    "body": "Alternating layers of dense brass absorber plates and plastic scintillators (radius <strong style='color:#fb923c;'>1.77–2.95 m</strong>) that stop quark-based hadrons like <strong style='color:#38bdf8;'>protons (p⁺)</strong>, <strong style='color:#34d399;'>neutrons (n⁰)</strong>, <strong style='color:#f472b6;'>pions (π±)</strong>, and <strong style='color:#38bdf8;'>kaons (K±)</strong>. Surrounded by the <strong style='color:#94a3b8;'>3.80 m superconducting solenoid coil</strong>."
+    "body": "Alternating layers of dense brass absorber plates and plastic scintillators (radius <strong style='color:#fb923c;'>1.77–2.95 m</strong>) that stop quark-based hadrons like <strong style='color:#38bdf8;'>protons (p⁺)</strong>, <strong style='color:#34d399;'>neutrons (n⁰)</strong>, <strong style='color:#f472b6;'>pions (π±)</strong>, and <strong style='color:#38bdf8;'>kaons (K±)</strong>. Surrounded by the <strong style='color:#94a3b8;'>3.8 T superconducting solenoid coil (radius 2.95–3.80 m, a 6 m wide bore)</strong>."
   },
   "det_muon": {
     "cat": "Detector Ring",
@@ -160,7 +160,7 @@
     "cat": "Charged Track (+q)",
     "color": "#38bdf8",
     "title": "π⁺ — Positive Pion",
-    "body": "The lightest quark-antiquark meson (<strong style='color:#fbbf24;'>up + anti-down, 139.6 MeV</strong>, <strong style='color:#38bdf8;'>charge +1e</strong>). It follows a <strong style='color:#38bdf8;'>sky-blue curved path</strong> in the <strong style='color:#38bdf8;'>Inner Tracker</strong> and triggers a strong shower in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
+    "body": "The lightest charged meson (<strong style='color:#fbbf24;'>up + anti-down, 139.6 MeV</strong>, <strong style='color:#38bdf8;'>charge +1e</strong>). It follows a <strong style='color:#38bdf8;'>sky-blue curved path</strong> in the <strong style='color:#38bdf8;'>Inner Tracker</strong> and triggers a strong shower in the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
   },
   "pi_minus": {
     "cat": "Charged Track (−q)",
@@ -207,7 +207,7 @@
   "antiproton": {
     "cat": "Charged Track (−q)",
     "color": "#f472b6",
-    "title": "p̄⁻ — Antiproton",
+    "title": "p̄ — Antiproton",
     "body": "The <strong style='color:#f472b6;'>negatively charged (q = −1e)</strong> antimatter twin of the proton (<strong style='color:#fbbf24;'>938.3 MeV</strong>). It traces a <strong style='color:#f472b6;'>rose-pink curve</strong> in the tracker and annihilates inside the <strong style='color:#fb923c;'>Hadron Calorimeter (HCAL)</strong>."
   },
   "neutron": {
@@ -244,13 +244,13 @@
     "cat": "Higgs / Heavy Boson",
     "color": "#fde047",
     "title": "W⁺ — Positive W Boson",
-    "body": "A massive <strong style='color:#fde047;'>electroweak gauge boson (mass 80,369 MeV, ~86× a proton, q = +1e)</strong> that carries the weak nuclear force. It decays instantaneously (<strong style='color:#fbbf24;'>3×10⁻²⁵ s</strong>) at the vertex into energetic <strong style='color:#38bdf8;'>leptons (e⁺/μ⁺ + ν)</strong> or <strong style='color:#fb923c;'>hadron jets</strong>."
+    "body": "A massive <strong style='color:#fde047;'>electroweak gauge boson (mass 80,362 MeV, ~86× a proton, q = +1e)</strong> that carries the weak nuclear force. It decays instantaneously (<strong style='color:#fbbf24;'>3×10⁻²⁵ s</strong>) at the vertex into energetic <strong style='color:#38bdf8;'>leptons (e⁺/μ⁺/τ⁺ + ν, about 1 in 3)</strong> or <strong style='color:#fb923c;'>hadron jets (about 2 in 3)</strong>."
   },
   "W_minus": {
     "cat": "Higgs / Heavy Boson",
     "color": "#fde047",
     "title": "W⁻ — Negative W Boson",
-    "body": "The <strong style='color:#fde047;'>negatively charged weak gauge boson (mass 80,369 MeV, q = −1e)</strong>. Like the W⁺, it decays instantaneously at the collision vertex into high-energy <strong style='color:#f472b6;'>leptons (e⁻/μ⁻ + ν)</strong> or <strong style='color:#fb923c;'>quark jets</strong>."
+    "body": "The <strong style='color:#fde047;'>negatively charged weak gauge boson (mass 80,362 MeV, q = −1e)</strong>. Like the W⁺, it decays instantaneously at the collision vertex into high-energy <strong style='color:#f472b6;'>leptons (e⁻/μ⁻/τ⁻ + ν)</strong> or <strong style='color:#fb923c;'>quark jets</strong>."
   },
   "Z_zero": {
     "cat": "Higgs / Heavy Boson",
@@ -262,19 +262,19 @@
     "cat": "Higgs / Heavy Boson",
     "color": "#fde047",
     "title": "H⁰ — Higgs Boson",
-    "body": "The quantum excitation of the <strong style='color:#fde047;'>Higgs field</strong> that gives fundamental particles mass (<strong style='color:#fde047;'>125,200 MeV, ~133× a proton, q = 0</strong>). Discovered at CERN in 2012, it decays promptly at the vertex into <strong style='color:#fb923c;'>heavy quark jets</strong>, <strong style='color:#fde047;'>W/Z bosons</strong>, <strong style='color:#f472b6;'>τ⁺τ⁻</strong>, or <strong style='color:#34d399;'>γ + γ photon pairs</strong>."
+    "body": "The quantum excitation of the <strong style='color:#fde047;'>Higgs field</strong> that gives fundamental particles mass (<strong style='color:#fde047;'>125,130 MeV, ~133× a proton, q = 0</strong>). Discovered at CERN in 2012, it decays promptly at the vertex into <strong style='color:#fb923c;'>heavy quark jets</strong>, <strong style='color:#fde047;'>W/Z bosons</strong>, <strong style='color:#f472b6;'>τ⁺τ⁻</strong>, or <strong style='color:#34d399;'>γ + γ photon pairs</strong>."
   },
   "top_quark": {
     "cat": "Top Quark / Plasma",
     "color": "#fde047",
     "title": "t — Top Quark",
-    "body": "The <strong style='color:#fde047;'>heaviest elementary particle in the Standard Model (172,570 MeV, nearly as heavy as a Gold atom, q = +2/3e)</strong>! It decays in <strong style='color:#fbbf24;'>4.6×10⁻²⁵ s</strong> before hadronizing into a <strong style='color:#fde047;'>W⁺ boson</strong> and a <strong style='color:#fb923c;'>b-quark hadron jet</strong>."
+    "body": "The <strong style='color:#fde047;'>heaviest elementary particle in the Standard Model (172,600 MeV, nearly as heavy as a Gold atom, q = +2/3e)</strong>! It decays in <strong style='color:#fbbf24;'>4.6×10⁻²⁵ s</strong> before hadronizing into a <strong style='color:#fde047;'>W⁺ boson</strong> and a <strong style='color:#fb923c;'>b-quark hadron jet</strong>."
   },
   "antitop_quark": {
     "cat": "Top Quark / Plasma",
     "color": "#fde047",
     "title": "t̄ — Antitop Quark",
-    "body": "The antimatter partner of the top quark (<strong style='color:#fde047;'>mass 172,570 MeV, q = −2/3e</strong>), decaying instantaneously at the collision point into a <strong style='color:#fde047;'>W⁻ boson</strong> and an <strong style='color:#fb923c;'>antibottom-quark jet</strong>."
+    "body": "The antimatter partner of the top quark (<strong style='color:#fde047;'>mass 172,600 MeV, q = −2/3e</strong>), decaying instantaneously at the collision point into a <strong style='color:#fde047;'>W⁻ boson</strong> and an <strong style='color:#fb923c;'>antibottom-quark jet</strong>."
   },
   "qgp_fireball": {
     "cat": "Top Quark / Plasma",
@@ -308,8 +308,8 @@
       "Protons and neutrons inside an atomic nucleus are bound by the <strong style='color:#34d399;'>strong nuclear force (~7–8 MeV/nucleon)</strong>. As the Lorentz factor (<strong style='color:#fbbf24;'>γ</strong>) climbs across ultra-relativistic regimes, high-energy residual-gas impacts and synchrotron gamma photons drive a <strong style='color:#fde047;'>4-stage cascading nuclear breakdown</strong> inside the comoving RF bucket:",
       "",
       "• <strong style='color:#fde047;'>Stage 1 — Initial Proton Knockout (γ ≥ 15, ~0.9978c)</strong>: Strips 1 proton and 1–2 neutrons (<strong style='color:#fde047;'>²⁰⁰Hg → ¹⁹⁷Au Gold + p⁺ + 2n</strong>, or shatters <strong style='color:#38bdf8;'>⁴He → 2p⁺ + 2n</strong>).",
-      "• <strong style='color:#e2e8f0;'>Stage 2 — Deep Spallation (γ ≥ 150, ~0.99998c)</strong>: Strips alpha clusters and protons from heavy nuclei (<strong style='color:#e2e8f0;'>¹⁹⁷Au → ¹⁸⁹Ir Iridium / ¹⁹²Pt Platinum + α + p⁺ + 3n</strong>), shifting the core to silver-platinum.",
-      "• <strong style='color:#fb923c;'>Stage 3 — Nuclear Multi-Fragmentation (γ ≥ 5,000, ~1−2×10⁻⁸c)</strong>: Shatters heavy cores into medium-mass sub-clusters (<strong style='color:#fb923c;'>⁵⁶Fe Iron + ⁴He α clusters + p⁺ + n</strong>) swirling inside the stretched magnetic oval.",
+      "• <strong style='color:#e2e8f0;'>Stage 2 — Deep Spallation (γ ≥ 150, ~0.99998c)</strong>: Knocks out an alpha particle, and from the heaviest nuclei many neutrons and protons too (<strong style='color:#e2e8f0;'>¹⁹⁷Au → ¹⁸⁹Ir Iridium + α + 4n</strong>), shifting heavy cores to the platinum-group metal iridium.",
+      "• <strong style='color:#fb923c;'>Stage 3 — Nuclear Multi-Fragmentation (γ ≥ 5,000, ~1−2×10⁻⁸c)</strong>: Shatters heavy cores into an iron core and α clusters (<strong style='color:#fb923c;'>⁵⁶Fe Iron + ⁴He α clusters + p⁺ + n</strong>; lighter nuclei break into α clusters and free nucleons) swirling inside the stretched magnetic oval.",
       "• <strong style='color:#38bdf8;'>Stage 4 — Complete Disintegration (γ ≥ 500,000, ~1−2×10⁻¹²c)</strong>: Overcomes all remaining nuclear binding energy, dissolving the nucleus into a pure <strong style='color:#38bdf8;'>free proton (p⁺)</strong> and <strong style='color:#34d399;'>neutron (n⁰)</strong> plasma (<strong style='color:#38bdf8;'>Z× p⁺</strong> + <strong style='color:#34d399;'>(A−Z)× n</strong>)."
     ]
   },
@@ -318,35 +318,43 @@
     "color": "#fde047",
     "title": "Coulomb-Barrier Heavy-Ion Nuclear Fusion",
     "body": [
-      "To fuse two positively charged nuclei into a new heavier element (<strong style='color:#fde047;'>Z_new = Z₁ + Z₂</strong>), the collision energy must hit the narrow <strong style='color:#fbbf24;'>Coulomb-Barrier Fusion Window (3.5–9.5 MeV/u, ~0.11c)</strong>:",
+      "To fuse two positively charged nuclei into a new heavier element (<strong style='color:#fde047;'>Z_new = Z₁ + Z₂</strong>), the collision energy must hit the narrow <strong style='color:#fbbf24;'>Coulomb-Barrier Fusion Window (3.5–9.5 MeV/u)</strong>:",
       "",
       "• <strong style='color:#38bdf8;'>Too Slow (&lt; 3.5 MeV/u)</strong>: Electrostatic repulsion pushes the two nuclei apart before they touch.",
-      "• <strong style='color:#fde047;'>Goldilocks Fusion Window (~0.09c–0.15c Fixed-Target / ~0.045c–0.075c Head-On)</strong>: The nuclei overcome the Coulomb barrier and merge into an excited <strong style='color:#fde047;'>compound nucleus</strong>, cooling down by evaporating <strong style='color:#34d399;'>1–3 neutrons (n⁰)</strong> and <strong style='color:#fde047;'>gamma rays (γ)</strong>.",
-      "• <strong style='color:#fb7185;'>Too Fast (&gt; 0.25c)</strong>: Violent relativistic collisions shatter both nuclei into spallation fragments instead of fusing them!"
+      "• <strong style='color:#fde047;'>Goldilocks Fusion Window (~0.087c–0.14c Fixed-Target / ~0.043c–0.071c Head-On)</strong>: The nuclei overcome the Coulomb barrier and merge into an excited <strong style='color:#fde047;'>compound nucleus</strong>, cooling down by evaporating <strong style='color:#34d399;'>up to 3 neutrons (n⁰)</strong> and <strong style='color:#fde047;'>gamma rays (γ)</strong>.",
+      "• <strong style='color:#fb7185;'>Too Fast (&gt; 9.5 MeV/u, above ~0.14c Fixed-Target)</strong>: The nuclei hit too hard and shatter into fragments instead of fusing.",
+      "",
+      "Real superheavy-element experiments work in a much narrower band just above the barrier, about <strong style='color:#fbbf24;'>4.8–5.7 MeV/u</strong> (<strong style='color:#38bdf8;'>⁴⁸Ca</strong> beams at about 5 MeV/u): a hotter compound nucleus almost always splits in two (fission) before it can cool down."
     ]
   },
   "disc_Au79": {
     "cat": "Element Discovery (Z=79)",
     "color": "#fde047",
     "title": "¹⁹⁷Au — Gold-197 Transmutation (Z = 79)",
-    "body": "Historic nuclear chrysopoeia! You synthesized <strong style='color:#fde047;'>Gold (Z = 79)</strong> either by accelerating <strong style='color:#94a3b8;'>Mercury-200 (²⁰⁰Hg, Z = 80)</strong> past the relativistic proton-knockout threshold (<strong style='color:#fde047;'>²⁰⁰Hg → ¹⁹⁷Au + p⁺ + 2n</strong>) in Acceleration Mode, or by fusing lighter nuclei to <strong style='color:#fde047;'>Z₁ + Z₂ = 79</strong> in the Coulomb-barrier window."
+    "body": [
+      "Historic nuclear chrysopoeia! You synthesized <strong style='color:#fde047;'>Gold (Z = 79)</strong> either by accelerating <strong style='color:#94a3b8;'>Mercury-200 (²⁰⁰Hg, Z = 80)</strong> past the relativistic proton-knockout threshold (<strong style='color:#fde047;'>²⁰⁰Hg → ¹⁹⁷Au + p⁺ + 2n</strong>) in Acceleration Mode, or by fusing lighter nuclei to <strong style='color:#fde047;'>Z₁ + Z₂ = 79</strong> in the Coulomb-barrier window.",
+      "",
+      "Real accelerators have done it too. In 1980 Glenn Seaborg's team at Berkeley's Bevalac turned <strong style='color:#fbbf24;'>bismuth-209</strong> (not lead, as is often said) into gold. In 2025 CERN's <strong style='color:#38bdf8;'>ALICE</strong> experiment reported that lead nuclei grazing past each other at the LHC can lose <strong style='color:#fde047;'>3 protons</strong> and become gold: about <strong style='color:#fde047;'>86 billion gold nuclei</strong> (only <strong style='color:#fde047;'>29 picograms</strong>) in 2015–2018, each smashing into the beam pipe almost at once."
+    ]
   },
   "disc_Fl114": {
     "cat": "Superheavy Element (Z=114)",
     "color": "#fde047",
     "title": "Fl — Flerovium (Element 114, Island of Stability)",
-    "body": "A synthetic superheavy element (<strong style='color:#fde047;'>Z = 114</strong>) near the predicted nuclear <strong style='color:#38bdf8;'>Island of Stability</strong>. Produced via warm heavy-ion fusion in the <strong style='color:#fbbf24;'>3.5–9.5 MeV/u (~0.11c)</strong> Coulomb-barrier window (for example, <strong style='color:#38bdf8;'>⁴⁸Ca + ²⁴²Pu</strong> or <strong style='color:#38bdf8;'>²⁸Si + ¹⁸⁴W / ⁴⁰Ar + ²⁰⁸Pb</strong> combinations)."
+    "body": "A synthetic superheavy element (<strong style='color:#fde047;'>Z = 114</strong>) near the predicted nuclear <strong style='color:#38bdf8;'>Island of Stability</strong>. First made at Dubna (JINR, with LLNL) in 1998–99 by “hot fusion” of a calcium-48 beam with a plutonium-244 target (<strong style='color:#fde047;'>⁴⁸Ca + ²⁴⁴Pu → ²⁸⁹Fl + 3n</strong>, at about <strong style='color:#fbbf24;'>5 MeV/u</strong>) and named in 2012. In the simulator, fuse any pair with <strong style='color:#fde047;'>Z₁ + Z₂ = 114</strong> in the <strong style='color:#fbbf24;'>3.5–9.5 MeV/u</strong> window, for example <strong style='color:#38bdf8;'>⁸⁴Kr + ¹⁹⁵Pt</strong> or <strong style='color:#38bdf8;'>³²S + ²⁴⁹Cf</strong>."
   },
   "disc_Og118": {
     "cat": "Superheavy Element (Z=118)",
     "color": "#fde047",
     "title": "²⁹⁴Og — Oganesson (Element 118, Heaviest Element)",
     "body": [
-      "The heaviest element on the Periodic Table (<strong style='color:#fde047;'>Z = 118, Noble Gas group</strong>), synthesized by firing a <strong style='color:#38bdf8;'>Calcium-48 (Z = 20)</strong> beam into a <strong style='color:#fb923c;'>Californium-249 (Z = 98)</strong> target at <strong style='color:#fbbf24;'>~0.11c (5.7 MeV/u)</strong>:",
+      "The heaviest element on the Periodic Table (<strong style='color:#fde047;'>Z = 118, Noble Gas group</strong>), synthesized by firing a <strong style='color:#38bdf8;'>Calcium-48 (Z = 20)</strong> beam into a <strong style='color:#fb923c;'>Californium-249 (Z = 98)</strong> target at <strong style='color:#fbbf24;'>about 0.105c (5.1–5.2 MeV/u, a 245–251 MeV beam)</strong>:",
       "",
       "<strong style='color:#fde047;'>⁴⁸Ca + ²⁴⁹Cf → ²⁹⁴Og + 3n⁰</strong>",
       "",
-      "Note: If you accelerate above <strong style='color:#fb7185;'>0.25c</strong>, the nuclei carry too much angular momentum and excitation energy and shatter into multifragmentation debris rather than fusing!"
+      "Made at Dubna (JINR, with LLNL) in 2002 and 2005, published in 2006 and named in 2016. Only a handful of atoms have ever been made; <strong style='color:#fde047;'>²⁹⁴Og</strong> lives for less than a millisecond (about <strong style='color:#fbbf24;'>0.7 ms</strong>) before it alpha-decays.",
+      "",
+      "Note: Above the window (<strong style='color:#fb7185;'>more than 9.5 MeV/u, about 0.14c here</strong>) the nuclei hit too hard and shatter into fragments instead of fusing. Real experiments stay just above the barrier, because a hotter compound nucleus splits apart (fission) before it can cool."
     ]
   },
   "rad_dosimeter": {
@@ -356,9 +364,13 @@
     "body": [
       "Monitors the equivalent ionizing radiation dose rate (<strong style='color:#34d399;'>µSv/h → mSv/h → Sv/h</strong>) outside the synchrotron vacuum chamber:",
       "",
-      "• <strong style='color:#34d399;'>NOMINAL (&lt; 1 mSv/h)</strong>: Natural ambient background (<strong style='color:#34d399;'>0.12 µSv/h</strong>) plus low-energy infrared/visible synchrotron emission.",
-      "• <strong style='color:#fbbf24;'>ELEVATED (1 – 50 mSv/h)</strong>: Relativistic <strong style='color:#fbbf24;'>X-ray synchrotron flux (~γ⁴)</strong> and beam-gas bremsstrahlung; activates subtle <strong style='color:#fbbf24;'>Geiger counter micro-clicks</strong>.",
-      "• <strong style='color:#f87171;'>HIGH FLUX (&gt; 50 mSv/h)</strong>: Intense ultra-relativistic hard gamma walls and <strong style='color:#f87171;'>transient spallation / collision radiation bursts</strong> that decay over ~1.5 seconds."
+      "• <strong style='color:#34d399;'>NOMINAL (&lt; 1 mSv/h)</strong>: Natural background (<strong style='color:#34d399;'>0.12 µSv/h</strong>, a typical outdoor reading) plus low-energy infrared/visible synchrotron emission.",
+      "• <strong style='color:#fbbf24;'>ELEVATED (1 – 50 mSv/h)</strong>: Relativistic <strong style='color:#fbbf24;'>X-ray synchrotron flux (~γ⁴)</strong> and beam-gas bremsstrahlung.",
+      "• <strong style='color:#f87171;'>HIGH FLUX (&gt; 50 mSv/h)</strong>: Intense ultra-relativistic hard gamma walls and <strong style='color:#f87171;'>transient spallation / collision radiation bursts</strong> that decay over ~1.5 seconds.",
+      "",
+      "The simulated <strong style='color:#fbbf24;'>Geiger counter</strong> starts clicking at <strong style='color:#fbbf24;'>0.5 mSv/h</strong> (a real one also clicks slowly at background, about 10–40 times a minute).",
+      "",
+      "For scale (ICRP limits, not counting natural background or medical doses): the public may receive <strong style='color:#34d399;'>1 mSv per year</strong> and radiation workers <strong style='color:#fbbf24;'>20 mSv per year</strong> (at most 50 mSv in any one year). At 1 mSv/h the public's yearly limit is reached in 1 hour; at 50 mSv/h a worker's one-year maximum is reached in 1 hour. Real beam areas are closed while a beam runs, because the dose rate there can reach Sv/h."
     ]
   }
 }
