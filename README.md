@@ -1,85 +1,287 @@
-# 2D SPACS — split into three pages (from v0.36beta)
+# 2D SPACS v0.45beta — Sound update
 
-2D SPACS (Synchrotron Particle Accelerator & Collider Simulation) used to be one 355 KB HTML file. It is now
-three pages that share their styles and scripts, with every catalog (particles, materials, collision
-table, help texts, …) in its own JSON file:
+**2D SPACS** (Synchrotron Particle Accelerator & Collider Simulation) is an educational simulator of a
+particle accelerator: a ring 25.13 km round (radius 4 km). Speed a beam up close to the speed of light
+and watch it radiate, heat up and break apart, or smash two beams together and see what a detector
+finds, with sound all the way. It runs in any web browser, on a phone or a computer, and as a
+**Telegram Mini App**. It is published with **GitHub Pages**.
+
+> **This version, v0.45beta, is the Sound update.** Every tap now answers with a short, soft sound;
+> Settings has a new **Sound** choice (On, No taps or Off) that the app remembers; and the Material
+> Sphere starts with gold-197. It also brings the fixes from the December beta test.
+> All of it is described in [section 2](#2-the-sound-update-v045beta).
+
+It is plain HTML, CSS and JavaScript: no framework and nothing to install. The three pages share their
+styles and scripts, and every catalog (particles, materials, collision table, help texts, …) is a JSON
+file that can be changed without touching the code. It started as one 355 KB HTML file (v0.36beta).
 
 | Page | What it is | First visit (compressed, as GitHub Pages sends it) |
 |---|---|---|
-| `index.html` | Welcome page: pick a mode | 21 KB (the single file was 99 KB) |
-| `acceleration.html` | Acceleration Mode | 83 KB |
-| `colliding.html` | Colliding Mode | 93 KB |
+| `index.html` | Welcome page: choose a mode; Settings | 28 KB |
+| `acceleration.html` | Acceleration Mode | 92 KB |
+| `colliding.html` | Colliding Mode | 107 KB |
 
-While the welcome page is open, the browser fetches the mode pages in the background (skipped when the
+While the welcome page is open, the browser fetches the mode pages in the background (not when the
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
-(8 KB) are fetched the first time one is pressed.
+(9 KB) are fetched the first time one is pressed.
 
-The physics and the drawing are the same as in v0.36beta: the same run, with the same random numbers,
-gives the same numbers and the same pixels as the single-file version.
+The physics data were checked against the reference data of December 2026 (CODATA 2022, PDG 2026,
+AME2020): see [section 13](#13-data-sources-and-simplified-models).
 
 ---
 
 ## Contents
 
-1. [The folder](#1-the-folder)
-2. [After every change: `node build.js`](#2-after-every-change-node-buildjs)
-3. [Trying it on your computer or phone](#3-trying-it-on-your-computer-or-phone)
-4. [Adding a material](#4-adding-a-material)
-5. [Adding a particle, an experiment, a discovery or a help text](#5-adding-a-particle-an-experiment-a-discovery-or-a-help-text)
-6. [The other data files](#6-the-other-data-files)
-7. [Editing the pages, styles and scripts](#7-editing-the-pages-styles-and-scripts)
-8. [Publishing on GitHub Pages](#8-publishing-on-github-pages)
-9. [Telegram: the Mini App link and start links](#9-telegram-the-mini-app-link-and-start-links)
-10. [How the app behaves](#10-how-the-app-behaves)
+1. [What the app does](#1-what-the-app-does)
+2. [The Sound update (v0.45beta)](#2-the-sound-update-v045beta)
+3. [The folder](#3-the-folder)
+4. [After every change: `node build.js`](#4-after-every-change-node-buildjs)
+5. [Trying it on your computer or phone](#5-trying-it-on-your-computer-or-phone)
+6. [Adding a material](#6-adding-a-material)
+7. [Adding a particle, an experiment, a discovery or a help text](#7-adding-a-particle-an-experiment-a-discovery-or-a-help-text)
+8. [The other data files](#8-the-other-data-files)
+9. [Editing the pages, styles, scripts and sounds](#9-editing-the-pages-styles-scripts-and-sounds)
+10. [Publishing on GitHub Pages](#10-publishing-on-github-pages)
+11. [Telegram: the Mini App link, start links and sending files](#11-telegram-the-mini-app-link-start-links-and-sending-files)
+12. [How the app behaves](#12-how-the-app-behaves)
+13. [Data sources and simplified models](#13-data-sources-and-simplified-models)
 
 ---
 
-## 1. The folder
+## 1. What the app does
+
+**The welcome page** has a card for each mode. The button below the cards opens **Settings** and shows
+the current choices, for example "Sound: On · Graphics: Auto (High)".
+
+**Acceleration Mode** (`acceleration.html`)
+- Choose a **Particle Beam** (7 particles: electron, positron, proton, deuteron, triton, helion, alpha;
+  1 to 1,000 of them) or a **Material Sphere** (50 materials in 8 groups: ions from helium to
+  californium, small molecules, fullerenes, gold clusters, proteins and dust grains; it starts with
+  gold-197), or give the sphere a custom mass.
+- Choose a **goal speed** with the slider or the buttons (0.10c up to 1 − 10⁻¹³ c) and press ▶ Start.
+  The beam speeds up over the **ramp duration**, and the ring's magnets follow (optionally held to a
+  real 16 T limit).
+- **Viewport A** shows the ring from above; **Viewport B** shows the beam up close, coloured by its
+  temperature.
+- The readouts show the speed (β and γ), the revolutions, the synchrotron radiation, the temperature and
+  the radiation dose in the control room, with a Geiger counter you can hear.
+- Badges light up as each kind of secondary radiation starts: synchrotron light, delta rays,
+  bremsstrahlung, spallation neutrons, pions and muons, the electron cloud, electron–positron pairs,
+  stripped electrons and debris. Each has a "?" that explains it.
+- Materials heat up, lose electrons and break apart. Nuclei go through four **spallation** stages; in the
+  first, mercury-200 turns into gold.
+
+**Colliding Mode** (`colliding.html`)
+- Two beams meet **head-on** (A clockwise, B anticlockwise) or one hits a **fixed target**. Each can be any
+  particle or material.
+- **Famous experiments**, one tap each: the LHC Higgs hunt (proton + proton, 6.8 TeV per beam), the LEP
+  boson factory (electron + positron, 104.5 GeV per beam), RHIC's quark-gluon plasma (gold + gold,
+  100 GeV per nucleon) and superheavy fusion (calcium-48 on californium-249 → oganesson).
+- With **Auto-Collide at Target Speed** on, the beams collide as soon as they reach the goal speed.
+  **Trigger Collision Now** collides them at once, at whatever speed they have.
+- The **live energy meter** shows the collision energy √s (√s_NN, per nucleon pair, for nuclei and
+  anything heavier), with marks at the thresholds for Z⁰ + Higgs (216.3 GeV) and a top-quark pair (345 GeV).
+- After a collision, Viewport B becomes a 4-layer **detector** like CMS at CERN (tracker, electromagnetic
+  and hadron calorimeters, muon chambers). Tap a track to see what the particle is, its energy and its
+  momentum; **Replay Impact** plays the collision again. The **event log** lists the process, every
+  particle made, the decays at the collision point and the beam remnants.
+- The **Rare Particle & Element Tracker** has 9 badges: Higgs, Z⁰, W±, top quark, quark-gluon plasma,
+  Λ⁰, gold, flerovium and oganesson. A new one plays a chime.
+
+**On both mode pages**
+- ▶ Start, ⏸ Pause and ↺ Reset. The **Time Scale** slider sets how slow the motion is: 1× is 198.8 times
+  slower than real time (a particle at the speed of light goes round 3,600 times a minute instead of
+  about 715,700).
+- The tabs at the top switch between the modes (your selections come along); the house button goes
+  back to the welcome page.
+- The **chart** buttons next to the readouts show the speed, γ, energy, temperature (or synchrotron
+  power) and dose over the whole run, with the Key Moments marked.
+- **⬇ Export** after a run: the charts as a PNG lab report (1200 × 1400), the data as a CSV table, or,
+  inside Telegram, both files sent to your chat.
+- **Settings** (the gear in the top bar, or **Settings** in Telegram's ⋯ menu): **Sound** (On, No taps or
+  Off) and **Graphics quality** (Auto, High, Medium or Low). The 🔊 button turns sound off and on again.
+- The "?" buttons open short explanations (53 help texts).
+
+---
+
+## 2. The Sound update (v0.45beta)
+
+v0.45beta gives the app sound. Every tap is answered with a short, soft sound, and Settings lets you
+choose what you hear. The Material Sphere now starts with gold-197, and the fixes from the December beta
+test are included.
+
+### What you hear
+
+| When | What it sounds like |
+|---|---|
+| Tapping a plain button (1×, Use Preset, …) | a soft, short "tock" |
+| Choosing one of several: the speed and quantity buttons, Particle Beam / Material Sphere, Head-On / Fixed-Target, chart tabs, the Settings choices, a list | a short rising blip |
+| Turning a switch on / off (Auto-Collide, the 16 T limit) | two notes going up / going down |
+| Letting go of a slider | a tiny tick |
+| A popup opening / closing (help, chart, Settings, Export) | a rising / falling sweep with a breath of air |
+| Opening a mode, or switching to the other one | a whoosh going up |
+| Going Home | a whoosh going down |
+| ▶ Start | four rising notes |
+| ⏸ Pause | two falling notes |
+| ↺ Reset, or the tab of the mode already open | a quick fall |
+| A famous-experiment preset | two bright notes |
+| A new discovery | a sparkling chime |
+| Sound turned back on with 🔇 → 🔊 | two notes going up |
+
+The simulation's own sounds stay as they were: the beam's hum at high speed, a click for every
+revolution, the Geiger counter, collisions and break-ups. **Trigger Collision Now** and **Replay Impact**
+have no tap sound, because the collision itself is heard.
+
+### Choosing what you hear
+
+Settings (the gear on the mode pages, the settings button on the welcome page, or **Settings** in
+Telegram's ⋯ menu) is now called **Sound & Graphics**, with a **Sound** row above Graphics quality:
+
+- **On**: every sound. This is the start setting.
+- **No taps**: no tap sounds; the beam, the Geiger counter, collisions and the discovery chime still play.
+- **Off**: silence.
+
+The choice is remembered on the device, also after the app is closed, and the welcome page's settings
+button shows it ("Sound: On · Graphics: Auto (High)"). The 🔊 button of the mode pages is a shortcut: it
+turns sound off (🔇), and back on to your last choice. Until v0.43beta, 🔊 was the only sound control,
+and the app forgot it when it was closed.
+
+### How the sounds work
+
+- The browser makes every sound itself at the moment it plays (the Web Audio API). There are no sound
+  files: the whole sound engine adds about 5 KB to the download.
+- Browsers let a page make sound only after a tap, so the first tap starts the sound engine.
+- Every sound goes through one master volume and a limiter, so several sounds at once never crackle. On
+  phones the volume is higher, because their speakers are small.
+- The tap sounds are short (14 to 280 thousandths of a second; the discovery chime about half a second)
+  and quieter than a collision. Their notes come from one pentatonic scale, so they sound well together.
+- Nothing plays while the app is in the background. On an iPhone the silent switch silences the app too.
+
+### Also in this update
+
+- **The Material Sphere starts with gold-197** (¹⁹⁷Au³²⁺, 196.9 u) instead of the C₆₀ fullerene, and the
+  custom-mass slider starts at gold's mass. Accelerated far enough, gold goes through the four spallation
+  stages: ¹⁹⁷Au → ¹⁹⁵Pt → ¹⁸⁹Ir → an iron core with α particles and nucleons → 77 free protons and
+  112 free neutrons. The Gold badge still needs gold to be *made*, for example from mercury-200.
+- **Settings** scrolls inside itself on small phones, so nothing is cut off.
+- **This README** was rewritten from top to bottom for this version.
+
+### Fixes from the beta test of 12 December 2026
+
+- Auto-Collide waits until the beams reach the goal speed, so the presets collide at their real
+  energies: LEP √s = 209 GeV, LHC 13.6 TeV, RHIC 200 GeV per nucleon pair, oganesson fusion 5.2 MeV per
+  nucleon.
+- Molecules, proteins and dust grains collide nucleon by nucleon: at 0.10c they make fragments, not Z⁰
+  bosons or quark-gluon plasma. The energy meter shows √s_NN for them, as for nuclei.
+- Every spallation stage balances: the same protons and neutrons on both sides.
+- Every collision conserves energy, momentum, charge and baryon number. The tracks' energies add up to
+  √s, and whatever a collision does not use flies on down the beam pipe as **beam remnants** (listed in
+  the event log). Short-lived particles (W, Z, top, Higgs, …) decay at the collision point, and so do
+  their short-lived products, so only long-lived particles leave tracks. LEP can make a Z⁰ together with
+  a photon. Fusion gives neutrons and γ rays of a few MeV (the D–T neutron carries 14 MeV).
+- Smaller fixes: a custom-mass sphere never turns into gold; the radiation badges use the energy per
+  nucleon; tiny values are shown as powers of ten instead of 0.00; the CSV has the temperature and
+  synchrotron-power columns; the meter's labels sit under their marks; on narrow phones the mode tabs,
+  speed buttons and preset names fit.
+
+### What changed in the files
+
+- **New:** `js/shared/sound.js`: the sound engine, the tap sounds and the Sound setting, on all three
+  pages.
+- `js/sim/audio.js` keeps only the simulation's own sounds; its engine moved into `sound.js`.
+- Sounds are asked for in `js/sim/controls.js` (Start, Pause, Reset), `js/shared/navigation.js` (page
+  changes), `js/colliding/mode.js` (presets) and `js/sim/discoveries.js` (the chime); `js/sim/main.js`
+  and `js/welcome.js` start the sound engine.
+- The Settings popup of all three pages and `css/base.css` have the Sound choice.
+- `js/acceleration/beam.js`, `js/acceleration/mode.js` and `acceleration.html` start the Material Sphere
+  with gold.
+- How to change a sound: [section 9](#9-editing-the-pages-styles-scripts-and-sounds).
+
+### How it was checked
+
+Automatic tests in a real browser (the dev tools, section 5): 63 checks of the sounds (which sound each
+tap plays on all three pages, On, No taps and Off, the 🔊 button, the choice kept across pages and
+visits, the length and loudness of every sound) and the earlier checks of the navigation, the physics
+and the beta-test fixes all pass. The screens were checked at phone sizes 320 × 568 and 390 × 844 and on
+a computer.
+
+### Earlier versions
+
+- **v0.41beta – v0.43beta:** the app became three pages with shared styles and scripts, JSON catalogs,
+  `build.js` and this README. Every number was checked against the December 2026 reference data
+  (37 corrections), and then a beta test was run.
+- **v0.36beta:** the first version, one HTML file of 355 KB.
+
+---
+
+## 3. The folder
 
 ```
 index.html            welcome page
 acceleration.html     Acceleration Mode page
 colliding.html        Colliding Mode page
-build.js              checks the data and updates the pages (section 2); not used by the app itself
+build.js              checks the data and updates the pages (section 4); not used by the app itself
 README.md             this file
 
 css/
-  base.css            every page: colours, buttons, popups, page-change animations
+  base.css            every page: colours, buttons, popups, Settings, page-change animations
   welcome.css         welcome page
   simulator.css       both mode pages
 
-data/                 the catalogs — edit these to add things (sections 4–6)
+data/                 the catalogs: edit these to add things (sections 6–8)
   particles.json          particles for beams and projectiles (electron, proton, …)
   materials.json          materials for the Material Sphere and as projectiles (ions, molecules, clusters, grains)
-  experiments.json        the preset experiments of Colliding Mode
-  discoveries.json        the rare particles and elements of the discovery tracker
+  experiments.json        the famous experiments of Colliding Mode
+  discoveries.json        the badges of the discovery tracker
   glossary.json           the help texts behind every "?" and every detector track
-  emissions.json          secondary radiation shown during acceleration
+  emissions.json          the secondary radiation of Acceleration Mode
   created-particles.json  particles a collision can create, their decays and detector layer
-  collision-matrix.json   what a collision makes, by pair family and energy regime
-  labels.json             readable names for the code words (families, regimes, detector layers, …)
-  elements.json           element symbols and names, Z = 1 … 118
+  collision-matrix.json   what a collision makes, by pair family and energy
+  labels.json             readable names for the code words (families, energies, detector layers, …)
+  elements.json           element symbols and names, Z = 1 … 122
 
 icons/                tab and home-screen icons
 
 js/
   shared/             every page
-    platform.js           storage, popups, Telegram Mini App (Back button, ⋯ menu, ready/expand)
-    settings.js           graphics quality High / Medium / Low and the settings popup
+    platform.js           storage, popups, Telegram Mini App (Back button, Settings button, haptics, colours)
+    sound.js              the sound engine, the tap sounds and the Sound setting
+    settings.js           graphics quality (Auto / High / Medium / Low) and the Settings popup
     navigation.js         page changes: cards, mode tabs, Home, Back
-    update-check.js       notices a new upload and loads it (section 10)
+    update-check.js       notices a new upload and loads it (section 12)
   welcome.js          welcome page
-  sim/                both mode pages: the shared simulator (state, physics step, drawing, readouts,
-                      charts, export, help popup, audio, data loading)
+  sim/                both mode pages: the shared simulator
+    data.js               loads the data files
+    core.js, state.js     constants, the ring, the state of a run
+    telemetry.js          the readouts' values over time and the Key Moments
+    help.js               the "?" popup (also for detector tracks and badges)
+    discoveries.js        the discovery tracker
+    audio.js              the simulation's sounds: beam hum, revolution clicks, Geiger counter, collisions
+    physics.js            Reset, Pause and the physics step
+    render.js             drawing both viewports
+    readouts.js           the readouts and the radiation badges
+    charts.js             the chart popup
+    export.js             PNG, CSV and sending to Telegram
+    quality.js            graphics quality on the mode pages (Auto)
+    controls.js           buttons and sliders; what carries over between pages
+    main.js               starts the page and runs the animation (loaded last)
   acceleration/       Acceleration Mode only: beam.js (physics), draw.js (drawing), mode.js (controls)
   colliding/          Colliding Mode only: collision.js (collisions, event log), detector.js (drawing), mode.js
 ```
 
-Each page loads its scripts in a fixed order (see the `<script>` lines at the end of its `<head>`).
+Each page loads its scripts in a fixed order (the `<script>` lines at the end of its `<head>`):
+
+- `index.html`: `js/shared/platform.js`, `sound.js`, `settings.js`, `navigation.js`, `update-check.js`,
+  then `js/welcome.js`.
+- `acceleration.html`: the five shared files, then `js/sim/data.js`, `core.js`, `state.js`,
+  `telemetry.js`, `help.js`, `discoveries.js`, `audio.js`, `physics.js`, `render.js`, `readouts.js`,
+  `charts.js`, `export.js`, `quality.js`, `controls.js`, then `js/acceleration/beam.js`, `draw.js`,
+  `mode.js`, and last `js/sim/main.js`.
+- `colliding.html`: the same, with `js/colliding/collision.js`, `detector.js` and `mode.js`.
 
 ---
 
-## 2. After every change: `node build.js`
+## 4. After every change: `node build.js`
 
 `build.js` needs [Node.js](https://nodejs.org) 18 or newer and nothing else (no `npm install`).
 Open a terminal in this folder and run:
@@ -94,19 +296,22 @@ the file, the entry and what to fix, and changes nothing. Otherwise it **updates
 - every link to a file of the app gets `?v=<fingerprint>`, so after an upload, browsers and Telegram
   download exactly the files that changed and keep the rest from their cache;
 - `<meta name="spacs-build">` gets a fingerprint of the whole app, which open pages use to notice a new
-  upload (section 10);
-- the numbers on the pages are recounted, e.g. "Material Sphere (50)";
+  upload (section 12);
+- the numbers on the pages are recounted, for example "Material Sphere (50)";
 - the welcome page's list of files to fetch in the background is rewritten.
+
+It also checks that the parts the pages share are still identical (section 9) and that every code word
+the scripts use, such as a created particle's id, exists in the data.
 
 Problems come in two kinds:
 
 - **errors** (a required field is missing, a value is out of range, an id is used twice, an id points
   at nothing, a JSON syntax error): nothing is written until they are fixed;
-- **warnings** (probably a mistake, but the app still works, e.g. `mass_MeV` that does not match
-  `mass_u`, or a discovery that nothing can ever unlock): the pages are updated, but read them.
+- **warnings** (probably a mistake, but the app still works, for example a `mass_MeV` that does not
+  match `mass_u`, or a discovery that nothing can ever unlock): the pages are updated, but read them.
 
-A JSON mistake (a missing comma, a comma after the last entry, a missing quote) is reported with
-the line and column and the lines around it.
+A JSON mistake (a missing comma, a comma after the last entry, a missing quote) is reported with the
+line and column and the lines around it.
 
 Two more commands:
 
@@ -114,49 +319,57 @@ Two more commands:
 node build.js check
 ```
 
-checks only and changes nothing. It ends with "everything is up to date" when the pages are ready
-to upload (exit code 1 otherwise).
+checks only and changes nothing. It ends with "everything is up to date" when the pages are ready to
+upload (exit code 1 otherwise).
 
 ```bash
 node build.js serve
 ```
 
-builds, then serves the app at http://localhost:8080 and rebuilds whenever you save a file (section 3).
+builds, then serves the app at http://localhost:8080 and rebuilds whenever you save a file (section 5).
 
 Do not edit the `?v=…` stamps, the `spacs-build` fingerprint, the numbers inside
 `<span data-count="…">` or the `spacsPrefetch` list by hand: `build.js` writes them.
 
 ---
 
-## 3. Trying it on your computer or phone
+## 5. Trying it on your computer or phone
 
 The mode pages load their data files with `fetch`, so the app has to come from a web server. If you
-open `index.html` straight from disk, the welcome page works, but a mode page shows a message saying
-that it needs a web server.
+open `index.html` straight from the disk, the welcome page works, but a mode page shows a message
+saying that it needs a web server.
 
 ```bash
 node build.js serve
 ```
 
-Then open http://localhost:8080. Every time you save a file, the pages are rebuilt; reload the page
-in the browser to see the change. A different port: `node build.js serve 3000`. If the port is busy,
+Then open http://localhost:8080. Every time you save a file, the pages are rebuilt; reload the page in
+the browser to see the change. For a different port: `node build.js serve 3000`. If the port is busy,
 the next free one is used.
 
-To try it **on your phone** (same Wi-Fi as the computer):
+To try it **on your phone** (on the same Wi-Fi as the computer):
 
 ```bash
 node build.js serve --lan
 ```
 
-It prints addresses like `http://192.168.1.23:8080`; open one on the phone. Your computer's firewall
-may ask whether to allow Node.js.
+It prints addresses like `http://192.168.1.23:8080`; open one on the phone. Your computer's firewall may
+ask whether to allow Node.js.
 
 Outside Telegram the app works like a website: the browser's Back button and the Home button lead to
-the welcome page. The Telegram parts (its Back button, the ⋯ menu, haptics) only work inside Telegram.
+the welcome page. The Telegram parts (its Back button, the ⋯ menu, vibrations, sending files) only work
+inside Telegram.
+
+No sound? The app stays silent until the first tap (browsers allow sound only after one). Check
+Settings → Sound, the 🔊 button and, on an iPhone, the silent switch.
+
+**Automatic tests.** The separate `2D-SPACS-dev-tools` package (not part of this repository) has test
+scripts that open the pages in a browser and check the controls, the physics, the sounds and the data.
+Its `TOOLS.md` says how to run them.
 
 ---
 
-## 4. Adding a material
+## 6. Adding a material
 
 Materials are in `data/materials.json`: a list `[ … ]` of entries `{ … }` separated by commas.
 
@@ -164,7 +377,7 @@ Materials are in `data/materials.json`: a list `[ … ]` of entries `{ … }` se
    entry of its category; mind the comma between entries.
 2. Change the values (table below). The `id` must be new.
 3. Run `node build.js` and fix whatever it reports.
-4. Try it with `node build.js serve`, then upload (section 8).
+4. Try it with `node build.js serve`, then upload (section 10).
 
 The new material appears in Acceleration Mode's **Material Sphere** list, in Colliding Mode's lists for
 **both projectiles**, and in every count on the pages. No code changes are needed.
@@ -179,7 +392,7 @@ Example, a nickel ion:
     "category": "Transition & Post-Transition Metals",
     "catCode": "C05",
     "structure": "atomic",
-    "mass_u": 57.927114,
+    "mass_u": 57.927113,
     "charge_e": 15,
     "max_charge_e": 28,
     "Z": 28,
@@ -200,23 +413,23 @@ Example, a nickel ion:
 |---|---|---|
 | `id` | Internal name, used to remember selections and in `experiments.json`. | New; lower-case letters, digits and `_`, starting with a letter. Not also a particle id. |
 | `name` | Shown in the lists, e.g. `"Nickel-58"`. | Text without `<`, `>` or `"`. |
-| `symbol` | Shown in the lists and readouts, e.g. `"⁵⁸Ni¹⁵⁺"` (Unicode super/subscripts). | Same as `name`. |
+| `symbol` | Shown in the lists and readouts, e.g. `"⁵⁸Ni¹⁵⁺"` (Unicode superscripts and subscripts). | Same as `name`. |
 | `category` | The group it is listed under. | Exactly the same text as the other materials with its `catCode`. |
 | `catCode` | Its category (below). It also decides how it collides in Colliding Mode. | `C03` … `C10`. |
 | `structure` | `atomic` (one atom), `molecular`, `cluster`, `macromolecule` or `dust_grain`. | One of those. |
-| `mass_u` | Mass of the ion in u (atomic mass units): the atom's mass minus the missing electrons. | Above 0. |
+| `mass_u` | Mass of the ion in u (atomic mass units): the atom's mass (AME2020) minus the missing electrons, `charge_e` × 0.000548580 u. For ⁵⁸Ni¹⁵⁺: 57.935342 − 15 × 0.000548580 = 57.927113. | Above 0. |
 | `charge_e` | Charge it starts with, in e. | A whole number, 1 or more. |
 | `max_charge_e` | Highest charge it can be stripped to while it is accelerated. | A whole number, 1 or more; for an atom, at most `Z`. |
-| `Z`, `A` | Atomic number and mass number of its nucleus. They are used for nuclear reactions (fusion, spallation). Molecules, clusters and grains use the values of a representative nucleus (C₆₀ has `Z` 6, `A` 12). | Whole numbers; `Z` 1 to 118. |
+| `Z`, `A` | Atomic number and mass number of its nucleus, used for nuclear reactions (fusion, spallation). Molecules, clusters and grains use a representative nucleus (C₆₀ has `Z` 6, `A` 12). | Whole numbers; `Z` 1 to 118. |
 | `n_atoms` | Number of atoms in it (1 for an atom). | A whole number, 1 or more. |
-| `bind_eV` | Energy in eV needed to remove its next electron. Whether electrons are stripped during acceleration depends on it. | Above 0. |
+| `bind_eV` | Energy in eV needed to remove its next electron. It decides whether electrons are stripped during acceleration. | Above 0. |
 | `radius_m` | Radius in metres. It sets how fast it heats up and the stress on it in the bends. | Above 0. |
-| `tensile_Pa` | Tensile strength in Pa, for things that can be torn apart (molecules, clusters, grains): it breaks when the centripetal stress or its temperature gets too high. Use `null` for a single atom. | `null` or above 0. |
+| `tensile_Pa` | Tensile strength in Pa, for things that can be torn apart (molecules, clusters, grains): it breaks when the stress in the bends or its temperature gets too high. Use `null` for a single atom. | `null` or above 0. |
 | `T_break` | Temperature in K at which it breaks up (with `tensile_Pa`). It also sets the scale of the glow. | Above 0. |
-| `emis` | Emissivity, how well it sheds heat as light. It sets the temperature it settles at. | Above 0, at most 1. |
+| `emis` | Emissivity: how well it sheds heat as light. It sets the temperature it settles at. | Above 0, at most 1. |
 | `color` | Colour of its dot and trail. | `"#RRGGBB"`. |
-| `diss` | *Optional.* How it falls apart, e.g. `"C58+ + C2 dimer evaporation"`. Reference only; not shown in the app. | Text. |
-| `rayleigh_e` | *Optional.* Rayleigh charge limit in e. Reference only; not shown in the app. | Above 0. |
+| `diss` | *Optional.* How it falls apart, e.g. `"C58+ + C2 dimer evaporation"`. For reference; not shown in the app. | Text. |
+| `rayleigh_e` | *Optional.* Rayleigh charge limit in e. For reference; not shown in the app. | Above 0. |
 
 The categories, and how each kind collides in Colliding Mode:
 
@@ -246,9 +459,9 @@ of codes in `build.js`), so use the existing ones.
 
 ---
 
-## 5. Adding a particle, an experiment, a discovery or a help text
+## 7. Adding a particle, an experiment, a discovery or a help text
 
-### Particles — `data/particles.json`
+### Particles: `data/particles.json`
 
 Particles are listed in Acceleration Mode's **Particle Beam** list and in both of Colliding Mode's
 projectile lists.
@@ -256,46 +469,50 @@ projectile lists.
 | Field | Meaning |
 |---|---|
 | `id`, `name`, `symbol`, `color` | As for materials. |
-| `category`, `catCode` | `"Leptons"` / `C01` (collides as a lepton) or `"Light Hadrons & Atomic Nuclei"` / `C02` (as a hadron). |
+| `category`, `catCode` | `"Leptons"` / `C01` (collides as a lepton) or `"Light Hadrons & Atomic Nuclei"` / `C02` (collides as a hadron). |
 | `mass_u`, `mass_MeV` | Mass in u and in MeV/c² (`build.js` warns if they disagree). `mass_kg` is optional. |
 | `charge_e` | Charge in e: a whole number, not 0 (an uncharged particle cannot be steered round the ring). |
-| `Z`, `A`, `n_atoms` | 0 for a lepton; for a nucleus its Z, A and 1. |
+| `Z`, `A`, `n_atoms` | 0 for a lepton; for a nucleus its Z, its A and 1. |
 | `radius_m` | Radius in metres. |
 | `is_hadron` | `true` or `false`. |
 | `spin`, `norm_emit`, `dot_px` | *Optional:* spin; normalised beam emittance in m·rad; dot size in pixels. |
 
-### Experiments — `data/experiments.json`
+### Experiments: `data/experiments.json`
 
-These are the preset buttons of Colliding Mode.
+These are the **Famous Experiments** buttons of Colliding Mode.
 
 ```json
   {
     "id": "rhic_qgp",
-    "label": "🔥 Quark-Gluon Plasma (Au⁷⁹⁺ + Au⁷⁹⁺)",
-    "tag": "0.9999c • QGP",
+    "label": "🔥 Quark-Gluon Plasma (¹⁹⁷Au + ¹⁹⁷Au)",
+    "tag": "100 GeV/u • QGP",
     "geometry": "HEAD_ON",
     "a": "au197_ion",
     "b": "au197_ion",
-    "speed": { "beta": 0.9999 }
+    "speed": { "delta": 4.336e-5 },
+    "note": "100 GeV per nucleon (√s_NN = 200 GeV), RHIC's top gold–gold energy"
   }
 ```
 
+- `label` is the button's text and `tag` the small line under it.
 - `geometry` is `HEAD_ON` (two beams) or `FIXED_TARGET` (`b` stands still).
 - `a` and `b` are ids from `particles.json` or `materials.json`.
 - `speed` is either `{ "beta": v/c }`, or, for speeds extremely close to light, `{ "delta": 1 − v/c }`
-  (`{ "delta": 1e-13 }` means 1 − 10⁻¹³ c).
-- `note` is an optional sentence shown with it.
+  (`{ "delta": 1e-13 }` means 1 − 10⁻¹³ c). For a real beam energy: γ = energy per nucleon ÷ mass per
+  nucleon (about 0.931 GeV for nuclei, 0.938 GeV for a proton), then delta ≈ 1 / (2γ²). A 6.8 TeV proton
+  has γ = 7247 and delta = 9.52e-9.
+- `note` is an optional sentence, shown as the button's tooltip (and read out by screen readers).
 
-### Discoveries — `data/discoveries.json`
+### Discoveries: `data/discoveries.json`
 
-These are the badges of the discovery tracker.
+These are the badges of the **Rare Particle & Element Tracker**.
 
 ```json
   {
     "key": "lambda_zero",
     "matches": ["lambda_zero"],
     "label": "Λ⁰",
-    "title": "Lambda Hyperon",
+    "title": "Strange Lambda Hyperon (Λ⁰)",
     "help": "lambda_zero",
     "helpLabel": "Lambda Hyperon"
   }
@@ -309,7 +526,7 @@ These are the badges of the discovery tracker.
 
 `build.js` warns when nothing can ever unlock a badge.
 
-### Help texts — `data/glossary.json`
+### Help texts: `data/glossary.json`
 
 The help texts are one object, `{ "key": { … }, … }`:
 
@@ -331,59 +548,118 @@ The help texts are one object, `{ "key": { … }, … }`:
 
 ---
 
-## 6. The other data files
+## 8. The other data files
 
-These drive the physics of Colliding Mode and are best changed with the specification at hand.
-`build.js` checks every reference between them.
+These drive the physics of Colliding Mode and are best changed with the physics at hand. `build.js`
+checks every reference between them.
+
+### `created-particles.json`
+
+Every particle a collision can create (33 now), each with:
+- `mass` in MeV, charge `q`, and baryon number `B` (optional, 0 if missing: 1 for p, n, Λ and Σ, −1 for
+  p̄, the number of nucleons for nuclear pieces);
+- lifetime `tau` in seconds (`null` = stable), and `th`, the energy in MeV needed to make it (for
+  reference);
+- the detector `layer` where its track ends, a category `cat` (a lower-case word like `"meson"`), and
+  `"rare": true` for the ones shown in gold;
+- its `decays`: a list of `{ "br": branching ratio, "out": [ids] }`. Each decay is picked as often as
+  its `br` (they need not add up to exactly 1). Put the largest first: the event log shows it as the
+  particle's main decay.
+
+A particle that lives less than 10⁻¹² s decays at the collision point, and so do its own short-lived
+products (a Higgs → W⁺ e⁻ ν, then the W⁺ → hadrons); only the long-lived ones leave tracks.
+
+### `collision-matrix.json`
+
+What a collision makes, for each **pair family** (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`,
+`HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and **energy regime** (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`):
+the mechanism `mech` and the possible outcomes (`channels`), each with a weight `w` and an optional
+minimum energy `min` in MeV.
+
+- `min` is compared with the kinetic energy that one colliding pair brings into the centre of mass.
+  Nuclei, molecules and grains count per nucleon, because new particles are made in single
+  nucleon–nucleon collisions (gold on gold at RHIC makes a plasma, not Higgs bosons). If no outcome of
+  the regime is allowed, the collision uses the regime below.
+- An outcome may name its own `mech`, shown in the event log as the process (for example
+  "Quark Pair → Hadrons"); otherwise the regime's is used.
+- The extra "shower" particles of a collision are added only while that energy can pay for their mass.
+- Charge and baryon number are conserved: what an outcome does not make stays in the **beam remnants**,
+  which fly on down the beam pipe (not drawn, listed in the event log). An outcome is allowed only if
+  such remnants can exist and everything fits in √s.
+- Energy and momentum are shared exactly, so the tracks and the remnants add up to √s.
+
+### The rest
 
 | File | What it holds |
 |---|---|
-| `created-particles.json` | Every particle a collision can create: `mass` (MeV), charge `q`, lifetime `tau` (s, `null` = stable), the detector `layer` where it ends, its `decays` (`{ "br": branching ratio, "out": [ids] }`), `"rare": true` for the ones shown in gold. |
-| `collision-matrix.json` | For each pair family (`LEP_LEP`, `LEP_HAD_NUC`, `HAD_HAD`, `HAD_HEAVY_ION`, `HEAVY_HEAVY_ION`, `COMPOSITE_MESO`) and energy regime (`R1_ATOMIC_CHEM` … `R4_MULTI_TEV_FRONTIER`): the mechanism and the possible outcomes, each with a weight `w` and an optional minimum energy `min` (MeV). |
-| `emissions.json` | The secondary radiation of Acceleration Mode (synchrotron light, bremsstrahlung, …) and its badges. |
-| `labels.json` | Readable names for code words like `HEAVY_HEAVY_ION` or `DISPLACED_V0_TRACKER`; a missing one is shown with spaces for underscores (`build.js` warns). |
-| `elements.json` | Symbol and name for Z = 1 … 118 (used for fusion products). |
+| `emissions.json` | The secondary radiation of Acceleration Mode (synchrotron light, bremsstrahlung, …): when each starts and which badge it lights. |
+| `labels.json` | Readable names for code words like `HEAVY_HEAVY_ION` or `DISPLACED_V0_TRACKER`. A missing one is shown with spaces for underscores (`build.js` warns). |
+| `elements.json` | Symbol and name for Z = 1 … 122, used for fusion products. 119–122 have the temporary IUPAC names Ununennium, Unbinilium, Unbiunium and Unbibium. |
 
 ---
 
-## 7. Editing the pages, styles and scripts
+## 9. Editing the pages, styles, scripts and sounds
 
-- **Texts and layout:** edit the HTML pages. The parts marked
-  `<!-- BEGIN SHARED: name -->` … `<!-- END SHARED: name -->` (top bar, settings popup, …) appear in
-  more than one page and must stay identical. Change them in every page; `build.js` reports any
-  difference.
+- **Texts and layout:** edit the HTML pages. Parts marked `<!-- BEGIN SHARED: name -->` …
+  `<!-- END SHARED: name -->` appear in more than one page and must stay identical: change them in every
+  page, and `build.js` reports any difference.
+  - In all three pages: `head`, `settings-popup`, `update-bar`.
+  - In both mode pages: `topbar`, `goal-speed`, `viewport-a`, `telemetry-1-2`, `telemetry-4-5`,
+    `status-footer`, `help-and-chart-popups`, `export-popup`.
 - **Styles:** `css/base.css` is used by all pages, `welcome.css` by the welcome page and
   `simulator.css` by both mode pages.
-- **Scripts:** see the folder list in section 1. A new script needs a `<script src="…" defer>` line
-  in the right place in the page's `<head>`; scripts that are not used by any page are reported.
+- **Scripts:** see the folder list in section 3. A new script needs a `<script src="…" defer>` line in
+  the right place in the page's `<head>`. The scripts share one global scope, so a script can use what an
+  earlier one defines; `build.js` reports scripts that no page uses.
+- **Sounds:** the tap sounds are in `js/shared/sound.js`, in `UI_SOUNDS`.
+  - Each sound is a few tones (`synthTone`: wave shape, pitch in Hz gliding from `f0` to `f1`, length
+    `dur` in seconds, loudness `peak`) and puffs of filtered noise (`synthNoise`). Change the numbers to
+    change a sound. Keep `peak` small (about 0.04–0.08): the master volume and the limiter come after it.
+    `UI_VOLUME` sets the volume of all tap sounds together.
+  - A control's code can choose its sound with `uiSound("start")` (▶ Start, ⏸ Pause, ↺ Reset, page
+    changes, presets), or none with `tapAnswered()` (Trigger Collision Now and Replay Impact: the
+    collision makes its own sound). Every other control gets the sound of its kind: a switch `toggleOn` or `toggleOff`; a tab,
+    segment, speed button, list or option `select`; a slider, when let go, `tick`; any other button
+    `tap`. Popups sound by themselves as they open (`open`) and close (`close`).
+  - `eventSound("discovery")` is for moments of the simulation: heard unless sound is Off.
+  - The simulation's own sounds (beam hum, revolution clicks, Geiger counter, collisions, break-ups) are
+    in `js/sim/audio.js`.
 
 Run `node build.js` afterwards in every case.
 
 ---
 
-## 8. Publishing on GitHub Pages
+## 10. Publishing on GitHub Pages
 
-1. Run `node build.js` (or `node build.js check`: it must end with "everything is up to date").
-2. Upload the folder's contents to the repository, keeping the folders: `index.html`,
-   `acceleration.html`, `colliding.html`, `css/`, `js/`, `data/`, `icons/`. `build.js` and
-   `README.md` may go too; the app does not use them.
-3. If Pages is not on yet: repository **Settings → Pages → Deploy from a branch**, branch `main`,
-   folder `/ (root)`.
+1. Run `node build.js check`. It must end with "everything is up to date"; if it does not, run
+   `node build.js`.
+2. On GitHub, open the repository and choose **Add file → Upload files**.
+3. Drag in **what is inside** the app's folder, not the folder itself: `index.html`,
+   `acceleration.html`, `colliding.html` and the folders `css`, `js`, `data` and `icons` (`build.js` and
+   `README.md` may go too; the app does not use them). They must land at the **top level** of the
+   repository, next to the old `index.html`.
+   - If the folder itself is dragged in, everything lands in a subfolder: the site keeps showing the old
+     version.
+   - Files with the same name replace the old ones. Nothing needs deleting.
+   - Upload all three pages together whenever they changed: they carry the same build fingerprint, which
+     the update check compares.
+4. Press **Commit changes**. The new version is online a minute or two later.
+5. Only the first time: **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`.
 
 The app is then at `https://<user>.github.io/<repository>/`. This address opens `index.html`.
 
-*Optional:* an empty file named `.nojekyll` next to `index.html` makes GitHub skip its Jekyll step,
-so uploads go live a little sooner. It is not needed, because no file name starts with `_`.
+*Optional:* an empty file named `.nojekyll` next to `index.html` makes GitHub skip its Jekyll step, so
+uploads go live a little sooner. It is not needed, because no file name starts with `_`.
 
 After an upload there is no need to change any link: pages that are already open, even in Telegram,
-notice the new version (section 10). Because of the `?v=` stamps, phones download only the files that
+notice the new version (section 12). Because of the `?v=` stamps, phones download only the files that
 changed: adding a material means `materials.json` and the three pages, not the whole app.
 
 ---
 
-## 9. Telegram: the Mini App link and start links
+## 11. Telegram: the Mini App link, start links and sending files
 
-**Mini App link.** In @BotFather the Mini App's address should be the folder's address,
+**Mini App link.** In @BotFather the Mini App's address should be the site's address,
 `https://<user>.github.io/<repository>/` (or the same with `index.html` at the end). Use `/myapps` and
 choose your app to change it. If the bot has a menu button that opens the app, change its address too
 (`/mybots` → your bot → Bot Settings → Menu Button). BotFather's wording may differ slightly.
@@ -408,23 +684,97 @@ pages. Telegram's launch data (after `#`) is kept:
 
 `accel`, `collide` and `collider` work too. Other parameters, such as `?quality=low`, are kept.
 
+**Inside Telegram** the app opens at full height, in its own colours. It uses Telegram's Back button,
+adds **Settings** to the ⋯ menu and gives small vibrations (haptic feedback) for the main buttons, choices,
+collisions, discoveries and warnings; a downward swipe scrolls the app instead of closing it.
+
+**Sending files.** In ⬇ Export, **Send Files to My Telegram Chat** (shown only inside Telegram) sends the
+PNG and the CSV, with Telegram's launch data that says who you are, to a small server: a Cloudflare
+Worker whose address is `TG_EXPORT_WORKER_URL` at the top of `js/sim/export.js`. The worker has the bot
+post both files to your chat. Its code is not part of this repository; if the bot changes, the worker
+has to change with it.
+
 ---
 
-## 10. How the app behaves
+## 12. How the app behaves
 
 **Moving between pages**
-- **Back** (browser, Android, or Telegram's Back button) first closes an open popup, then returns to
-  the welcome page. Inside Telegram, Telegram's own Back button is used, and the page changes do not
-  add entries to the history.
-- **Switching modes.** Selections carry over between the modes and are restored when you come back,
-  for the whole visit (the browser tab or the Telegram session): particle and material, goal speed and
-  ramp, Colliding Mode's projectiles and geometry. Discoveries and the graphics setting carry over too.
+- **Back** (the browser's, Android's or Telegram's) first closes an open popup, then returns to the
+  welcome page. Inside Telegram, Telegram's own Back button is used, and the page changes do not add
+  entries to the history.
+- **Switching modes** keeps your selections (below), and they are there again when you come back.
 - **The tab of the mode already open** restarts that mode from rest.
-- Choosing a mode from the welcome page starts a new run.
+- Choosing a mode on the welcome page starts a new run.
+
+**What is remembered**
+
+| What | For how long | Stored as |
+|---|---|---|
+| The Sound choice | across visits, on this device | `spacs.sound` (localStorage) |
+| The Graphics choice, and the level Auto settled on | across visits, on this device | `spacs.quality.mode`, `spacs.quality.autoLevel` (localStorage) |
+| Selections: particle or material, number of particles, custom mass, dipole limit, goal speed, ramp, time scale, chart mode, collider geometry and projectiles | while the app stays open (the browser tab or the Telegram window), on all its pages | `spacs.session` (sessionStorage) |
+| Discoveries | the same | `spacs.discoveries` (sessionStorage) |
+
+In a private window nothing is kept after it is closed.
+
+**Sound**
+- Browsers let a page make sound only after a tap, so the first tap starts the sound engine.
+- **On**: every sound. **No taps**: the simulation's own sounds only (the beam's hum, a click per
+  revolution, the Geiger counter, collisions, break-ups, the discovery chime). **Off**: silence; the 🔊
+  button shows 🔇.
+- Every sound goes through one master volume, a little louder on phones (their speakers are small), and
+  a limiter that keeps loud moments from crackling.
+- Sound stops while the app is in the background (another tab or app, Telegram minimized, the phone
+  locked). On an iPhone the silent switch silences the app too.
+
+**Graphics quality.** **Auto** (the default) draws at High and steps down to Medium, then Low, only if a
+run is measurably slow and the lower level really makes it faster. The level it finds is remembered, and
+now and then it tries one level up again. **High** is full resolution with glow effects, **Medium** draws
+the viewports at 75 % resolution, **Low** at 50 % and without glows. The physics and the numbers are the
+same at every level. A link can choose a level: `?quality=low` (or `high`, `medium`, `auto`).
 
 **Updates.** The pages check for a new upload when they start, and whenever the app comes back to the
 screen (at most once a minute). A page nobody has touched yet reloads at once. Otherwise a small bar
 offers **Reload**, so a run is never lost.
 
-**Page changes** are animated by the browser (cross-document view transitions). Browsers without
-them, or when the browser skips it, animate just the arriving page.
+**Page changes** come in two steps. The page you leave animates first: the chosen card stays lit while
+the rest fades, the mode tab lights up while the content fades, or the simulator fades out for Home.
+Then the next page opens; while it builds (a fraction of a second on a phone), the screen holds still on
+the last picture, and then the new page comes in. The browser animates this (cross-document view
+transitions); browsers without them get the same steps, with the new page animating itself. With
+"Reduce motion" on in the phone's settings, pages change at once. The timings are `LEAVE_MS` in
+`js/shared/navigation.js` and the "PAGE CHANGES" part of `css/base.css`.
+
+---
+
+## 13. Data sources and simplified models
+
+The numbers were checked in December 2026 against the current editions, and corrected where they
+differed:
+
+- **Beam particles** (`particles.json`: electron, proton, deuteron, …): CODATA 2022 (NIST).
+- **Ions** (`materials.json`): AME2020 atomic masses minus the missing electrons (`charge_e` × 0.000548580 u).
+  Electron binding energies (below 10⁻⁵ u) are left out. Tc-99m includes its 142.68 keV isomer energy.
+- **Created particles** (`created-particles.json`: W, Z, Higgs, top, τ, kaons, Λ, …): masses, lifetimes
+  and branching ratios from the PDG 2026 Review of Particle Physics.
+- **Reaction thresholds** (`collision-matrix.json`): W pair 160.7 GeV, Z + Higgs 216.3 GeV, top pair 345.2 GeV.
+- **Experiment presets** (`experiments.json`): the real beam energies: LHC 6.8 TeV per beam (2022–2026),
+  LEP 104.5 GeV per beam (2000), RHIC 100 GeV per nucleon, and Dubna's ⁴⁸Ca beam at about 5.2 MeV/u.
+- **Help texts** (`glossary.json`): discovery history (Fl, Og, gold), the CMS detector, and the ICRP 103
+  dose limits in the dosimeter text.
+
+Some parts stay simplified on purpose, to keep the game playable:
+
+- the four-stage spallation cascade of Acceleration Mode;
+- the fusion window, 3.5–9.5 MeV/u for every pair (real Coulomb barriers depend on the pair; superheavy
+  experiments use about 4.8–5.7 MeV/u, because a hotter nucleus splits apart);
+- the weights `w` of the outcomes, which are chosen for the game, not measured cross sections;
+- how many shower particles a collision makes and how the energy is shared among them (energy, momentum,
+  charge and baryon number add up exactly, but the energy spectra are not measured ones);
+- the top speeds: 1 − 10⁻¹³ c cannot be reached in a real 4 km ring (electrons would lose about 54 TeV
+  per turn to synchrotron light, and protons would need 2,500-tesla magnets);
+- time: the default slow motion is 198.8 times slower than real time;
+- molecules and grains are torn apart by the stress of the bends ("tidal" break-up), which becomes large
+  at the app's near-light speeds;
+- the Higgs lifetime is the Standard Model value (1.6 × 10⁻²² s); it is too short to be measured directly;
+- the detector guide gives CMS's beam pipe as 2.9 cm (its radius until 2013; it is 2.2 cm now).
