@@ -57,6 +57,7 @@ function computeCurrentSnapshotValues() {
     velocityBeta: kin.beta,
     gamma: kin.gamma,
     energyMeV,
+    tempOrPower: tempK,
     tempK,
     syncPowerW,
     radDoseSvPerHr,
@@ -79,6 +80,7 @@ function pushTelemetrySnapshot(force = false, eventLabel = "") {
     prev.velocityBeta = snap.velocityBeta;
     prev.gamma = snap.gamma;
     prev.energyMeV = snap.energyMeV;
+    prev.tempOrPower = snap.tempOrPower;
     prev.tempK = snap.tempK;
     prev.syncPowerW = snap.syncPowerW;
     prev.radDoseSvPerHr = snap.radDoseSvPerHr;

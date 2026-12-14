@@ -580,8 +580,10 @@
     text-align: left;
   }
   .exp-btn > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     min-width: 0;
-    overflow-wrap: break-word; /* long labels wrap onto a second line instead of being cut off */
   }
   .exp-btn:hover {
     border-color: var(--amber);
@@ -762,29 +764,14 @@
     background: #fb7185;
     box-shadow: 0 0 6px rgba(251, 113, 133, 0.7);
   }
-  /* Milestone labels sit under their ticks: each label ends at its tick (right: 100% − tick %), and its
-     coloured right edge continues the tick (2 px wide, centred like .threshold-tick). The second label has its
-     own row, so the two never overlap however narrow the screen. */
   .threshold-milestones {
-    position: relative;
-    height: 26px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
     font-family: var(--mono);
     font-size: 9.5px;
-    line-height: 13px;
     color: var(--muted);
   }
-  .threshold-milestones > span {
-    position: absolute;
-    top: 0;
-    white-space: nowrap;
-  }
-  .threshold-milestones > span:first-child { left: 0; }
-  .threshold-milestones > .ms-tick {
-    margin-right: -1px;
-    padding-right: 3px;
-    border-right: 2px solid currentColor;
-  }
-  .threshold-milestones > .ms-row2 { padding-top: 13px; }
   .discovery-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1004,16 +991,6 @@
   }
   @media (min-width: 1280px) and (max-width: 1439px) {
     .brand-sub { display: none; }
-  }
-
-  /* Small phones (320–419 px): the ring facts (also in Viewport A's title) and the word "Mode" make room, the
-     two mode tabs share the row, the six speed buttons sit in two even rows, and long legend items wrap */
-  @media (max-width: 419px) {
-    .brand-sub, .tab-word { display: none; }
-    .mode-tabs { flex: 1 1 auto; }
-    .tab-btn { flex: 1 1 0; justify-content: center; }
-    .pill-row { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .vp-legend-items > span { white-space: normal; }
   }
 
   @media (prefers-reduced-motion: reduce) {

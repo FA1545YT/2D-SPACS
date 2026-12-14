@@ -1,25 +1,49 @@
 // =============================================================================
-// 6B. THE SIMULATION'S SOUNDS: BEAM HUM, REVOLUTION CLICKS, COLLISIONS, BREAK-UPS, GEIGER COUNTER
+// 6B. WEB AUDIO API REVOLUTION CLICK SYNTHESIZER (-20 dB) & AUTO-SILENCE
 // =============================================================================
-// They play through the shared audio engine (js/shared/sound.js: audioCtx, masterGain, isMuted), which also
-// makes the tap sounds and holds the sound setting.
+const isMobileAudio = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+let audioCtx = null;
+let masterGain = null;
+let masterCompressor = null;
 let humOsc = null;
 let humGain = null;
+let isMuted = false;
 let lastClickTime = 0.0;
 let lastGeigerTime = 0.0;
 
-// The beam hum: one oscillator, started with the engine and kept silent until the beam circles fast enough
-function startBeamHum() {
-  if (humOsc || !audioCtx) return;
-  const now = audioCtx.currentTime;
-  humOsc = audioCtx.createOscillator();
-  humGain = audioCtx.createGain();
-  humOsc.type = "sine";
-  humOsc.frequency.setValueAtTime(isMobileAudio ? 130.0 : 120.0, now);
-  humGain.gain.setValueAtTime(0.0, now);
-  humOsc.connect(humGain);
-  humGain.connect(masterGain);
-  humOsc.start();
+function ensureAudioContext() {
+  if (!audioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      audioCtx = new AudioCtx();
+      const now = audioCtx.currentTime;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(isMobileAudio ? 2.8 : 1.0, now);
+
+      masterCompressor = audioCtx.createDynamicsCompressor();
+      masterCompressor.threshold.setValueAtTime(-14.0, now);
+      masterCompressor.knee.setValueAtTime(12.0, now);
+      masterCompressor.ratio.setValueAtTime(6.0, now);
+      masterCompressor.attack.setValueAtTime(0.003, now);
+      masterCompressor.release.setValueAtTime(0.15, now);
+
+      masterGain.connect(masterCompressor);
+      masterCompressor.connect(audioCtx.destination);
+
+      humOsc = audioCtx.createOscillator();
+      humGain = audioCtx.createGain();
+      humOsc.type = "sine";
+      humOsc.frequency.setValueAtTime(isMobileAudio ? 130.0 : 120.0, now);
+      humGain.gain.setValueAtTime(0.0, now);
+      humOsc.connect(humGain);
+      humGain.connect(masterGain);
+      humOsc.start();
+    }
+  }
+  if (audioCtx && audioCtx.state === "suspended" && !isMuted && !document.hidden) {
+    audioCtx.resume().catch(() => {});
+  }
 }
 
 function silenceBeamHum() {
@@ -31,8 +55,7 @@ function silenceBeamHum() {
 }
 
 function updateBeamHum(visualRPS, gamma, active) {
-  if (!audioCtx) return;
-  startBeamHum();
+  if (!audioCtx || !humOsc || !humGain) return;
   if (!active || isMuted || document.hidden || !state.running || visualRPS < 18.0) {
     humGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.03);
     return;

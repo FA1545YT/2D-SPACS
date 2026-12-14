@@ -426,13 +426,6 @@ function showTrackInspectionCard(hit, glossary) {
 
   const eFmt = E >= 1e3 ? `${(E / 1e3).toFixed(2)} GeV` : `${E.toFixed(1)} MeV`;
   const ptFmt = pT >= 1e3 ? `${(pT / 1e3).toFixed(2)} GeV/c` : `${pT.toFixed(1)} MeV/c`;
-  // Kinetic energy (E minus the rest energy), for particles with mass
-  const T = Math.max(0, E - (def.mass || 0));
-  const tFmt = T >= 1e3 ? `${(T / 1e3).toFixed(2)} GeV` : T >= 1 ? `${T.toFixed(2)} MeV` : T >= 1e-3 ? `${(T * 1e3).toFixed(1)} keV` : `${(T * 1e6).toFixed(0)} eV`;
-  const kineticHtml = def.mass > 0 ? `<span style="color:var(--muted);font-size:10px;display:block;">kinetic ${tFmt}</span>` : "";
-  const drawnNote = def.id === "fused_compound_nucleus"
-    ? `<div style="margin-bottom:8px;color:var(--muted);">Drawn larger than life: a real heavy nucleus with this momentum curls up within millimetres of the vertex.</div>`
-    : "";
   const layerHuman = humanizeCodeText(def.layer);
 
   showScienceHelpCard(
@@ -441,12 +434,11 @@ function showTrackInspectionCard(hit, glossary) {
     `${formatCleanSymbol(def.symbol)} — ${def.name}`,
     `
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-family:var(--mono);font-size:11.5px;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-      <div><span style="color:var(--muted);font-size:10px;display:block;">Track Energy (E)</span><strong style="color:#fbbf24;">${eFmt}</strong>${kineticHtml}</div>
+      <div><span style="color:var(--muted);font-size:10px;display:block;">Track Energy (E)</span><strong style="color:#fbbf24;">${eFmt}</strong></div>
       <div><span style="color:var(--muted);font-size:10px;display:block;">Transverse Mom. (pT)</span><strong style="color:#38bdf8;">${ptFmt}</strong></div>
       <div style="grid-column:1/-1;"><span style="color:var(--muted);font-size:10px;display:block;">Detector Stopping / Bending Layer</span><strong style="color:#34d399;">${layerHuman}</strong></div>
     </div>
     <div style="margin-bottom:8px;">${bendDesc}</div>
-    ${drawnNote}
     <div>${baseEntry.body.replace(/\n/g, "<br>")}</div>
   `);
 }

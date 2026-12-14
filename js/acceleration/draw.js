@@ -3,7 +3,7 @@
 // =============================================================================
 // Viewport A: the beam (or sphere) on the ring (MODE.drawRingBeams)
 function drawAccelRingBeams({ tel, thetaDrawA, drawBeamMarker }) {
-  drawBeamMarker(thetaDrawA, 1, tel.sp.color || "#38bdf8", accelLiveSymbol(tel.sp));
+  drawBeamMarker(thetaDrawA, 1, tel.sp.color || "#38bdf8", tel.sp.symbol);
 }
 
 // Viewport B's title and legend (MODE.viewportB)
@@ -108,8 +108,6 @@ function drawAccelViewportB(tel, dt, { dpr, w, h, cx, cy }) {
       if (e.mat_only && state.subMode !== "material_sphere") return false;
       if (e.hadron_only && !tel.sp.is_hadron && state.subMode === "particle_beam") return false;
       if (e.eps_c_th && tel.eps_c_eV < e.eps_c_th) return false;
-      // Spallation neutrons, pions and muons need the energy per nucleon as well (an electron at 0.9c has 0.66 MeV)
-      if (HADRONIC_THRESHOLD_MEV[e.badge] && kineticPerNucleonMeV(tel.sp, tel.kin.gamma) < HADRONIC_THRESHOLD_MEV[e.badge]) return false;
       return tel.kin.beta >= (e.beta_th || 0.05) && tel.kin.gamma >= (e.gamma_th || 1.0);
     });
     if (activeSet.length > 0) {
@@ -251,7 +249,9 @@ function drawAccelViewportB(tel, dt, { dpr, w, h, cx, cy }) {
     }
 
     // Compact centered badge above the oval (Symbol | q = +Ne)
-    const activeSym = accelLiveSymbol(tel.sp);
+    const activeSym = (state.nuclearBroken && state.transmutationInfo)
+      ? state.transmutationInfo.badgeLabel
+      : tel.sp.symbol;
     const badgeStr = `${activeSym} | q = +${state.dynamicChargeE}e`;
     ctxB.font = "700 11.5px monospace";
     const textW = ctxB.measureText(badgeStr).width;

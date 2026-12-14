@@ -35,19 +35,11 @@ function setStyle(el, prop, value) {
   }
 }
 
-// Small and large values in exponent form (7.26e-18 W, 2.12e-6 eV), the rest with two decimals
 function formatSI(val, unit) {
   if (val === 0) return `0.00 ${unit}`;
   const abs = Math.abs(val);
-  if (abs < 0.1 || abs >= 1e6) return `${val.toExponential(2)} ${unit}`;
+  if (abs < 1e-3 || abs >= 1e6) return `${val.toExponential(2)} ${unit}`;
   return `${val.toFixed(2)} ${unit}`;
-}
-
-// A photon energy given in eV, in eV, keV or MeV (the ring label and card 3 say the same)
-function formatPhotonEnergyEV(eV) {
-  if (eV >= 1e6) return `${(eV / 1e6).toFixed(2)} MeV`;
-  if (eV >= 1e3) return `${(eV / 1e3).toFixed(2)} keV`;
-  return formatSI(eV, "eV");
 }
 
 const RAD_LEVELS = [
@@ -82,8 +74,7 @@ function updateTelemetryUI(tel) {
   // Card 4: Effective System Temperature & Thermal Marker
   setText(byId("teleTempMain"), `${fmtTempK(tel.tempK)} K`);
   setStyle(byId("thermalMarker"), "left", `${(tel.thermalIdx * 100).toFixed(1)}%`);
-  const tState = tel.tempK < 400.0 ? "Ambient"
-    : tel.thermalIdx < 0.15 ? "Warm"
+  const tState = tel.thermalIdx < 0.15 ? "Cryogenic / Ambient"
     : tel.thermalIdx < 0.45 ? "Adiabatic Heating"
     : tel.thermalIdx < 0.80 ? "High-Energy Plasma"
     : "Extreme Fireball / Breakup";
@@ -128,9 +119,8 @@ function updateTelemetryUI(tel) {
   setClass(byId("bdgSync"), "on", tel.kin.beta >= 0.05);
   setClass(byId("bdgDelta"), "on", tel.kin.beta >= 0.05);
   setClass(byId("bdgBrem"), "on", tel.kin.beta >= 0.10);
-  const tPerNucleon = kineticPerNucleonMeV(tel.sp, tel.kin.gamma);
-  setClass(byId("bdgSpall"), "on", tPerNucleon >= HADRONIC_THRESHOLD_MEV.bdgSpall);
-  setClass(byId("bdgPion"), "on", tPerNucleon >= HADRONIC_THRESHOLD_MEV.bdgPion);
+  setClass(byId("bdgSpall"), "on", tel.kin.beta >= 0.1767);
+  setClass(byId("bdgPion"), "on", tel.kin.beta >= 0.6376);
   setClass(byId("bdgPe"), "on", tel.eps_c_eV >= 4.5);
   setClass(byId("bdgPair"), "on", tel.kin.gamma >= 3.0);
   setClass(byId("bdgStrip"), "on", MODE.stripBadgeOn(tel)); // Acceleration: electrons stripped / breakup
@@ -147,13 +137,12 @@ function buildStatusTickerHtml(tel) {
   if (!state.running && tel.kin.beta < 1e-4) {
     return `<strong style="color:#fbbf24;">Paused at Rest:</strong> Choose your particle or material and press <strong style="color:#38bdf8;">▶ Start</strong> to launch the acceleration ramp.`;
   }
-  // A run stopped in the background says so first, even with a collision on screen
+  // The mode's own message that comes first (Colliding: the collision just seen)
+  const priorityHtml = MODE.tickerPriorityHtml(tel);
+  if (priorityHtml) return priorityHtml;
   if (!state.running && state.pausedBy === "background") {
     return `<strong style="color:#fbbf24;">Paused Automatically:</strong> the run stopped while 2D SPACS was in the background. Press <strong style="color:#38bdf8;">▶ Start</strong> to continue.`;
   }
-  // The mode's own message that comes next (Colliding: the collision just seen)
-  const priorityHtml = MODE.tickerPriorityHtml(tel);
-  if (priorityHtml) return priorityHtml;
   // The mode's own messages (Acceleration: spallation, breakup, the magnet limit, the focused beam)
   const modeHtml = MODE.tickerHtml(tel);
   if (modeHtml) return modeHtml;

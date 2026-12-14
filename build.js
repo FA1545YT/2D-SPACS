@@ -57,7 +57,7 @@ const DETECTOR_LAYERS = ["ECAL", "TRACKER_ECAL", "MUON_CHAMBERS", "VERTEX_DECAY_
 // Created particles the code uses by name: the shower after every collision, superheavy fusion and
 // fallbacks (js/colliding/collision.js). Names written as CREATED_PARTICLES.name are found automatically.
 const CODE_CREATED_IDS = ["gamma", "e_minus", "e_plus", "mu_minus", "mu_plus", "pi_plus", "pi_minus", "pi_zero",
-  "K_plus", "K_minus", "proton", "antiproton", "neutron", "fused_compound_nucleus"];
+  "K_plus", "K_minus", "proton", "neutron", "fused_compound_nucleus"];
 const U_TO_MEV = 931.49410242;     // 1 u in MeV/c²
 const U_TO_KG = 1.66053906660e-27; // 1 u in kg
 
@@ -355,12 +355,11 @@ const CREATED_RULES = {
   th: R.num({ min: 0 }),
   layer: R.oneOf(DETECTOR_LAYERS),
   decays: R.list(R.any(), false, "a list [ … ] of decays (use [] for a particle that does not decay)"),
-  B: R.optional(R.int({})),
   rare: R.optional(R.bool)
 };
 const DECAY_RULES = { br: R.num({ above: 0, max: 1 }), out: R.list(R.string, true) };
 const REGIME_RULES = { mech: CODE_ID_RULE, T_model: CODE_ID_RULE, channels: R.list(R.any(), true, "a list [ … ] with at least one channel") };
-const CHANNEL_RULES = { out: R.list(R.string, true), w: R.num({ above: 0 }), min: R.optional(R.num({ above: 0 })), mech: R.optional(CODE_ID_RULE) };
+const CHANNEL_RULES = { out: R.list(R.string, true), w: R.num({ above: 0 }), min: R.optional(R.num({ above: 0 })) };
 
 const EXPERIMENT_RULES = {
   id: CODE_ID_RULE,
@@ -394,20 +393,18 @@ function checkData(problems, code, pages) {
   const raw = {};
   for (const name of DATA_FILES) raw[name] = loadJSON(`data/${name}.json`, problems);
 
-  // elements.json: { "1": { "symbol": "H", "name": "Hydrogen" }, … }, up to Z = 122: fusion makes elements up to
-  // Z₁ + Z₂ = 122 (js/colliding/collision.js), and 119–122 have temporary IUPAC names (Ununennium …)
-  const MAX_ELEMENT_Z = 122;
+  // elements.json: { "1": { "symbol": "H", "name": "Hydrogen" }, … }
   const elements = new Map();
   for (const [key, el] of checkMap("data/elements.json", raw.elements, R.match(/^[1-9][0-9]*$/, "an atomic number like \"26\""), problems)) {
     const where = `data/elements.json › "${key}"`;
-    if (Number(key) > MAX_ELEMENT_Z) problems.error(where, `atomic numbers go up to ${MAX_ELEMENT_Z}`);
+    if (Number(key) > 118) problems.error(where, "atomic numbers go up to 118");
     if (checkEntry(el, { symbol: R.match(/^[A-Z][a-z]{0,2}$/, "an element symbol like \"Fe\""), name: R.text }, where, problems)) {
       elements.set(Number(key), el);
     }
   }
   if (raw.elements !== undefined) {
     const missing = [];
-    for (let z = 1; z <= MAX_ELEMENT_Z; z++) if (!elements.has(z)) missing.push(z);
+    for (let z = 1; z <= 118; z++) if (!elements.has(z)) missing.push(z);
     if (missing.length) problems.warn("data/elements.json", `no entry for Z = ${missing.join(", ")} (shown as "Element <Z>")`);
   }
 
@@ -516,7 +513,7 @@ function checkData(problems, code, pages) {
   };
   for (const [key, c] of created) needsLabel(c.layer, `data/created-particles.json › "${key}"`);
 
-  // collision-matrix.json: family → regime → { mech, T_model, channels: [{ out, w, min?, mech? }] }
+  // collision-matrix.json: family → regime → { mech, T_model, channels: [{ out, w, min? }] }
   const producible = new Set(); // what collisions can report (for the discoveries)
   const matrix = raw["collision-matrix"];
   if (matrix !== undefined && !isObject(matrix)) problems.error("data/collision-matrix.json", "must be an object { … }");
@@ -548,23 +545,18 @@ function checkData(problems, code, pages) {
         entry.channels.forEach((channel, i) => {
           const chWhere = `${where} › channel ${i + 1}`;
           if (!checkEntry(channel, CHANNEL_RULES, chWhere, problems) || !Array.isArray(channel.out)) return;
-          if (channel.mech !== undefined) needsLabel(channel.mech, chWhere);
           for (const out of channel.out) {
             if (typeof out !== "string") continue;
             if (!created.has(out)) {
               if (raw["created-particles"] !== undefined) problems.error(chWhere, `"${out}" is not in data/created-particles.json`);
               continue;
             }
-            // a particle that decays at once is reported together with what it decays into, and so on
-            const addWithDecays = id => {
-              if (producible.has(id) || !created.has(id)) return;
-              producible.add(id);
-              const c = created.get(id);
-              if (Array.isArray(c.decays) && isNumber(c.tau) && c.tau < 1e-12) {
-                for (const d of c.decays) if (isObject(d) && Array.isArray(d.out)) d.out.forEach(addWithDecays);
-              }
-            };
-            addWithDecays(out);
+            producible.add(out);
+            const c = created.get(out);
+            // a particle that decays at once is reported together with what it decays into
+            if (Array.isArray(c.decays) && isNumber(c.tau) && c.tau < 1e-12) {
+              for (const d of c.decays) if (isObject(d) && Array.isArray(d.out)) d.out.forEach(x => producible.add(x));
+            }
           }
         });
       }

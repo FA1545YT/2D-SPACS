@@ -11,9 +11,8 @@
 // 30 fps however light they are): there a lower level would not help, so quality stays High. The
 // level found is remembered for the next launch, and Auto now and then tries one level up again.
 //
-// This file holds the choice and opens and closes the settings popup (also on the welcome page); the Auto
-// governor and the drawing side are in js/sim/quality.js, which fills in qualityHooks. The popup's Sound
-// choice is js/shared/sound.js.
+// This file holds the choice and the settings popup (also on the welcome page); the Auto governor and
+// the drawing side are in js/sim/quality.js, which fills in qualityHooks.
 const QUALITY_LEVELS = ["high", "medium", "low"];
 const QUALITY_SETTINGS = Object.freeze({
   high: Object.freeze({ pixelScale: 1.0, glow: true, telemetryMs: 45 }),

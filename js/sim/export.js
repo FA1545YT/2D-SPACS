@@ -69,7 +69,7 @@ function buildPostRunCSVBlob() {
     }
   }
 
-  const lines = ["t_sim_s,beta,gamma,energy_MeV,temp_K,sync_power_W,rad_uSv_h,key_event"];
+  const lines = ["t_sim_s,beta,gamma,energy_MeV,temp_or_power,rad_uSv_h,key_event"];
   for (let i = 0; i < hist.length; i++) {
     const pt = hist[i];
     const rad_uSv = pt.radDoseSvPerHr * 1e6;
@@ -79,8 +79,7 @@ function buildPostRunCSVBlob() {
       pt.velocityBeta.toFixed(9),
       pt.gamma.toExponential(6),
       pt.energyMeV.toExponential(6),
-      pt.tempK.toExponential(5),
-      pt.syncPowerW.toExponential(5),
+      pt.tempOrPower.toExponential(5),
       rad_uSv.toExponential(5),
       `"${evStr}"`
     ].join(","));
@@ -150,7 +149,7 @@ function renderPostRunReportCanvas() {
     ctx.fillStyle = "#38bdf8";
     ctx.font = "700 13px monospace";
     ctx.textAlign = "left";
-    ctx.fillText(`${i + 1}. ${metricShortLabel(mKey)}`, 42, cy + 17);
+    ctx.fillText(`${i + 1}. ${METRIC_CONFIGS[mKey].shortLabel}`, 42, cy + 17);
   }
 
   // Chronological Key Moments Log at Bottom

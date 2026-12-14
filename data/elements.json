@@ -116,9 +116,5 @@
   "115": { "symbol": "Mc", "name": "Moscovium" },
   "116": { "symbol": "Lv", "name": "Livermorium" },
   "117": { "symbol": "Ts", "name": "Tennessine" },
-  "118": { "symbol": "Og", "name": "Oganesson" },
-  "119": { "symbol": "Uue", "name": "Ununennium" },
-  "120": { "symbol": "Ubn", "name": "Unbinilium" },
-  "121": { "symbol": "Ubu", "name": "Unbiunium" },
-  "122": { "symbol": "Ubb", "name": "Unbibium" }
+  "118": { "symbol": "Og", "name": "Oganesson" }
 }

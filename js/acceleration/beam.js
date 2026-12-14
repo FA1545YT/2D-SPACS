@@ -20,7 +20,7 @@ Object.assign(state, {
   debrisShards: [],
   nuclearBroken: false,
   transmutationInfo: null,
-  activeNuclide: { z: 0, a: 0, sym: "", name: "", stage: 0, fragments: "" },
+  activeNuclide: { z: 0, a: 0, sym: "", name: "", stage: 0, refZ: 0, refA: 0 },
   bunchParticles: [],
   secondarySparks: []
 });
@@ -73,12 +73,8 @@ function buildCustomMassSpecies(base, massSlider) {
     sigma_t = Math.pow(10, 7.7 + f * 1.0);
     T_break = 350 + f * 1450;
   }
-  // Not the preset's nucleus any more: no Z, A or atomic structure, so it can't spallate (no ²⁰⁰Hg → ¹⁹⁷Au)
   return {
     ...base,
-    Z: 0,
-    A: 0,
-    structure: "custom_sphere",
     name: `Custom Sphere (${mass_u.toExponential(2)} u)`,
     symbol: `Custom(${qDef}+)`,
     mass_u,
@@ -102,21 +98,9 @@ function initActiveNuclideFromSpecies(sp) {
     sym,
     name: el.name || sp.name,
     stage: 0,
-    fragments: "" // what stage 3 shattered the nucleus into (the left side of stage 4)
+    refZ: z === 80 ? 79 : z,
+    refA: z === 80 ? 197 : a
   };
-}
-
-// The beam's name as it is now: after a spallation, what it has become (¹⁹⁷Au (Gold), …); else its own symbol
-function accelLiveSymbol(sp) {
-  return state.nuclearBroken && state.transmutationInfo ? state.transmutationInfo.badgeLabel : sp.symbol;
-}
-
-// The most charge the sphere can carry now: the preset's limit, and no more than the protons of the single
-// nucleus a spallation has left (¹⁸⁹Ir can't be 80+)
-function accelMaxChargeE(sp) {
-  const cap = sp.max_charge_e || sp.charge_e;
-  const nuc = state.activeNuclide;
-  return state.nuclearBroken && nuc && nuc.stage >= 1 && nuc.stage <= 2 ? Math.min(cap, nuc.z) : cap;
 }
 
 // One debris shard on the stretched oval (shared by nuclear spallation & material breakup).
@@ -172,27 +156,6 @@ function applyCascadeStageToShards(stage, rx, ry, stretchX, compressY) {
   }
 }
 
-// The light particles a nucleus sheds going from (z0, a0) to (z1, a1), so every stage's equation balances:
-// up to maxAlphas alphas, then the remaining protons and neutrons ("α + 4n" for ¹⁹⁷Au → ¹⁸⁹Ir; "" if none)
-function shedParticles(z0, a0, z1, a1, maxAlphas) {
-  const dZ = Math.max(0, z0 - z1);
-  const dN = Math.max(0, (a0 - z0) - (a1 - z1));
-  const alphas = Math.min(maxAlphas, Math.floor(dZ / 2), Math.floor(dN / 2));
-  const p = dZ - 2 * alphas;
-  const n = dN - 2 * alphas;
-  const parts = [];
-  if (alphas > 0) parts.push(alphas === 1 ? "α" : `${alphas}α`);
-  if (p > 0) parts.push(p === 1 ? "p⁺" : `${p}p⁺`);
-  if (n > 0) parts.push(n === 1 ? "n" : `${n}n`);
-  return { alphas, text: parts.join(" + ") };
-}
-
-// The same as " + …" after a stage's product (stages 1 and 2 shed at most 2 alphas)
-function shedParticlesText(z0, a0, z1, a1) {
-  const shed = shedParticles(z0, a0, z1, a1, 2).text;
-  return shed ? ` + ${shed}` : "";
-}
-
 function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
   const nuc = state.activeNuclide;
   if (!nuc || (sp.Z || 0) < 2) return;
@@ -221,6 +184,8 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     } else if (nuc.z === 80) {
       nuc.z = 79;
       nuc.a = 197;
+      nuc.refZ = 79;
+      nuc.refA = 197;
       nuc.sym = "¹⁹⁷Au";
       nuc.name = "Gold";
       nuc.stage = 1;
@@ -239,6 +204,8 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
       const dSym = `${toSuperscriptNum(aD)}${el.sym}`;
       nuc.z = zD;
       nuc.a = aD;
+      nuc.refZ = zD;
+      nuc.refA = aD;
       nuc.sym = dSym;
       nuc.name = el.name;
       nuc.stage = 1;
@@ -258,18 +225,16 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     state.fragmented = true;
     state.nuclearBroken = true;
     const prevSym = nuc.sym;
-    if (nuc.z >= 77) {
-      // Heavy nuclei (iridium and up) are cut down to ¹⁸⁹Ir
-      const shed = shedParticlesText(nuc.z, nuc.a, 77, 189);
+    if (nuc.z >= 76) {
       nuc.z = 77;
       nuc.a = 189;
-      nuc.sym = "¹⁸⁹Ir";
-      nuc.name = "Iridium";
+      nuc.sym = "¹⁸⁹Ir / ¹⁹²Pt";
+      nuc.name = "Iridium / Platinum";
       nuc.stage = 2;
       state.transmutationInfo = {
         stage: 2,
-        pillText: `Stage 2: ${prevSym} → ¹⁸⁹Ir (Iridium)${shed}`,
-        badgeLabel: "¹⁸⁹Ir (Deep Spallation)",
+        pillText: `Stage 2: ${prevSym} → ¹⁸⁹Ir (Iridium) + ¹⁹²Pt + α + p⁺ + 3n`,
+        badgeLabel: "¹⁸⁹Ir / ¹⁹²Pt (Deep Spallation)",
         isGold: false
       };
     } else {
@@ -277,7 +242,6 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
       const aD = Math.max(zD, nuc.a - 4);
       const el = lookupElement(zD);
       const dSym = `${toSuperscriptNum(aD)}${el.sym}`;
-      const shed = shedParticlesText(nuc.z, nuc.a, zD, aD);
       nuc.z = zD;
       nuc.a = aD;
       nuc.sym = dSym;
@@ -285,7 +249,7 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
       nuc.stage = 2;
       state.transmutationInfo = {
         stage: 2,
-        pillText: `Stage 2: ${prevSym} → ${dSym} (${el.name})${shed}`,
+        pillText: `Stage 2: ${prevSym} → ${dSym} (${el.name}) + α + p⁺ + n`,
         badgeLabel: `${dSym} (${el.name})`,
         isGold: false
       };
@@ -293,55 +257,59 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     applyCascadeStageToShards(2, rx, ry, stretchX, compressY);
   }
 
-  // Stage 3: Nuclear Multi-Fragmentation (gamma >= 5000, ~1 - 2e-8c). The nucleus left by stage 2 shatters
-  // into α clusters and free protons and neutrons; one heavier than iron (Z > 26, with the 30 neutrons iron
-  // needs) also leaves a ⁵⁶Fe fragment. Every nucleon is counted, so the equation balances:
-  // ¹⁸⁹Ir → ⁵⁶Fe (Iron) + 25α + p⁺ + 32n.
+  // Stage 3: Nuclear Multi-Fragmentation (gamma >= 5000, ~1 - 2e-8c)
   if (gamma >= 5000.0 && nuc.stage < 3 && (sp.Z || 0) > 2) {
     state.fragmented = true;
     state.nuclearBroken = true;
-    const prevSym = nuc.sym;
-    const keepsIron = nuc.z > 26 && nuc.a - nuc.z >= 30;
-    const shed = keepsIron ? shedParticles(nuc.z, nuc.a, 26, 56, Infinity) : shedParticles(nuc.z, nuc.a, 0, 0, Infinity);
-    const alphaWord = shed.alphas === 1 ? "α Cluster" : `${shed.alphas}α Clusters`;
-    nuc.fragments = keepsIron ? `⁵⁶Fe + ${shed.text}` : shed.text;
     nuc.stage = 3;
-    nuc.name = keepsIron ? "Iron & Alpha Clusters" : "Alpha Clusters";
-    state.transmutationInfo = {
-      stage: 3,
-      pillText: `Stage 3: ${prevSym} → ${keepsIron ? `⁵⁶Fe (Iron) + ${shed.text}` : shed.text}`,
-      badgeLabel: shed.alphas > 0 ? `${keepsIron ? "⁵⁶Fe + " : ""}${alphaWord}` : `${prevSym} Fragments`,
-      isGold: false
-    };
+    if ((sp.Z || 0) > 26) {
+      nuc.z = 26;
+      nuc.a = 56;
+      nuc.sym = "⁵⁶Fe + α";
+      nuc.name = "Iron & Alpha Clusters";
+      state.transmutationInfo = {
+        stage: 3,
+        pillText: "Stage 3: Multi-Fragmentation → ⁵⁶Fe (Iron) + ⁴He (α) + p⁺ + n",
+        badgeLabel: "⁵⁶Fe + ⁴He Clusters",
+        isGold: false
+      };
+    } else {
+      nuc.z = 2;
+      nuc.a = 4;
+      nuc.sym = "⁴He (α) + p⁺";
+      nuc.name = "Alpha Sub-Clusters";
+      state.transmutationInfo = {
+        stage: 3,
+        pillText: "Stage 3: Multi-Fragmentation → ⁴He (α Clusters) + p⁺ + n",
+        badgeLabel: "⁴He (α) + p⁺ + n",
+        isGold: false
+      };
+    }
     applyCascadeStageToShards(3, rx, ry, stretchX, compressY);
   }
 
-  // Stage 4: Complete Disintegration into Free Nucleons (gamma >= 500000, ~1 - 2e-12c). Stage 3's fragments
-  // dissolve, so all Z protons and A − Z neutrons of the nucleus that shattered are free:
-  // ⁵⁶Fe + 25α + p⁺ + 32n → 77p⁺ + 112n (¹⁸⁹Ir: Z = 77, A = 189).
+  // Stage 4: Complete Disintegration into Free Nucleons (gamma >= 500000, ~1 - 2e-12c)
   if (gamma >= 500000.0 && nuc.stage < 4 && (sp.Z || 0) > 1) {
     state.fragmented = true;
     state.nuclearBroken = true;
-    const pCnt = nuc.z;
-    const nCnt = nuc.a - nuc.z;
-    const before = nuc.fragments || nuc.sym;
-    const freed = nCnt > 0 ? `${pCnt}p⁺ + ${nCnt}n` : `${pCnt}p⁺`;
+    const pCnt = nuc.refZ || sp.Z || 1;
+    const totA = nuc.refA || sp.A || Math.max(pCnt, Math.round(sp.mass_u || 1));
+    const nCnt = Math.max(1, totA - pCnt);
     nuc.stage = 4;
-    nuc.sym = freed;
+    nuc.z = 1;
+    nuc.a = 1;
+    nuc.sym = `${pCnt}p⁺ + ${nCnt}n`;
     nuc.name = "Free Nucleon Plasma";
     state.transmutationInfo = {
       stage: 4,
-      pillText: `Stage 4: ${before} → ${freed} (Free Nucleon Plasma)`,
-      badgeLabel: `${freed} Plasma`,
+      pillText: `Stage 4: Total Breakdown → ${pCnt}p⁺ + ${nCnt}n (Free Nucleon Plasma)`,
+      badgeLabel: `${pCnt}p⁺ + ${nCnt}n Plasma`,
       isGold: false
     };
     applyCascadeStageToShards(4, rx, ry, stretchX, compressY);
   }
 
   if (nuc.stage > prevStage) {
-    // A single nucleus holds no more charge than its protons (²⁰⁰Hg⁸⁰⁺ → ¹⁹⁷Au⁷⁹⁺)
-    if (state.subMode === "material_sphere") state.dynamicChargeE = Math.min(state.dynamicChargeE, accelMaxChargeE(sp));
-    updateSpeciesPropertiesCard(); // the card names what the beam has become
     state.radSpike_mSv = Math.max(state.radSpike_mSv, 18.0 + 45.0 * nuc.stage);
     playBreakdownSound();
     haptic("notification", "warning");
@@ -371,17 +339,16 @@ function accelBeforeRevolution(step) {
     const eKin_eV = 0.5 * (CONST.m_e / CONST.e) * kin.v * kin.v;
     const E_motional = kin.u * CONST.c * B_req;
     const E_otbi = 3.2e8 * Math.pow(sp.bind_eV || 10, 2) / Math.max(1, qZ);
-    const maxQ = accelMaxChargeE(sp);
-    if (isRunning && (eKin_eV > (sp.bind_eV || 15) || E_motional >= 0.25 * E_otbi) && state.dynamicChargeE < maxQ) {
+    if (isRunning && (eKin_eV > (sp.bind_eV || 15) || E_motional >= 0.25 * E_otbi) && state.dynamicChargeE < (sp.max_charge_e || qZ)) {
       if (Math.random() < dt * 8.0) {
         const prevQ = state.dynamicChargeE;
-        state.dynamicChargeE = Math.min(maxQ, state.dynamicChargeE + 1);
+        state.dynamicChargeE = Math.min(sp.max_charge_e, state.dynamicChargeE + 1);
         qZ = state.dynamicChargeE;
         qC = qZ * CONST.e;
         if (prevQ === sp.charge_e) {
           recordKeyMoment("e_strip_onset", `e⁻ Stripping (+${state.dynamicChargeE}e)`, "#38bdf8");
         }
-        if (state.dynamicChargeE === maxQ) {
+        if (state.dynamicChargeE === sp.max_charge_e) {
           recordKeyMoment("e_strip_max", `Full Strip (+${state.dynamicChargeE}e)`, "#22d3ee");
         }
         updateSpeciesPropertiesCard();

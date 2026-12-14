@@ -25,11 +25,9 @@ function collidingHoldRamp(dt) {
 
 // After the revolution step (MODE.afterRevolution)
 function collidingAfterRevolution({ etaTarget, prevUnwrappedA, dTheta }) {
-  // Auto-Collide: only once the ramp has reached the goal speed (stepPhysics sets state.eta to etaTarget
-  // exactly), and when the beams cross IP1. A window in rapidity fired far too early: near c, 3 % of the
-  // rapidity is a factor of about 1.5 in γ.
+  // Auto-Collide trigger check when target speed is reached & beams cross IP1
   if (state.collidePhase === "PHASE_1_RAMP" && state.running && state.autoCollide) {
-    if (etaTarget > 0.01 && Math.abs(state.eta - etaTarget) <= 1e-9 * etaTarget) {
+    if (etaTarget > 0.01 && Math.abs(state.eta - etaTarget) <= 0.03 * etaTarget + 1e-4) {
       const factor = state.colliderGeo === "FIXED_TARGET" ? 1.0 : 2.0;
       const kPrev = Math.floor((factor * prevUnwrappedA) / TWO_PI);
       const kNext = Math.floor((factor * state.unwrappedA) / TWO_PI);
@@ -68,7 +66,6 @@ function buildExperimentButtons() {
     btn.className = "exp-btn";
     btn.type = "button";
     btn.dataset.exp = exp.id;
-    if (exp.note) btn.title = exp.note; // the optional "note": a tooltip, also read out by screen readers
     const label = document.createElement("span");
     label.textContent = exp.label;
     const tag = document.createElement("span");
@@ -154,7 +151,6 @@ function wireCollidingControls() {
   });
   document.getElementById("btnTriggerCollide").addEventListener("click", () => {
     ensureAudioContext();
-    tapAnswered(); // the collision makes its own sound
     state.running = true;
     updatePlaybackUI();
     executeVertexCollision();
@@ -165,7 +161,6 @@ function wireCollidingControls() {
     e.stopPropagation();
     if (state.collidePhase === "PHASE_3_DETECTOR") {
       ensureAudioContext();
-      tapAnswered(); // the collision sound plays again
       state.collisionTimePost = 0.0;
       state.radSpike_mSv = Math.max(state.radSpike_mSv, 95.0);
       state.running = true;
@@ -180,7 +175,6 @@ function wireCollidingControls() {
     btn.addEventListener("click", () => {
       haptic("impact", "medium");
       ensureAudioContext();
-      uiSound("confirm");
       const preset = EXPERIMENTS.find(exp => exp.id === btn.dataset.exp);
       setColliderGeometry(preset ? preset.geometry : "HEAD_ON");
       if (preset) {
@@ -234,33 +228,25 @@ function updateCollidingCard3(tel) {
   const mult = state.lastCollisionEvent ? state.lastCollisionEvent.multiplicity : 0;
   setText(byId("teleCard3Sub2"), `Multiplicity = ${mult} tracks`);
 
-  // Update Live Higgs & Regime Threshold Meter in Colliding Mode Sidebar. With nuclei, molecules or grains
-  // it shows √s_NN, the energy of one colliding nucleon pair: new particles are made in single
-  // nucleon–nucleon collisions (collision.js, channelEnergyMeV), so only √s_NN can be read against the ticks.
+  // Update Live Higgs & Regime Threshold Meter in Colliding Mode Sidebar
   const lblLiveSqrtS = byId("lblLiveSqrtS");
   const barLive = byId("barLiveThreshold");
   if (lblLiveSqrtS && barLive) {
-    const perPair = isMadeOfNucleons(spA) || isMadeOfNucleons(spB);
-    const meterKin = perPair
-      ? nucleonPairKinematics(spA, tel.kin.u, spB, state.colliderGeo === "FIXED_TARGET" ? 0 : tel.kin.u, state.colliderGeo)
-      : cKin;
-    const mStr = formatEnergyMeV(meterKin.sqrt_s);
-    setHidden(byId("lblLiveSqrtSNN"), !perPair);
-    // Shown only for a pair that would really fuse here (collision.js: fusionProduct, FUSION_WINDOW_MEV_PER_U)
-    const inFusionWin = isInFusionWindow(cKin.E_rel_MeV_per_u) && fusionProduct(spA, spB) !== null;
+    const isBothAtomic = (spA.Z >= 1) && ((spA.n_atoms || 1) === 1) && (spB.Z >= 1) && ((spB.n_atoms || 1) === 1);
+    const inFusionWin = isBothAtomic && cKin.E_rel_MeV_per_u >= 3.3 && cKin.E_rel_MeV_per_u <= 9.8;
     setText(lblLiveSqrtS, inFusionWin
-      ? `${mStr} (${cKin.E_rel_MeV_per_u.toFixed(1)} MeV/u • Fusion Window!)`
-      : mStr);
-    // Map √s from 1 GeV (1e3 MeV) to 10^6.2 MeV (~1.58 TeV) logarithmically onto [0, 100%]
+      ? `${sStr} (${cKin.E_rel_MeV_per_u.toFixed(1)} MeV/u • Fusion Window!)`
+      : sStr);
+    // Map sqrt_s from 1 GeV (1e3 MeV) to 1 TeV (1e6 MeV) logarithmically onto [0, 100%]
     const logMin = 3.0; // 10^3 MeV = 1 GeV
     const logMax = 6.2; // ~1.58 TeV
-    const logCur = Math.log10(Math.max(100.0, meterKin.sqrt_s));
+    const logCur = Math.log10(Math.max(100.0, cKin.sqrt_s));
     const fillPct = Math.max(2.0, Math.min(100.0, ((logCur - logMin) / (logMax - logMin)) * 100.0));
     setStyle(barLive, "width", `${fillPct.toFixed(1)}%`);
   }
 }
 
-// The collision just seen leads the status line (after the "Paused Automatically" note of a run stopped in the background)
+// The collision just seen comes first in the status line (before the shared "paused" messages)
 function collidingTickerPriorityHtml() {
   if (state.collidePhase === "PHASE_3_DETECTOR" && state.lastCollisionEvent) {
     const ev = state.lastCollisionEvent;
@@ -268,7 +254,7 @@ function collidingTickerPriorityHtml() {
       return `<strong style="color:#fde047;">Heavy-Ion Fusion Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> fused in the Coulomb-barrier window (<span style="color:#fbbf24;font-weight:700;">${ev.ePerU_MeV.toFixed(1)} MeV/u</span>) to synthesize <strong style="color:#fde047;">${ev.fusedSummary}</strong>!`;
     }
     const sFmt = formatEnergyMeV(ev.sqrt_s_MeV, 2, 2, 1);
-    return `<strong style="color:#34d399;">Collision Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.reaction}</span> (<span style="color:#fbbf24;font-weight:700;">√s = ${sFmt}</span>) at <span style="color:#fb7185;font-weight:700;">${ev.T_peak_K.toExponential(2)} K</span>, leaving <strong style="color:#fff;">${ev.multiplicity} particle tracks</strong>.`;
+    return `<strong style="color:#34d399;">Collision Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> (<span style="color:#fbbf24;font-weight:700;">√s = ${sFmt}</span>) triggered <strong style="color:#34d399;">${humanizeCodeText(ev.mechanism)}</strong> at <span style="color:#fb7185;font-weight:700;">${ev.T_peak_K.toExponential(2)} K</span>, producing <strong style="color:#fff;">${ev.multiplicity} particle tracks</strong>.`;
   }
   return "";
 }
