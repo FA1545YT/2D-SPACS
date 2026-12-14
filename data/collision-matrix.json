@@ -23,21 +23,22 @@
       "mech": "electroweak_Z_pole_and_diboson",
       "T_model": "EW_VERTEX",
       "channels": [
-        { "out": ["Z_zero"], "w": 0.38, "min": 86000 },
-        { "out": ["pi_plus", "pi_minus", "K_plus", "K_minus", "pi_zero"], "w": 0.25, "min": 2000 },
-        { "out": ["mu_minus", "mu_plus"], "w": 0.12, "min": 211.32 },
-        { "out": ["tau_minus", "tau_plus"], "w": 0.12, "min": 3553.86 },
-        { "out": ["W_plus", "W_minus"], "w": 0.13, "min": 160738.4 }
+        { "out": ["Z_zero", "gamma"], "w": 0.38, "min": 91187 },
+        { "out": ["pi_plus", "pi_minus", "K_plus", "K_minus", "pi_zero"], "w": 0.25, "min": 2000, "mech": "annihilation_to_quark_pair" },
+        { "out": ["mu_minus", "mu_plus"], "w": 0.12, "min": 211.32, "mech": "annihilation_to_lepton_pair" },
+        { "out": ["tau_minus", "tau_plus"], "w": 0.12, "min": 3553.86, "mech": "annihilation_to_lepton_pair" },
+        { "out": ["W_plus", "W_minus"], "w": 0.13, "min": 160724 },
+        { "out": ["Z_zero", "H_zero"], "w": 0.08, "min": 216318 }
       ]
     },
     "R4_MULTI_TEV_FRONTIER": {
       "mech": "multi_tev_ee_collider",
       "T_model": "EW_VERTEX",
       "channels": [
-        { "out": ["top_quark", "antitop_quark"], "w": 0.25, "min": 345140 },
-        { "out": ["W_plus", "W_minus"], "w": 0.28, "min": 160738.4 },
-        { "out": ["Z_zero", "H_zero"], "w": 0.22, "min": 216388 },
-        { "out": ["H_zero", "nu_e", "nu_e"], "w": 0.25, "min": 125200 }
+        { "out": ["top_quark", "antitop_quark"], "w": 0.25, "min": 345200 },
+        { "out": ["W_plus", "W_minus"], "w": 0.28, "min": 160724 },
+        { "out": ["Z_zero", "H_zero"], "w": 0.22, "min": 216318 },
+        { "out": ["H_zero", "nu_e", "nu_e"], "w": 0.25, "min": 125130 }
       ]
     }
   },
@@ -282,7 +283,8 @@
             "molecular_ion_fragment",
             "e_minus"
           ],
-          "w": 1
+          "w": 1,
+          "min": 15
         }
       ]
     },
@@ -290,7 +292,7 @@
       "mech": "independent_nuclei_dis_and_localized_qgp_microfireball",
       "T_model": "BJORKEN_MICRO_QGP",
       "channels": [
-        { "out": ["qgp_fireball", "pi_plus", "pi_minus", "dust_plasma_ejecta", "e_minus"], "w": 1 }
+        { "out": ["qgp_fireball", "pi_plus", "pi_minus", "dust_plasma_ejecta", "e_minus"], "w": 1, "min": 5000 }
       ]
     },
     "R4_MULTI_TEV_FRONTIER": {
@@ -299,9 +301,10 @@
       "channels": [
         {
           "out": ["qgp_fireball", "pi_plus", "pi_minus", "K_plus", "K_minus", "dust_plasma_ejecta", "e_minus"],
-          "w": 0.85
+          "w": 0.85,
+          "min": 350000
         },
-        { "out": ["qgp_fireball", "Z_zero", "dust_plasma_ejecta", "e_minus"], "w": 0.15 }
+        { "out": ["qgp_fireball", "Z_zero", "dust_plasma_ejecta", "e_minus"], "w": 0.15, "min": 350000 }
       ]
     }
   }

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="5e5f958ae086">
+<meta name="spacs-build" content="3bb06696091b">
 <!-- BEGIN SHARED: head -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -51,41 +51,42 @@
 </script>
 <!-- END SHARED: head -->
 <title>Colliding Mode — 2D SPACS</title>
-<link rel="stylesheet" href="css/base.css?v=0d23872269">
-<link rel="stylesheet" href="css/simulator.css?v=34294669f4">
+<link rel="stylesheet" href="css/base.css?v=c4a0b42d4d">
+<link rel="stylesheet" href="css/simulator.css?v=573a5d7043">
 <!-- Data files (data/*.json), fetched while the page loads; the simulator starts once all have arrived (js/sim/data.js) -->
 <link rel="preload" as="fetch" crossorigin href="data/particles.json?v=4cfe195434" data-spacs-data="particles">
-<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=89636e7ec4" data-spacs-data="materials">
-<link rel="preload" as="fetch" crossorigin href="data/created-particles.json?v=7db1583f16" data-spacs-data="created-particles">
-<link rel="preload" as="fetch" crossorigin href="data/collision-matrix.json?v=b5ab5dbc2a" data-spacs-data="collision-matrix">
-<link rel="preload" as="fetch" crossorigin href="data/elements.json?v=8825064d7c" data-spacs-data="elements">
-<link rel="preload" as="fetch" crossorigin href="data/labels.json?v=5c4d8be84a" data-spacs-data="labels">
-<link rel="preload" as="fetch" crossorigin href="data/experiments.json?v=1d2b3ba13e" data-spacs-data="experiments">
-<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=62eef99542" data-spacs-data="discoveries">
+<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=87b3b3ad9d" data-spacs-data="materials">
+<link rel="preload" as="fetch" crossorigin href="data/created-particles.json?v=8fb4f1111d" data-spacs-data="created-particles">
+<link rel="preload" as="fetch" crossorigin href="data/collision-matrix.json?v=5c6127f155" data-spacs-data="collision-matrix">
+<link rel="preload" as="fetch" crossorigin href="data/elements.json?v=a02399b529" data-spacs-data="elements">
+<link rel="preload" as="fetch" crossorigin href="data/labels.json?v=b92a7114c3" data-spacs-data="labels">
+<link rel="preload" as="fetch" crossorigin href="data/experiments.json?v=d7bba09575" data-spacs-data="experiments">
+<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=b87615775f" data-spacs-data="discoveries">
 <!-- The help texts behind every "?", fetched when the first one is pressed (js/sim/help.js) -->
-<meta name="spacs-glossary" content="data/glossary.json?v=992e4ede5d">
-<script src="js/shared/platform.js?v=60e97e08fa" defer></script>
-<script src="js/shared/settings.js?v=5b085949c3" defer></script>
-<script src="js/shared/navigation.js?v=93cd8311e1" defer></script>
+<meta name="spacs-glossary" content="data/glossary.json?v=34a923f117">
+<script src="js/shared/platform.js?v=1594cee659" defer></script>
+<script src="js/shared/sound.js?v=5c656d3c81" defer></script>
+<script src="js/shared/settings.js?v=9322ec293e" defer></script>
+<script src="js/shared/navigation.js?v=10ac83f571" defer></script>
 <script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
 <script src="js/sim/data.js?v=b2846351fc" defer></script>
-<script src="js/sim/core.js?v=1f147fe91a" defer></script>
+<script src="js/sim/core.js?v=16d89bae3d" defer></script>
 <script src="js/sim/state.js?v=3d172bf580" defer></script>
-<script src="js/sim/telemetry.js?v=c89cf0fffa" defer></script>
+<script src="js/sim/telemetry.js?v=05937fc4f4" defer></script>
 <script src="js/sim/help.js?v=cabaa0fe38" defer></script>
-<script src="js/sim/discoveries.js?v=28806dca90" defer></script>
-<script src="js/sim/audio.js?v=4c691cf1da" defer></script>
+<script src="js/sim/discoveries.js?v=6471e6e419" defer></script>
+<script src="js/sim/audio.js?v=b886793ade" defer></script>
 <script src="js/sim/physics.js?v=e4c5f49afa" defer></script>
-<script src="js/sim/render.js?v=6618469fb8" defer></script>
-<script src="js/sim/readouts.js?v=0dc224a024" defer></script>
-<script src="js/sim/charts.js?v=98f83b5324" defer></script>
-<script src="js/sim/export.js?v=754a7a47af" defer></script>
+<script src="js/sim/render.js?v=ca8e880bb8" defer></script>
+<script src="js/sim/readouts.js?v=75afe27046" defer></script>
+<script src="js/sim/charts.js?v=fd3aa6cfaa" defer></script>
+<script src="js/sim/export.js?v=b334e3e60d" defer></script>
 <script src="js/sim/quality.js?v=9f10394415" defer></script>
-<script src="js/sim/controls.js?v=deae68fc8e" defer></script>
-<script src="js/colliding/collision.js?v=530ffd74cf" defer></script>
-<script src="js/colliding/detector.js?v=dfb2d956bd" defer></script>
-<script src="js/colliding/mode.js?v=da6bbe73cf" defer></script>
-<script src="js/sim/main.js?v=45fe50d425" defer></script>
+<script src="js/sim/controls.js?v=513c5a0e17" defer></script>
+<script src="js/colliding/collision.js?v=aae71d5478" defer></script>
+<script src="js/colliding/detector.js?v=1793990628" defer></script>
+<script src="js/colliding/mode.js?v=77740a2b3f" defer></script>
+<script src="js/sim/main.js?v=4de36eebba" defer></script>
 </head>
 <body data-page="colliding" data-mode="colliding">
 <div class="app-shell">
@@ -100,8 +101,8 @@
       <div class="brand-sub" title="R = 4,000 m | C = 25.13 km">R = 4,000 m | C = 25.13 km</div>
     </div>
     <div class="mode-tabs" role="group" aria-label="Simulator mode">
-      <button id="tabAccel" class="tab-btn" type="button" data-mode="acceleration">⚡ Acceleration Mode</button>
-      <button id="tabCollide" class="tab-btn" type="button" data-mode="colliding">💥 Colliding Mode</button>
+      <button id="tabAccel" class="tab-btn" type="button" data-mode="acceleration">⚡ Acceleration<span class="tab-word"> Mode</span></button>
+      <button id="tabCollide" class="tab-btn" type="button" data-mode="colliding">💥 Colliding<span class="tab-word"> Mode</span></button>
     </div>
     <div class="playback-group">
       <button id="btnStart" class="btn primary" type="button">▶ Start</button>
@@ -117,8 +118,8 @@
         <input id="sldTimeScale" type="range" min="0" max="1" step="0.005" value="0.5" aria-valuetext="1.00× (÷198.8)">
       </div>
       <button id="btnSnapSlowMo" class="btn" type="button" title="Reset to 1× Default Slow-Mo" aria-label="Reset time scale to 1× default slow-motion">1×</button>
-      <button id="btnMute" class="btn btn-mute" type="button" title="Toggle Sound" aria-label="Mute sound" aria-pressed="false">🔊</button>
-      <button id="btnSettings" class="btn btn-icon" type="button" data-open-settings title="Settings: graphics quality" aria-label="Settings">
+      <button id="btnMute" class="btn btn-mute" type="button" title="Sound on / off (more choices in Settings)" aria-label="Mute sound" aria-pressed="false">🔊</button>
+      <button id="btnSettings" class="btn btn-icon" type="button" data-open-settings title="Settings: sound and graphics" aria-label="Settings">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2.5h-4.2l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -149,29 +150,30 @@
           <select id="selProjB" class="dropdown"></select>
         </div>
 
-        <!-- Live Higgs & Regime Threshold Meter -->
+        <!-- Live Higgs & Regime Threshold Meter: √s, or √s_NN (one nucleon pair) for nuclei, molecules and grains.
+             Log scale from 1 GeV to 10^6.2 MeV: a tick's left % is (log10(MeV) − 3) / 3.2; its label sits under it. -->
         <div class="threshold-meter-box">
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;">
-            <span style="color:var(--muted);">Live Energy (<strong style="color:#fbbf24;">√s</strong>)</span>
-            <span id="lblLiveSqrtS" style="color:#fbbf24;font-weight:700;">1.88 GeV</span>
+          <div style="display:flex;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:10.5px;">
+            <span style="color:var(--muted);white-space:nowrap;">Live Energy (<strong style="color:#fbbf24;">√s<sub id="lblLiveSqrtSNN" class="hidden">NN</sub></strong>)</span>
+            <span id="lblLiveSqrtS" style="color:#fbbf24;font-weight:700;text-align:right;">1.877 GeV</span>
           </div>
           <div class="threshold-bar-track">
             <div id="barLiveThreshold" class="threshold-bar-fill" style="width:10%;"></div>
-            <div class="threshold-tick" style="left:72%;" title="216.4 GeV: Z⁰ + H⁰ Higgs Threshold"></div>
-            <div class="threshold-tick" style="left:82%;" title="346 GeV: t + t̄ Top Quark Pair Threshold"></div>
+            <div class="threshold-tick" style="left:73%;" title="216.3 GeV: e⁺e⁻ → Z⁰ + H⁰ (Higgs) threshold"></div>
+            <div class="threshold-tick" style="left:79.3%;" title="345 GeV: e⁺e⁻ → t + t̄ (top quark pair) threshold"></div>
           </div>
           <div class="threshold-milestones">
             <span>1 GeV</span>
-            <span style="color:#fde047;">216.4 GeV: Z⁰+H⁰</span>
-            <span style="color:#fb7185;">346 GeV: t+t̄</span>
+            <span class="ms-tick" style="right:27%;color:#fde047;">Z⁰+H⁰ 216.3 GeV</span>
+            <span class="ms-tick ms-row2" style="right:20.7%;color:#fb7185;">t+t̄ 345 GeV</span>
           </div>
         </div>
 
         <!-- Rare Particle Discovery Tracker -->
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted);margin-bottom:4px;font-family:var(--mono);">
-            <span>Rare Particle &amp; Element Discovery Tracker</span>
-            <span id="lblDiscoveryCount" style="color:#fde047;font-weight:700;">0 / 9 Unlocked</span>
+            <span>Rare Particle &amp; Element Tracker</span>
+            <span id="lblDiscoveryCount" style="color:#fde047;font-weight:700;white-space:nowrap;">0 / 9 Unlocked</span>
           </div>
           <!-- One badge per entry of data/discoveries.json (js/colliding/mode.js) -->
           <div id="discoveryGrid" class="discovery-grid"></div>
@@ -212,8 +214,8 @@
           <button class="pill v-pill" data-beta="0.50" type="button">0.50c</button>
           <button class="pill v-pill" data-beta="0.99" type="button">0.99c</button>
           <button class="pill v-pill" data-beta="0.9999" type="button">0.9999c</button>
-          <button class="pill v-pill" data-delta="1e-8" type="button">1-10⁻⁸c</button>
-          <button class="pill v-pill" data-delta="1e-13" type="button">1-10⁻¹³c</button>
+          <button class="pill v-pill" data-delta="1e-8" type="button">1 − 10⁻⁸ c</button>
+          <button class="pill v-pill" data-delta="1e-13" type="button">1 − 10⁻¹³ c</button>
         </div>
       </div>
 <!-- END SHARED: goal-speed -->
@@ -231,14 +233,14 @@
     </aside>
 
 <!-- BEGIN SHARED: viewport-a -->
-    <!-- VIEWPORT A: 4 KM SYNCHROTRON RING -->
+    <!-- VIEWPORT A: SYNCHROTRON RING (RADIUS 4 KM) -->
     <section class="viewport-panel vp-a">
       <div class="vp-header">
-        <span class="vp-title">VIEWPORT A — 4 km Synchrotron Ring (C = 25.13 km)</span>
+        <span class="vp-title">VIEWPORT A — R = 4 km Synchrotron Ring (C = 25.13 km)</span>
         <span id="badgeVpA" class="vp-badge">Dipole Field = 0.000 T</span>
       </div>
       <div class="canvas-wrap" id="wrapCanvasA">
-        <canvas id="canvasA" role="img" aria-label="Viewport A: the 4 km synchrotron ring with the circulating beam"></canvas>
+        <canvas id="canvasA" role="img" aria-label="Viewport A: the synchrotron ring (radius 4 km) with the circulating beam"></canvas>
       </div>
     </section>
 <!-- END SHARED: viewport-a -->
@@ -292,7 +294,7 @@
     <div class="tele-card">
       <div class="tele-hdr-row">
         <span id="teleCard3Lbl" class="tele-lbl">3. Center-of-Mass Energy (√s)</span>
-        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy / Sync Power × Time Diagram" aria-label="Open Energy / Sync Power × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="chart-icon-btn" data-chart="energy" type="button" title="Open Energy × Time Diagram" aria-label="Open Energy × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div id="teleCard3Main" class="tele-main">√s = 1.88 GeV</div>
       <div class="tele-sub">
@@ -312,7 +314,7 @@
       </div>
       <div class="tele-sub" style="font-size:10px;color:var(--muted);">
         <span>300 K (#0a1652)</span>
-        <span id="teleThermalState">Cryogenic Equilibrium</span>
+        <span id="teleThermalState">Ambient</span>
         <span>Peak (#ff2010)</span>
       </div>
     </div>
@@ -405,17 +407,25 @@
 <!-- END SHARED: help-and-chart-popups -->
 
 <!-- BEGIN SHARED: settings-popup -->
-<!-- SETTINGS: GRAPHICS QUALITY -->
+<!-- SETTINGS: SOUND (js/shared/sound.js) AND GRAPHICS QUALITY (js/shared/settings.js) -->
 <div id="settingsModal" class="science-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="science-modal-card settings-card">
     <div class="science-modal-hdr">
       <div style="display:flex;flex-direction:column;">
         <span class="science-modal-cat">Settings</span>
-        <div id="settingsTitle" class="science-modal-title">Graphics Quality</div>
+        <div id="settingsTitle" class="science-modal-title">Sound &amp; Graphics</div>
       </div>
       <button id="btnCloseSettings" class="science-modal-close" type="button" aria-label="Close Settings">✕</button>
     </div>
-    <div class="quality-options" role="radiogroup" aria-labelledby="settingsTitle">
+    <div id="soundTitle" class="settings-heading">Sound</div>
+    <div class="sound-options" role="radiogroup" aria-labelledby="soundTitle">
+      <button class="sound-opt" type="button" role="radio" aria-checked="true" data-sound-mode="on"><strong>On</strong><span>All sounds</span></button>
+      <button class="sound-opt" type="button" role="radio" aria-checked="false" data-sound-mode="sim"><strong>No taps</strong><span>Simulation only</span></button>
+      <button class="sound-opt" type="button" role="radio" aria-checked="false" data-sound-mode="off"><strong>Off</strong><span>Silent</span></button>
+    </div>
+    <p class="quality-note">Tap sounds answer buttons, tabs and popups. The simulation's own sounds are the beam, the Geiger counter, collisions and discoveries.</p>
+    <div id="qualityTitle" class="settings-heading">Graphics quality</div>
+    <div class="quality-options" role="radiogroup" aria-labelledby="qualityTitle">
       <button class="quality-opt" type="button" role="radio" aria-checked="true" data-quality="auto"><strong>Auto</strong><span>Recommended. Full quality whenever the device keeps up.</span></button>
       <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="high"><strong>High</strong><span>Full resolution and all glow effects.</span></button>
       <button class="quality-opt" type="button" role="radio" aria-checked="false" data-quality="medium"><strong>Medium</strong><span>Viewports drawn at lower resolution.</span></button>
@@ -450,7 +460,7 @@
       </button>
       <button id="btnDownloadCSV" class="export-opt-btn" type="button">
         <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#34d399;">📄 Download Data (CSV)</span>
-        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_or_power, rad_uSv_h, key_event).</span>
+        <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_K, sync_power_W, rad_uSv_h, key_event).</span>
       </button>
     </div>
   </div>

@@ -55,6 +55,14 @@ function speciesMassMeV(sp) {
   return sp.mass_MeV || (sp.mass_u * CONST.u_to_MeV);
 }
 
+// Kinetic energy per nucleon (MeV) of a beam particle moving with Lorentz factor gamma; e± count as one
+// particle. Spallation (~15 MeV) and pion production (~280 MeV) depend on this, not on the speed alone.
+function kineticPerNucleonMeV(sp, gamma) {
+  return (gamma - 1.0) * speciesMassMeV(sp) / Math.max(1, Math.round(sp.mass_u || 0));
+}
+// From these energies the "n Spallation" and "π± / π⁰ / μ±" badges light up (data/glossary.json: em_spall, em_pion)
+const HADRONIC_THRESHOLD_MEV = Object.freeze({ bdgSpall: 15.0, bdgPion: 280.0 });
+
 // =============================================================================
 // 3. THERMAL COLOR MAP (DARK BLUE #0a1652 TO BRIGHT RED #ff2010) & RELATIVITY
 // =============================================================================

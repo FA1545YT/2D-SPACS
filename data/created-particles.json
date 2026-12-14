@@ -70,10 +70,13 @@
     "th": 3553.86,
     "layer": "VERTEX_DECAY_TRACKER",
     "decays": [
+      { "br": 0.2549, "out": ["pi_minus", "pi_zero", "nu_e"] },
       { "br": 0.1782, "out": ["e_minus", "nu_e", "nu_e"] },
       { "br": 0.1739, "out": ["mu_minus", "nu_e", "nu_e"] },
-      { "br": 0.3631, "out": ["pi_minus", "pi_zero", "nu_e"] },
-      { "br": 0.2848, "out": ["pi_minus", "pi_plus", "pi_minus", "nu_e"] }
+      { "br": 0.1082, "out": ["pi_minus", "nu_e"] },
+      { "br": 0.0926, "out": ["pi_minus", "pi_zero", "pi_zero", "nu_e"] },
+      { "br": 0.0899, "out": ["pi_minus", "pi_minus", "pi_plus", "nu_e"] },
+      { "br": 0.0274, "out": ["pi_minus", "pi_minus", "pi_plus", "pi_zero", "nu_e"] }
     ]
   },
   "tau_plus": {
@@ -87,10 +90,13 @@
     "th": 3553.86,
     "layer": "VERTEX_DECAY_TRACKER",
     "decays": [
+      { "br": 0.2549, "out": ["pi_plus", "pi_zero", "nu_e"] },
       { "br": 0.1782, "out": ["e_plus", "nu_e", "nu_e"] },
       { "br": 0.1739, "out": ["mu_plus", "nu_e", "nu_e"] },
-      { "br": 0.3631, "out": ["pi_plus", "pi_zero", "nu_e"] },
-      { "br": 0.2848, "out": ["pi_plus", "pi_minus", "pi_plus", "nu_e"] }
+      { "br": 0.1082, "out": ["pi_plus", "nu_e"] },
+      { "br": 0.0926, "out": ["pi_plus", "pi_zero", "pi_zero", "nu_e"] },
+      { "br": 0.0899, "out": ["pi_plus", "pi_plus", "pi_minus", "nu_e"] },
+      { "br": 0.0274, "out": ["pi_plus", "pi_plus", "pi_minus", "pi_zero", "nu_e"] }
     ]
   },
   "nu_e": {
@@ -155,9 +161,12 @@
     "th": 671.09,
     "layer": "TRACKER_HCAL",
     "decays": [
-      { "br": 0.636, "out": ["mu_plus", "nu_e"] },
-      { "br": 0.201, "out": ["pi_plus", "pi_zero"] },
-      { "br": 0.163, "out": ["pi_plus", "pi_plus", "pi_minus"] }
+      { "br": 0.6356, "out": ["mu_plus", "nu_e"] },
+      { "br": 0.2067, "out": ["pi_plus", "pi_zero"] },
+      { "br": 0.0558, "out": ["pi_plus", "pi_plus", "pi_minus"] },
+      { "br": 0.0507, "out": ["pi_zero", "e_plus", "nu_e"] },
+      { "br": 0.0335, "out": ["pi_zero", "mu_plus", "nu_e"] },
+      { "br": 0.0176, "out": ["pi_plus", "pi_zero", "pi_zero"] }
     ]
   },
   "K_minus": {
@@ -171,9 +180,12 @@
     "th": 987.35,
     "layer": "TRACKER_HCAL",
     "decays": [
-      { "br": 0.636, "out": ["mu_minus", "nu_e"] },
-      { "br": 0.201, "out": ["pi_minus", "pi_zero"] },
-      { "br": 0.163, "out": ["pi_minus", "pi_minus", "pi_plus"] }
+      { "br": 0.6356, "out": ["mu_minus", "nu_e"] },
+      { "br": 0.2067, "out": ["pi_minus", "pi_zero"] },
+      { "br": 0.0558, "out": ["pi_minus", "pi_minus", "pi_plus"] },
+      { "br": 0.0507, "out": ["pi_zero", "e_minus", "nu_e"] },
+      { "br": 0.0335, "out": ["pi_zero", "mu_minus", "nu_e"] },
+      { "br": 0.0176, "out": ["pi_minus", "pi_zero", "pi_zero"] }
     ]
   },
   "K_zero_S": {
@@ -202,9 +214,12 @@
     "th": 748.71,
     "layer": "HCAL",
     "decays": [
-      { "br": 0.406, "out": ["pi_minus", "e_plus", "nu_e"] },
-      { "br": 0.27, "out": ["pi_plus", "mu_minus", "nu_e"] },
-      { "br": 0.324, "out": ["pi_plus", "pi_minus", "pi_zero"] }
+      { "br": 0.2028, "out": ["pi_minus", "e_plus", "nu_e"] },
+      { "br": 0.2027, "out": ["pi_plus", "e_minus", "nu_e"] },
+      { "br": 0.1952, "out": ["pi_zero", "pi_zero", "pi_zero"] },
+      { "br": 0.1352, "out": ["pi_plus", "mu_minus", "nu_e"] },
+      { "br": 0.1352, "out": ["pi_minus", "mu_plus", "nu_e"] },
+      { "br": 0.1254, "out": ["pi_plus", "pi_minus", "pi_zero"] }
     ]
   },
   "proton": {
@@ -212,8 +227,9 @@
     "name": "Proton",
     "symbol": "p⁺",
     "cat": "baryon",
-    "mass": 938.272088,
+    "mass": 938.272089,
     "q": 1,
+    "B": 1,
     "tau": null,
     "th": 1876.54,
     "layer": "TRACKER_HCAL",
@@ -222,10 +238,11 @@
   "antiproton": {
     "id": "antiproton",
     "name": "Antiproton",
-    "symbol": "p̄⁻",
+    "symbol": "p̄",
     "cat": "antibaryon",
-    "mass": 938.272088,
+    "mass": 938.272089,
     "q": -1,
+    "B": -1,
     "tau": null,
     "th": 1876.54,
     "layer": "TRACKER_HCAL_ANNIHILATION",
@@ -238,6 +255,7 @@
     "cat": "baryon",
     "mass": 939.565422,
     "q": 0,
+    "B": 1,
     "tau": 878.4,
     "th": 140.86,
     "layer": "HCAL",
@@ -250,10 +268,11 @@
     "cat": "hyperon",
     "mass": 1115.683,
     "q": 0,
-    "tau": 2.632e-10,
+    "B": 1,
+    "tau": 2.617e-10,
     "th": 671.09,
     "layer": "DISPLACED_V0_TRACKER",
-    "decays": [{ "br": 0.639, "out": ["proton", "pi_minus"] }, { "br": 0.361, "out": ["neutron", "pi_zero"] }]
+    "decays": [{ "br": 0.641, "out": ["proton", "pi_minus"] }, { "br": 0.359, "out": ["neutron", "pi_zero"] }]
   },
   "sigma_plus": {
     "id": "sigma_plus",
@@ -262,6 +281,7 @@
     "cat": "hyperon",
     "mass": 1189.37,
     "q": 1,
+    "B": 1,
     "tau": 8.018e-11,
     "th": 748.71,
     "layer": "DISPLACED_KINK_TRACKER",
@@ -274,6 +294,7 @@
     "cat": "hyperon",
     "mass": 1192.642,
     "q": 0,
+    "B": 1,
     "tau": 7.4e-20,
     "th": 748.05,
     "layer": "VERTEX_DECAY",
@@ -286,6 +307,7 @@
     "cat": "hyperon",
     "mass": 1197.449,
     "q": -1,
+    "B": 1,
     "tau": 1.479e-10,
     "th": 892.42,
     "layer": "DISPLACED_KINK_TRACKER",
@@ -293,55 +315,55 @@
   },
   "W_plus": {
     "id": "W_plus",
-    "name": "W+ Boson",
+    "name": "W⁺ Boson",
     "symbol": "W⁺",
     "cat": "electroweak_boson",
-    "mass": 80369.2,
+    "mass": 80362,
     "q": 1,
-    "tau": 3.157e-25,
-    "th": 80369.2,
+    "tau": 3.076e-25,
+    "th": 80362,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [
-      { "br": 0.676, "out": ["pi_plus", "pi_plus", "pi_minus", "K_plus", "K_minus"] },
-      { "br": 0.108, "out": ["e_plus", "nu_e"] },
-      { "br": 0.108, "out": ["mu_plus", "nu_e"] },
-      { "br": 0.108, "out": ["tau_plus", "nu_e"] }
+      { "br": 0.6741, "out": ["pi_plus", "pi_plus", "pi_minus", "K_plus", "K_minus"] },
+      { "br": 0.1071, "out": ["e_plus", "nu_e"] },
+      { "br": 0.1063, "out": ["mu_plus", "nu_e"] },
+      { "br": 0.1138, "out": ["tau_plus", "nu_e"] }
     ],
     "rare": true
   },
   "W_minus": {
     "id": "W_minus",
-    "name": "W- Boson",
+    "name": "W⁻ Boson",
     "symbol": "W⁻",
     "cat": "electroweak_boson",
-    "mass": 80369.2,
+    "mass": 80362,
     "q": -1,
-    "tau": 3.157e-25,
-    "th": 80369.2,
+    "tau": 3.076e-25,
+    "th": 80362,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [
-      { "br": 0.676, "out": ["pi_minus", "pi_minus", "pi_plus", "K_plus", "K_minus"] },
-      { "br": 0.108, "out": ["e_minus", "nu_e"] },
-      { "br": 0.108, "out": ["mu_minus", "nu_e"] },
-      { "br": 0.108, "out": ["tau_minus", "nu_e"] }
+      { "br": 0.6741, "out": ["pi_minus", "pi_minus", "pi_plus", "K_plus", "K_minus"] },
+      { "br": 0.1071, "out": ["e_minus", "nu_e"] },
+      { "br": 0.1063, "out": ["mu_minus", "nu_e"] },
+      { "br": 0.1138, "out": ["tau_minus", "nu_e"] }
     ],
     "rare": true
   },
   "Z_zero": {
     "id": "Z_zero",
-    "name": "Z0 Boson",
+    "name": "Z⁰ Boson",
     "symbol": "Z⁰",
     "cat": "electroweak_boson",
-    "mass": 91188,
+    "mass": 91187.9,
     "q": 0,
     "tau": 2.638e-25,
-    "th": 91188,
+    "th": 91187.9,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [
-      { "br": 0.699, "out": ["pi_plus", "pi_minus", "pi_zero", "K_plus", "K_minus"] },
+      { "br": 0.6991, "out": ["pi_plus", "pi_minus", "pi_zero", "K_plus", "K_minus"] },
       { "br": 0.2, "out": ["nu_e", "nu_e"] },
-      { "br": 0.0336, "out": ["e_plus", "e_minus"] },
-      { "br": 0.0337, "out": ["mu_plus", "mu_minus"] },
+      { "br": 0.03366, "out": ["e_plus", "e_minus"] },
+      { "br": 0.03366, "out": ["mu_plus", "mu_minus"] },
       { "br": 0.0337, "out": ["tau_plus", "tau_minus"] }
     ],
     "rare": true
@@ -351,16 +373,19 @@
     "name": "Higgs Boson",
     "symbol": "H⁰",
     "cat": "scalar_boson",
-    "mass": 125200,
+    "mass": 125130,
     "q": 0,
     "tau": 1.617e-22,
-    "th": 125200,
+    "th": 125130,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [
-      { "br": 0.58, "out": ["K_plus", "K_minus", "pi_plus", "pi_minus", "pi_zero"] },
-      { "br": 0.22, "out": ["W_plus", "e_minus", "nu_e"] },
-      { "br": 0.1, "out": ["tau_plus", "tau_minus"] },
-      { "br": 0.1, "out": ["gamma", "gamma"] }
+      { "br": 0.6915, "out": ["K_plus", "K_minus", "pi_plus", "pi_minus", "pi_zero"] },
+      { "br": 0.2152, "out": ["W_plus", "e_minus", "nu_e"] },
+      { "br": 0.0626, "out": ["tau_plus", "tau_minus"] },
+      { "br": 0.0264, "out": ["Z_zero", "e_plus", "e_minus"] },
+      { "br": 0.00227, "out": ["gamma", "gamma"] },
+      { "br": 0.00154, "out": ["Z_zero", "gamma"] },
+      { "br": 0.00022, "out": ["mu_plus", "mu_minus"] }
     ],
     "rare": true
   },
@@ -369,10 +394,10 @@
     "name": "Top Quark",
     "symbol": "t",
     "cat": "heavy_quark",
-    "mass": 172570,
+    "mass": 172600,
     "q": 0.667,
     "tau": 4.635e-25,
-    "th": 345140,
+    "th": 345200,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [{ "br": 1, "out": ["W_plus", "K_minus", "pi_plus", "pi_zero"] }],
     "rare": true
@@ -382,10 +407,10 @@
     "name": "Antitop Quark",
     "symbol": "t̄",
     "cat": "heavy_quark",
-    "mass": 172570,
+    "mass": 172600,
     "q": -0.667,
     "tau": 4.635e-25,
-    "th": 345140,
+    "th": 345200,
     "layer": "VERTEX_PROMPT_DECAY",
     "decays": [{ "br": 1, "out": ["W_minus", "K_plus", "pi_minus", "pi_zero"] }],
     "rare": true
@@ -403,17 +428,7 @@
     "decays": [
       {
         "br": 1,
-        "out": [
-          "pi_plus",
-          "pi_minus",
-          "pi_zero",
-          "K_plus",
-          "K_minus",
-          "proton",
-          "neutron",
-          "lambda_zero",
-          "gamma"
-        ]
+        "out": ["pi_plus", "pi_minus", "pi_zero", "K_plus", "K_minus", "lambda_zero", "K_plus", "antiproton", "gamma"]
       }
     ],
     "rare": true
@@ -425,6 +440,7 @@
     "cat": "nuclear_fragment",
     "mass": 3727.4,
     "q": 2,
+    "B": 4,
     "tau": null,
     "th": 10,
     "layer": "BEAMPIPE_OR_INNER_TRACKER",
@@ -437,6 +453,7 @@
     "cat": "molecular_fragment",
     "mass": 931.5,
     "q": 1,
+    "B": 1,
     "tau": null,
     "th": 0.000003,
     "layer": "BEAMPIPE_INNER_PIXEL",
@@ -449,6 +466,7 @@
     "cat": "mesoscopic_ejecta",
     "mass": 1863,
     "q": 1,
+    "B": 2,
     "tau": null,
     "th": 0.00001,
     "layer": "BEAMPIPE_THERMAL_CLOUD",
@@ -461,6 +479,7 @@
     "cat": "compound_fusion",
     "mass": 273859,
     "q": 28,
+    "B": 294,
     "tau": null,
     "th": 0,
     "layer": "BEAMPIPE_OR_INNER_TRACKER",

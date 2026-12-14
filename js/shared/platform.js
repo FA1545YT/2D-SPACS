@@ -13,7 +13,7 @@ const pageHooks = {
 };
 
 // ---- Storage --------------------------------------------------------------------------------------
-// localStorage is kept across visits (graphics quality); sessionStorage only while the app stays open in
+// localStorage is kept across visits (graphics quality, sound); sessionStorage only while the app stays open in
 // this tab or Telegram window, across its three pages (selections, discoveries, the page change under way).
 function storageGet(key) {
   try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -61,7 +61,7 @@ function closeAllModals() {
 
 // ---- Animations. Visual only: the state changes at once, exactly as without them. ----
 // Durations match the CSS (css/base.css "POPUPS", css/welcome.css)
-const ANIM_MS = Object.freeze({ modeBurst: 520, cardChosen: 450, popupClose: 160 });
+const ANIM_MS = Object.freeze({ modeBurst: 300, popupClose: 160 });
 const animTimers = new WeakMap();
 
 function reducedMotion() {
@@ -205,7 +205,7 @@ function initTelegram() {
     webApp.onEvent("activated", () => checkForUpdate());
   }
 
-  // "Settings" in the Mini App's ⋯ menu opens the graphics-quality settings
+  // "Settings" in the Mini App's ⋯ menu opens the settings (sound and graphics quality)
   if (telegramSupports("7.0")) {
     webApp.SettingsButton.onClick(openSettingsModal);
     webApp.SettingsButton.show();

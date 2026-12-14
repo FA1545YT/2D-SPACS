@@ -66,6 +66,7 @@ function startSimulator() {
   if (restored) syncControlsToState();
   pageHooks.saveSession = saveSession; // from now on, leaving the page remembers the selections
   initQuality();
+  initSound();
   setupCanvasObservers();
   resetSimulationState();
   updateGoalSpeedReadout();

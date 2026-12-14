@@ -32,7 +32,7 @@ const METRIC_CONFIGS = {
   temp: {
     key: "temp",
     title: "Effective Temperature (K) × Simulated Lab Time",
-    shortLabel: "Temperature (K) / Sync Power (W)",
+    shortLabel: "Temperature (K)", // or "Synchrotron Power (W)": metricShortLabel
     unit: "K",
     defaultLog: true,
     getValue: pt => state.chartTempMode === "power" ? pt.syncPowerW : pt.tempK,
@@ -50,6 +50,13 @@ const METRIC_CONFIGS = {
     formatVal: v => v >= 1e6 ? `${(v / 1e6).toFixed(2)} Sv/h` : v >= 1e3 ? `${(v / 1e3).toFixed(2)} mSv/h` : `${v.toFixed(2)} µSv/h`
   }
 };
+
+// The short name of a chart, as the exported PNG titles its panel: the temperature chart shows the power
+// when "Showing: Sync Power (W)" is on
+function metricShortLabel(metricKey) {
+  if (metricKey === "temp" && state.chartTempMode === "power") return "Synchrotron Power (W)";
+  return (METRIC_CONFIGS[metricKey] || METRIC_CONFIGS.beta).shortLabel;
+}
 
 function chooseTimeUnit(maxTimeSec) {
   if (maxTimeSec <= 0 || maxTimeSec < 1e-6) return { unit: "ns", mult: 1e9 };

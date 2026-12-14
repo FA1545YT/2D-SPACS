@@ -35,6 +35,12 @@ function updateDiscoveryTracker(producedIds) {
   }
   if (newDiscovery) saveDiscoveries();
   showDiscoveries();
-  if (newDiscovery) setTimeout(() => haptic("notification", "success"), 350); // after the collision's own buzz
+  // A buzz and a chime, after the collision's (or the break-up's) own
+  if (newDiscovery) {
+    setTimeout(() => {
+      haptic("notification", "success");
+      eventSound("discovery");
+    }, 350);
+  }
 }
 
