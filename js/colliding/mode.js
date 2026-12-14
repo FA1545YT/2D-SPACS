@@ -154,6 +154,7 @@ function wireCollidingControls() {
   });
   document.getElementById("btnTriggerCollide").addEventListener("click", () => {
     ensureAudioContext();
+    tapAnswered(); // the collision makes its own sound
     state.running = true;
     updatePlaybackUI();
     executeVertexCollision();
@@ -164,6 +165,7 @@ function wireCollidingControls() {
     e.stopPropagation();
     if (state.collidePhase === "PHASE_3_DETECTOR") {
       ensureAudioContext();
+      tapAnswered(); // the collision sound plays again
       state.collisionTimePost = 0.0;
       state.radSpike_mSv = Math.max(state.radSpike_mSv, 95.0);
       state.running = true;
@@ -178,6 +180,7 @@ function wireCollidingControls() {
     btn.addEventListener("click", () => {
       haptic("impact", "medium");
       ensureAudioContext();
+      uiSound("confirm");
       const preset = EXPERIMENTS.find(exp => exp.id === btn.dataset.exp);
       setColliderGeometry(preset ? preset.geometry : "HEAD_ON");
       if (preset) {

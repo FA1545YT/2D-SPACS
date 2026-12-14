@@ -173,20 +173,34 @@
     --safe-left: calc(max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
   }
 
-  /* SETTINGS (graphics quality) */
+  /* SETTINGS (sound and graphics quality) */
   .btn-icon {
     min-width: 44px;
     padding: 0;
     color: var(--muted);
   }
   .btn-icon:hover, .btn-icon:focus-visible { color: var(--text); }
-  .settings-card { max-width: 460px; }
+  .settings-card { max-width: 460px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; } /* scrolls on short phone screens */
+  .settings-heading {
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sound-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
   .quality-options {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .quality-opt {
+  .quality-opt, .sound-opt {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -199,15 +213,16 @@
     background: var(--card);
     cursor: pointer;
   }
-  .quality-opt strong { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  .quality-opt span { font-size: 11.5px; color: var(--muted); }
-  .quality-opt:hover { border-color: var(--cyan); }
-  .quality-opt.active {
+  .sound-opt { align-items: center; text-align: center; padding: 8px 6px; }
+  .quality-opt strong, .sound-opt strong { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .quality-opt span, .sound-opt span { font-size: 11.5px; color: var(--muted); }
+  .quality-opt:hover, .sound-opt:hover { border-color: var(--cyan); }
+  .quality-opt.active, .sound-opt.active {
     border-color: var(--cyan);
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(59, 130, 246, 0.18));
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
   }
-  .quality-opt.active strong { color: var(--cyan); }
+  .quality-opt.active strong, .sound-opt.active strong { color: var(--cyan); }
   .quality-opt:disabled { opacity: 0.6; cursor: default; }
   .quality-status {
     margin-top: 10px;

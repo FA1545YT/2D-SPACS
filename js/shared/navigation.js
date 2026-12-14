@@ -75,6 +75,7 @@ function cancelLeave() {
 // Welcome cards: the mode page becomes the next history entry, so Back returns to the welcome page
 function enterMode(mode) {
   if (leavingPage) return;
+  uiSound("navigate");
   leavePage();
   const push = useBrowserHistory();
   setNavToken("enter", { welcomeBehind: push });
@@ -89,9 +90,11 @@ function enterMode(mode) {
 function switchMode(mode) {
   if (leavingPage) return;
   if (mode === PAGE) {
+    uiSound("reset");
     pageHooks.restartMode();
     return;
   }
+  uiSound("navigate");
   leavePage();
   setNavToken("switch", { welcomeBehind: Boolean(history.state?.spacsWelcomeBehind) });
   document.body.dataset.mode = mode; // its tab lights up at once
@@ -101,6 +104,7 @@ function switchMode(mode) {
 // Home button, Telegram's Back button
 function goHome() {
   if (PAGE === "welcome" || leavingPage) return;
+  uiSound("back");
   leavePage();
   setNavToken("home");
   // The welcome page is the history entry before this one (before this one and an open popup's entry)

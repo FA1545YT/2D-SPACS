@@ -1,7 +1,8 @@
 // =============================================================================
 // 2D SPACS — WELCOME PAGE (index.html)
 // =============================================================================
-// The two cards open the Acceleration and Colliding pages, the button below them the graphics settings.
+// The two cards open the Acceleration and Colliding pages, the button below them the settings (sound and
+// graphics).
 // While this page is open the mode pages and their files are fetched in the background (the list is
 // written by build.js), so the chosen mode opens at once. Deep links (?screen=colliding, Telegram's
 // startapp=colliding) are followed by the small script in index.html's <head>, before anything is drawn.
@@ -57,6 +58,7 @@ function startWelcomePage() {
     if (e.key === "Escape") closeAllModals();
   });
   initQuality();
+  initSound();
   initBackgroundPause();
   watchPopupsForCloseAnimation();
   initNavigation();

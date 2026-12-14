@@ -60,22 +60,11 @@ function updatePlaybackUI() {
 }
 
 function wireControls() {
-  // Reliable mobile audio unlock on touchstart, pointerdown, and click
-  ["touchstart", "pointerdown", "click"].forEach(evtName => {
-    document.addEventListener(evtName, () => {
-      if (!isMuted && !document.hidden) {
-        ensureAudioContext();
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-      }
-    }, { passive: true });
-  });
-
-  // Playback buttons
+  // Playback buttons (the sound engine, the 🔊 button and the tap sounds: js/shared/sound.js)
   document.getElementById("btnStart").addEventListener("click", () => {
     haptic("impact", "medium");
     ensureAudioContext();
+    uiSound("start");
     if (state.telemetryHistory.length === 0) {
       pushTelemetrySnapshot(true, "Injection (t=0)");
     }
@@ -84,10 +73,12 @@ function wireControls() {
   });
   document.getElementById("btnPause").addEventListener("click", () => {
     haptic("impact", "light");
+    uiSound("pause");
     pauseSimulation(null);
   });
   document.getElementById("btnReset").addEventListener("click", () => {
     haptic("impact", "light");
+    uiSound("reset");
     resetSimulationState();
   });
 
@@ -151,33 +142,6 @@ function wireControls() {
   });
   document.getElementById("btnDownloadCSV").addEventListener("click", () => {
     exportPostRunDataCSV();
-  });
-
-  // Icon-only Mute button & Tab Visibility Auto-Silence
-  const btnMute = document.getElementById("btnMute");
-  btnMute.addEventListener("click", () => {
-    isMuted = !isMuted;
-    btnMute.textContent = isMuted ? "🔇" : "🔊";
-    btnMute.setAttribute("aria-pressed", String(isMuted));
-    if (isMuted) {
-      silenceBeamHum();
-      if (audioCtx && audioCtx.state === "running") {
-        audioCtx.suspend().catch(() => {});
-      }
-    } else {
-      ensureAudioContext();
-    }
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (!audioCtx) return;
-    if (document.hidden) {
-      silenceBeamHum();
-      if (audioCtx.state === "running") {
-        audioCtx.suspend().catch(() => {});
-      }
-    } else if (!isMuted) {
-      audioCtx.resume().catch(() => {});
-    }
   });
 
   // Ramp duration & Time scale
@@ -259,7 +223,7 @@ function wireControls() {
 
 // ---- Selections kept while the app stays open (sessionStorage) ----------------------------------------
 // Switching between the modes, or going home and back, keeps the settings both modes share (ramp, time
-// scale, goal speed, sound, the chart's temperature/power choice) and each mode's own selections
+// scale, goal speed, the chart's temperature/power choice) and each mode's own selections
 // (MODE.sessionFields). Every value is checked before use: a list entry must still exist, a number must
 // fit its slider.
 const SESSION_KEY = "spacs.session";
@@ -295,14 +259,13 @@ function restoreSession() {
   };
   apply(SHARED_SESSION_FIELDS, saved.shared);
   apply(MODE.sessionFields, saved[MODE.id]);
-  if (typeof saved.shared?.muted === "boolean") isMuted = saved.shared.muted;
   return true;
 }
 
 function saveSession() {
   const saved = sessionGetJSON(SESSION_KEY) || {};
   const pick = fields => Object.fromEntries(Object.keys(fields).map(name => [name, state[name]]));
-  saved.shared = { ...pick(SHARED_SESSION_FIELDS), muted: isMuted };
+  saved.shared = pick(SHARED_SESSION_FIELDS);
   saved[MODE.id] = pick(MODE.sessionFields);
   sessionSetJSON(SESSION_KEY, saved);
 }
@@ -317,8 +280,5 @@ function syncControlsToState() {
   document.getElementById("lblTimeScale").textContent = timeText;
   sldTime.setAttribute("aria-valuetext", timeText);
   document.getElementById("sldGoalSpeed").value = state.goalSpeedSlider;
-  const btnMute = document.getElementById("btnMute");
-  btnMute.textContent = isMuted ? "🔇" : "🔊";
-  btnMute.setAttribute("aria-pressed", String(isMuted));
   MODE.syncControlsToState();
 }

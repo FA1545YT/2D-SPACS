@@ -13,7 +13,7 @@ const pageHooks = {
 };
 
 // ---- Storage --------------------------------------------------------------------------------------
-// localStorage is kept across visits (graphics quality); sessionStorage only while the app stays open in
+// localStorage is kept across visits (graphics quality, sound); sessionStorage only while the app stays open in
 // this tab or Telegram window, across its three pages (selections, discoveries, the page change under way).
 function storageGet(key) {
   try { return localStorage.getItem(key); } catch (err) { return null; }
@@ -205,7 +205,7 @@ function initTelegram() {
     webApp.onEvent("activated", () => checkForUpdate());
   }
 
-  // "Settings" in the Mini App's ⋯ menu opens the graphics-quality settings
+  // "Settings" in the Mini App's ⋯ menu opens the settings (sound and graphics quality)
   if (telegramSupports("7.0")) {
     webApp.SettingsButton.onClick(openSettingsModal);
     webApp.SettingsButton.show();
