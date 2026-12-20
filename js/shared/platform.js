@@ -9,7 +9,8 @@ const pageHooks = {
   pauseForBackground() {},           // the app left the screen (another tab or app, Telegram minimized, phone locked)
   saveSession() {},                  // the page is being left or hidden: remember what carries over to the other pages
   restartMode() {},                  // the tab of the mode already open was pressed: start it from rest
-  canReloadSafely() { return true; } // nothing on this page would be lost by reloading it for a new version
+  canReloadSafely() { return true; }, // nothing on this page would be lost by reloading it for a new version
+  telegramReady() {}                  // inside Telegram, once its script is ready (the mode pages sync discoveries)
 };
 
 // ---- Storage --------------------------------------------------------------------------------------
@@ -223,5 +224,7 @@ function initTelegram() {
     }
     syncTelegramBackButton();
   }
+
+  pageHooks.telegramReady();
 }
 document.getElementById("tgWebAppScript")?.addEventListener("load", initTelegram);

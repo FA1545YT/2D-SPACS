@@ -8,8 +8,9 @@ finds, with sound all the way. It runs in any web browser, on a phone or a compu
 
 > **This version, v0.45beta, is the Sound update.** Every tap now answers with a short, soft sound;
 > Settings has a new **Sound** choice (On, No taps or Off) that the app remembers; and the Material
-> Sphere starts with gold-197. It also brings the fixes from the December beta test.
-> All of it is described in [section 2](#2-the-sound-update-v045beta).
+> Sphere starts with gold-197. Discoveries are now kept after the app is closed (inside Telegram, on all
+> your phones), and each badge tells how to find it. It also brings the fixes from the December beta
+> test. All of it is described in [section 2](#2-the-sound-update-v045beta).
 
 It is plain HTML, CSS and JavaScript: no framework and nothing to install. The three pages share their
 styles and scripts, and every catalog (particles, materials, collision table, help texts, …) is a JSON
@@ -18,8 +19,8 @@ file that can be changed without touching the code. It started as one 355 KB HTM
 | Page | What it is | First visit (compressed, as GitHub Pages sends it) |
 |---|---|---|
 | `index.html` | Welcome page: choose a mode; Settings | 28 KB |
-| `acceleration.html` | Acceleration Mode | 92 KB |
-| `colliding.html` | Colliding Mode | 107 KB |
+| `acceleration.html` | Acceleration Mode | 95 KB |
+| `colliding.html` | Colliding Mode | 110 KB |
 
 While the welcome page is open, the browser fetches the mode pages in the background (not when the
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
@@ -86,7 +87,9 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
   momentum; **Replay Impact** plays the collision again. The **event log** lists the process, every
   particle made, the decays at the collision point and the beam remnants.
 - The **Rare Particle & Element Tracker** has 9 badges: Higgs, Z⁰, W±, top quark, quark-gluon plasma,
-  Λ⁰, gold, flerovium and oganesson. A new one plays a chime.
+  Λ⁰, gold, flerovium and oganesson. A new one plays a chime. A badge's "?" explains the particle or
+  element, says whether you have found it and how to find it. Discoveries are kept after the app is
+  closed; **Reset discoveries** under the badges starts over.
 
 **On both mode pages**
 - ▶ Start, ⏸ Pause and ↺ Reset. The **Time Scale** slider sets how slow the motion is: 1× is 198.8 times
@@ -163,6 +166,17 @@ and the app forgot it when it was closed.
   custom-mass slider starts at gold's mass. Accelerated far enough, gold goes through the four spallation
   stages: ¹⁹⁷Au → ¹⁹⁵Pt → ¹⁸⁹Ir → an iron core with α particles and nucleons → 77 free protons and
   112 free neutrons. The Gold badge still needs gold to be *made*, for example from mercury-200.
+- **Discoveries are kept.** Until now the badges were forgotten when the app was closed. Now they stay
+  on the device, and inside Telegram they are also kept in Telegram's cloud storage for your bot, so they
+  appear on every phone you open the app on. A reset on one phone clears the others too, and nothing
+  found after a reset is lost.
+- **Reset discoveries**, under the badges, starts over. It asks first: the first tap turns it into
+  "Tap again to forget …", and only a second tap within 4 seconds forgets them.
+- **Hints.** Each badge's "?" now ends with whether you have found it (🔒 Not found yet / ✓ Found) and
+  **how to find it**, for example "Load ⚡ LEP Boson Factory: about 1 collision in 3 makes a Z⁰". The
+  odds in the hints were measured in the app (400 collisions each).
+- **An automatic check of every upload** (`.github/workflows/check.yml`): GitHub checks each upload and
+  emails you if a file is missing, old, or in a folder ([section 10](#10-publishing-on-github-pages)).
 - **Settings** scrolls inside itself on small phones, so nothing is cut off.
 - **This README** was rewritten from top to bottom for this version.
 
@@ -195,15 +209,26 @@ and the app forgot it when it was closed.
 - The Settings popup of all three pages and `css/base.css` have the Sound choice.
 - `js/acceleration/beam.js`, `js/acceleration/mode.js` and `acceleration.html` start the Material Sphere
   with gold.
+- `js/sim/discoveries.js` keeps the discoveries (on the device and in Telegram's cloud), gives each
+  badge's help its note, and runs the Reset button. The hints are a new field, `hint`, in
+  `data/discoveries.json` (`build.js` requires one per badge). `colliding.html` and `css/simulator.css`
+  have the Reset button and the note's look; `js/sim/help.js`, `js/sim/controls.js`,
+  `js/colliding/mode.js`, `js/sim/main.js` and `js/shared/platform.js` connect them.
+- **New:** `.github/workflows/check.yml`, the upload check.
 - How to change a sound: [section 9](#9-editing-the-pages-styles-scripts-and-sounds).
 
 ### How it was checked
 
-Automatic tests in a real browser (the dev tools, section 5): 63 checks of the sounds (which sound each
-tap plays on all three pages, On, No taps and Off, the 🔊 button, the choice kept across pages and
-visits, the length and loudness of every sound) and the earlier checks of the navigation, the physics
-and the beta-test fixes all pass. The screens were checked at phone sizes 320 × 568 and 390 × 844 and on
-a computer.
+Automatic tests in a real browser (the dev tools, section 5) all pass:
+- 63 checks of the sounds: which sound each tap plays on all three pages, On, No taps and Off, the 🔊
+  button, the choice kept across pages and visits, the length and loudness of every sound;
+- 33 checks of the discoveries: kept after closing, Reset (and that one tap alone forgets nothing), the
+  hints, two tabs at once, and two Telegram phones sharing one cloud, with resets and new finds;
+- the upload check, tried on a good upload and on five broken ones (a file left out, files in a folder,
+  a leftover copy in a folder, no `build.js`, a data mistake): only the good one passes;
+- the earlier checks of the navigation, the physics and the beta-test fixes.
+
+The screens were checked at phone sizes 320 × 568 and 390 × 844 and on a computer.
 
 ### Earlier versions
 
@@ -222,6 +247,7 @@ acceleration.html     Acceleration Mode page
 colliding.html        Colliding Mode page
 build.js              checks the data and updates the pages (section 4); not used by the app itself
 README.md             this file
+.github/workflows/check.yml   checks every upload on GitHub (section 10); not used by the app itself
 
 css/
   base.css            every page: colours, buttons, popups, Settings, page-change animations
@@ -514,7 +540,8 @@ These are the badges of the **Rare Particle & Element Tracker**.
     "label": "Λ⁰",
     "title": "Strange Lambda Hyperon (Λ⁰)",
     "help": "lambda_zero",
-    "helpLabel": "Lambda Hyperon"
+    "helpLabel": "Lambda Hyperon",
+    "hint": "Load 🔥 Quark-Gluon Plasma (every collision makes a Λ⁰), or …"
   }
 ```
 
@@ -522,7 +549,11 @@ These are the badges of the **Rare Particle & Element Tracker**.
   `created-particles.json`, or one of the elements the simulator reports when it makes them:
   `Au_79` (gold, by fusion or by spallation in Acceleration Mode), `Fl_114` or `Og_118`.
   Other elements need a change in `js/colliding/collision.js`.
-- **`help`** is a key in `glossary.json`: the text shown when the badge is tapped.
+- **`help`** is a key in `glossary.json`: the text shown when the badge's "?" is tapped.
+- **`hint`** says how to find it in the app. It is shown under that text, with "🔒 Not found yet" or
+  "✓ Found". It is required, as text without `<`, `>` or `"`. If you change the presets or the weights
+  `w` of `collision-matrix.json`, check that the hints (some give odds, such as "about 1 collision in
+  14") are still true.
 
 `build.js` warns when nothing can ever unlock a badge.
 
@@ -655,6 +686,28 @@ After an upload there is no need to change any link: pages that are already open
 notice the new version (section 12). Because of the `?v=` stamps, phones download only the files that
 changed: adding a material means `materials.json` and the three pages, not the whole app.
 
+### The automatic upload check
+
+`.github/workflows/check.yml` makes GitHub check every upload, on its own computers, about half a
+minute after **Commit changes**. It changes nothing, and the site updates whatever it finds. It checks
+that:
+
+1. the app's files are at the top level of the repository, not inside a folder;
+2. there is no second copy of the app inside a folder (left over from an upload into a folder);
+3. `node build.js check` passes: the data are valid, and every file the pages name has the content they
+   expect. So a file of a delivery that was not uploaded, or an old one, is found.
+
+**Adding it, once:** on GitHub choose **Add file → Create new file**, type `.github/workflows/check.yml` as
+the name (each `/` makes a folder), paste the content of the file, and press **Commit changes**. Uploading
+the file with **Upload files** works too, but some computers hide folders whose name starts with a dot.
+`build.js` must be uploaded with the app (the check runs it).
+
+**When it finds a problem**, GitHub emails you (that is GitHub's usual setting) and shows a red ✗ next to
+the upload. **Actions** at the top of the repository lists every check; open the red one to see which step
+failed and why. The usual fixes: upload all the files of the delivery again, keeping their folders, at
+the top level, all three pages together; or delete a leftover folder with an old copy of the app. A green
+✓ means the upload is complete.
+
 ---
 
 ## 11. Telegram: the Mini App link, start links and sending files
@@ -694,6 +747,16 @@ Worker whose address is `TG_EXPORT_WORKER_URL` at the top of `js/sim/export.js`.
 post both files to your chat. Its code is not part of this repository; if the bot changes, the worker
 has to change with it.
 
+The worker must check Telegram's signature on the launch data, with the bot's token, before the bot sends
+anything (Telegram's Mini Apps documentation: "Validating data received via the Mini App"). Without that
+check, anyone could send it made-up launch data with someone else's Telegram id, and your bot would send
+files to that person. A checklist and a tested reference worker that does this are in the dev tools,
+folder `telegram-worker/`.
+
+**Discoveries in Telegram's cloud.** Inside Telegram (version 6.9 and newer) the discoveries are also kept
+in Telegram's cloud storage for your bot, under the name `discoveries`, so they follow the player to their
+other phones (section 12).
+
 ---
 
 ## 12. How the app behaves
@@ -713,7 +776,7 @@ has to change with it.
 | The Sound choice | across visits, on this device | `spacs.sound` (localStorage) |
 | The Graphics choice, and the level Auto settled on | across visits, on this device | `spacs.quality.mode`, `spacs.quality.autoLevel` (localStorage) |
 | Selections: particle or material, number of particles, custom mass, dipole limit, goal speed, ramp, time scale, chart mode, collider geometry and projectiles | while the app stays open (the browser tab or the Telegram window), on all its pages | `spacs.session` (sessionStorage) |
-| Discoveries | the same | `spacs.discoveries` (sessionStorage) |
+| Discoveries, and when they were last reset | across visits, on this device; inside Telegram also in the bot's cloud storage, so on all the player's phones | `spacs.discoveries` (localStorage); `discoveries` (Telegram CloudStorage) |
 
 In a private window nothing is kept after it is closed.
 

@@ -5,7 +5,8 @@
     "label": "H⁰",
     "title": "Higgs Boson (125.1 GeV)",
     "help": "H_zero",
-    "helpLabel": "Higgs Boson"
+    "helpLabel": "Higgs Boson",
+    "hint": "Load 🏆 LHC Higgs Hunt and keep colliding: about 1 collision in 14 makes a Higgs. An electron and a positron head-on above √s = 216.3 GeV (the meter's first mark) make one too."
   },
   {
     "key": "Z_zero",
@@ -13,7 +14,8 @@
     "label": "Z⁰",
     "title": "Neutral Z Boson (91.2 GeV)",
     "help": "Z_zero",
-    "helpLabel": "Z Boson"
+    "helpLabel": "Z Boson",
+    "hint": "Load ⚡ LEP Boson Factory: about 1 collision in 3 makes a Z⁰. The LHC preset makes them too, about 1 in 9."
   },
   {
     "key": "W_boson",
@@ -21,7 +23,8 @@
     "label": "W±",
     "title": "Charged W± Bosons (80.4 GeV)",
     "help": "W_plus",
-    "helpLabel": "W Boson"
+    "helpLabel": "W Boson",
+    "hint": "Load 🏆 LHC Higgs Hunt (about 1 collision in 4) or ⚡ LEP Boson Factory (about 1 in 8). Even two protons head-on at 0.9999c make W bosons."
   },
   {
     "key": "top_quark",
@@ -29,7 +32,8 @@
     "label": "t / t̄",
     "title": "Top & Antitop Quarks (172.6 GeV)",
     "help": "top_quark",
-    "helpLabel": "Top Quark"
+    "helpLabel": "Top Quark",
+    "hint": "Load 🏆 LHC Higgs Hunt and keep colliding: about 1 collision in 14 makes a top-quark pair."
   },
   {
     "key": "qgp_fireball",
@@ -37,7 +41,8 @@
     "label": "QGP",
     "title": "Quark-Gluon Plasma Fireball",
     "help": "qgp_fireball",
-    "helpLabel": "Quark-Gluon Plasma"
+    "helpLabel": "Quark-Gluon Plasma",
+    "hint": "Load 🔥 Quark-Gluon Plasma: every gold–gold collision makes the fireball. The LHC preset makes it in more than half of its collisions."
   },
   {
     "key": "lambda_zero",
@@ -45,7 +50,8 @@
     "label": "Λ⁰",
     "title": "Strange Lambda Hyperon (Λ⁰)",
     "help": "lambda_zero",
-    "helpLabel": "Lambda Hyperon"
+    "helpLabel": "Lambda Hyperon",
+    "hint": "Load 🔥 Quark-Gluon Plasma (every collision makes a Λ⁰), or collide two protons head-on at 0.80–0.90c, set with the goal-speed slider (about 1 collision in 4)."
   },
   {
     "key": "Au_79",
@@ -53,7 +59,8 @@
     "label": "Au-79",
     "title": "Gold-197 Nuclear Transmutation / Synthesis (Z=79)",
     "help": "disc_Au79",
-    "helpLabel": "Gold-79 Transmutation"
+    "helpLabel": "Gold-79 Transmutation",
+    "hint": "In ⚡ Acceleration Mode, choose the Material Sphere Mercury-200, set the goal speed to 0.9999c or faster and press ▶ Start: at γ = 15 it turns into gold. Or, in Colliding Mode, fuse copper-63 into tin-120 (Fixed-Target, 0.10c)."
   },
   {
     "key": "Fl_114",
@@ -61,7 +68,8 @@
     "label": "Fl-114",
     "title": "Flerovium Superheavy Element Synthesis (Z=114)",
     "help": "disc_Fl114",
-    "helpLabel": "Flerovium-114 Fusion"
+    "helpLabel": "Flerovium-114 Fusion",
+    "hint": "Fuse two nuclei whose atomic numbers add up to 114, at about 5 MeV per nucleon: for example sulfur-32 into californium-249, or krypton-84 into platinum-195 (Fixed-Target, goal speed 0.10c). The real discovery used calcium-48 and plutonium-244; the app has no plutonium-244."
   },
   {
     "key": "Og_118",
@@ -69,6 +77,7 @@
     "label": "Og-118",
     "title": "Oganesson Superheavy Element Synthesis (Z=118)",
     "help": "disc_Og118",
-    "helpLabel": "Oganesson-118 Fusion"
+    "helpLabel": "Oganesson-118 Fusion",
+    "hint": "Load ⚗️ Superheavy Fusion (calcium-48 into californium-249): every collision makes oganesson."
   }
 ]

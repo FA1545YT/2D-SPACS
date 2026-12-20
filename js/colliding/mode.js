@@ -99,6 +99,7 @@ function buildDiscoveryBadges() {
     help.className = "help-q-btn";
     help.type = "button";
     help.dataset.help = item.help;
+    help.dataset.discovery = item.key; // the help popup adds "found or not" and how to find it
     help.setAttribute("aria-label", `Help: ${item.helpLabel}`);
     help.textContent = "?";
     badge.append(label, help);
@@ -130,6 +131,8 @@ function setColliderGeometry(geo) {
 }
 
 function wireCollidingControls() {
+  wireDiscoveryReset();
+
   // Colliding Mode Geometry & Species
   const btnGeoH = document.getElementById("btnGeoHeadOn");
   const btnGeoF = document.getElementById("btnGeoFixed");

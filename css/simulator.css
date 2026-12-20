@@ -818,6 +818,44 @@
     background: rgba(250, 204, 21, 0.14);
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
   }
+  /* Under the badges: Reset (asks twice: .confirm), and in a badge's help popup, found or not and how to find it */
+  .disc-reset {
+    display: block;
+    min-height: 30px;
+    margin: 6px 0 0 auto;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .disc-reset:hover, .disc-reset:focus-visible { color: var(--text); }
+  .disc-reset.confirm {
+    color: #fb7185;
+    border-color: #fb7185;
+    background: rgba(251, 113, 133, 0.1);
+  }
+  .disc-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(253, 224, 71, 0.35);
+    border-radius: 8px;
+    background: rgba(253, 224, 71, 0.06);
+    line-height: 1.5;
+  }
+  .disc-note-status {
+    margin-bottom: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .disc-note-status.found { color: #fde047; }
   /* STATUS FOOTER: TICKER & 8 SECONDARY EMISSION BADGES (.on = emission active) */
   .ticker-text {
     flex: 1 1 360px;

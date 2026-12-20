@@ -72,10 +72,11 @@ function showScienceHelpCard(accent, catText, titleText, bodyHtml) {
   document.getElementById("scienceHelpModal").classList.remove("hidden");
 }
 
-function openScienceHelpModal(key) {
+// extraHtml goes under the text (a discovery badge's "found or not" and "how to find it")
+function openScienceHelpModal(key, extraHtml = "") {
   withGlossary(glossary => {
     const entry = glossary[key] || glossary.detector_overview;
-    showScienceHelpCard(entry.color || "#38bdf8", entry.cat || "Scientific Guide", entry.title, entry.body.replace(/\n/g, "<br>"));
+    showScienceHelpCard(entry.color || "#38bdf8", entry.cat || "Scientific Guide", entry.title, entry.body.replace(/\n/g, "<br>") + extraHtml);
   });
 }
 

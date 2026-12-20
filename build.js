@@ -379,7 +379,8 @@ const DISCOVERY_RULES = {
   label: R.string,
   title: R.string,
   help: R.string,
-  helpLabel: R.string
+  helpLabel: R.string,
+  hint: R.text // how to find it in the app, shown under the badge's help text
 };
 
 const GLOSSARY_RULES = {

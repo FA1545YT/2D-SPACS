@@ -213,7 +213,7 @@ function wireControls() {
     const qBtn = e.target.closest(".help-q-btn");
     if (qBtn && qBtn.dataset.help) {
       e.stopPropagation();
-      openScienceHelpModal(qBtn.dataset.help);
+      openScienceHelpModal(qBtn.dataset.help, qBtn.dataset.discovery ? discoveryNoteHtml(qBtn.dataset.discovery) : "");
     }
   });
   document.addEventListener("keydown", e => {

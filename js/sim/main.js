@@ -60,6 +60,7 @@ function startSimulator() {
   appStarted = true;
   const restored = restoreSession(); // selections from the other mode or an earlier visit in this tab
   restoreDiscoveries();
+  pageHooks.telegramReady = syncDiscoveriesWithCloud; // inside Telegram: the same discoveries on every phone
   populateDropdowns();
   wireControls();
   initHelp();
