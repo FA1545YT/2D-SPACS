@@ -1,4 +1,4 @@
-# 2D SPACS v0.45beta — Sound update
+# 2D SPACS v0.46prerelease — Discoveries & Safety update
 
 **2D SPACS** (Synchrotron Particle Accelerator & Collider Simulation) is an educational simulator of a
 particle accelerator: a ring 25.13 km round (radius 4 km). Speed a beam up close to the speed of light
@@ -6,11 +6,12 @@ and watch it radiate, heat up and break apart, or smash two beams together and s
 finds, with sound all the way. It runs in any web browser, on a phone or a computer, and as a
 **Telegram Mini App**. It is published with **GitHub Pages**.
 
-> **This version, v0.45beta, is the Sound update.** Every tap now answers with a short, soft sound;
-> Settings has a new **Sound** choice (On, No taps or Off) that the app remembers; and the Material
-> Sphere starts with gold-197. Discoveries are now kept after the app is closed (inside Telegram, on all
-> your phones), and each badge tells how to find it. It also brings the fixes from the December beta
-> test. All of it is described in [section 2](#2-the-sound-update-v045beta).
+> **This version is v0.46prerelease, the Discoveries & Safety update**: a test version before the next
+> release. Discoveries are now kept after the app is closed (inside Telegram, on all your phones), with a
+> Reset button; each badge tells how to find it; every upload to GitHub is checked automatically; and the
+> bot's server only obeys Telegram. It builds on **v0.45beta, the Sound update**: a sound for every tap, a
+> Sound setting, the Material Sphere starting with gold-197, and the fixes from the December beta test.
+> Every change is listed in [section 2](#2-whats-new-every-change-since-v043beta).
 
 It is plain HTML, CSS and JavaScript: no framework and nothing to install. The three pages share their
 styles and scripts, and every catalog (particles, materials, collision table, help texts, …) is a JSON
@@ -34,7 +35,7 @@ AME2020): see [section 13](#13-data-sources-and-simplified-models).
 ## Contents
 
 1. [What the app does](#1-what-the-app-does)
-2. [The Sound update (v0.45beta)](#2-the-sound-update-v045beta)
+2. [What's new: every change since v0.43beta](#2-whats-new-every-change-since-v043beta)
 3. [The folder](#3-the-folder)
 4. [After every change: `node build.js`](#4-after-every-change-node-buildjs)
 5. [Trying it on your computer or phone](#5-trying-it-on-your-computer-or-phone)
@@ -107,13 +108,68 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
 
 ---
 
-## 2. The Sound update (v0.45beta)
+## 2. What's new: every change since v0.43beta
 
-v0.45beta gives the app sound. Every tap is answered with a short, soft sound, and Settings lets you
-choose what you hear. The Material Sphere now starts with gold-197, and the fixes from the December beta
-test are included.
+| Version | Name | What it brought |
+|---|---|---|
+| **v0.46prerelease** | Discoveries & Safety update | Discoveries kept after closing and shared between phones in Telegram, a Reset button, a hint on every badge, an automatic check of every upload, a safer bot server |
+| **v0.45beta** | Sound update | A sound for every tap and a Sound setting, the Material Sphere starting with gold-197, the fixes from the beta test, this README rewritten |
+| v0.41beta – v0.43beta | three pages | The app split into three pages with JSON catalogs, every number checked against the 2026 reference data |
 
-### What you hear
+### v0.46prerelease: the Discoveries & Safety update
+
+**Discoveries are kept.** Until now the badges of the Rare Particle & Element Tracker were forgotten when
+the app was closed. Now they stay on the device. Inside Telegram they are also kept in Telegram's cloud
+storage for your bot, so they appear on every phone you open the app on. A reset on one phone clears the
+others too, and nothing found after a reset is lost. A visit that began before the update keeps what it
+had found.
+
+**Reset discoveries**, under the badges, starts over. It asks first: the first tap turns it into
+"Tap again to forget …", and only a second tap within 4 seconds forgets them. It appears once something
+has been found.
+
+**Hints.** Each badge's "?" now ends with whether you have found it (🔒 Not found yet / ✓ Found) and
+**how to find it**. The odds in the hints were measured in the app, 400 collisions each:
+
+| Badge | How to find it (short) |
+|---|---|
+| H⁰ Higgs | 🏆 LHC Higgs Hunt, about 1 collision in 14; or e⁻ + e⁺ head-on above √s = 216.3 GeV |
+| Z⁰ | ⚡ LEP Boson Factory, about 1 in 3 (LHC about 1 in 9) |
+| W± | 🏆 LHC Higgs Hunt about 1 in 4, ⚡ LEP about 1 in 8; two protons head-on at 0.9999c too |
+| t / t̄ top quark | 🏆 LHC Higgs Hunt, about 1 in 14 |
+| QGP | 🔥 Quark-Gluon Plasma, every collision (LHC: more than half) |
+| Λ⁰ | 🔥 Quark-Gluon Plasma, every collision; or two protons head-on at 0.80–0.90c, about 1 in 4 |
+| Au-79 gold | Acceleration Mode: Mercury-200 to 0.9999c or faster (γ = 15); or fuse copper-63 into tin-120 at 0.10c |
+| Fl-114 | Fuse sulfur-32 into californium-249, or krypton-84 into platinum-195 (Fixed-Target, 0.10c) |
+| Og-118 | ⚗️ Superheavy Fusion, every collision |
+
+**An automatic check of every upload.** The new file `.github/workflows/check.yml` makes GitHub check each
+upload, about half a minute after **Commit changes**, and email you if a file is missing, old, or inside a
+folder by mistake ([section 10](#10-publishing-on-github-pages)). It changes nothing itself.
+
+**A safer bot server.** The Cloudflare Worker behind the bot and "Send Files to My Telegram Chat" (its code
+is not in this repository) now obeys only updates that carry a secret Telegram sends with them, refuses
+Telegram launch data older than a day, and gives clearer messages: a player who never pressed Start in the
+bot's chat is told to, `/start` works even without `APP_URL`, and the worker's own address lists any
+missing setting ([section 11](#11-telegram-the-mini-app-link-start-links-and-sending-files)).
+
+**Files changed:** `js/sim/discoveries.js` (keeping, syncing and resetting discoveries, the note under each
+badge's help), `data/discoveries.json` (a new `hint` for every badge, required by `build.js`),
+`colliding.html` and `css/simulator.css` (the Reset button and the note's look), `js/sim/help.js`,
+`js/sim/controls.js`, `js/colliding/mode.js`, `js/sim/main.js` and `js/shared/platform.js` (connecting
+them); new: `.github/workflows/check.yml`.
+
+**Checked:** 33 automatic checks of the discoveries (kept after closing; Reset, and that one tap alone
+forgets nothing; the hints; two tabs at once; two Telegram phones sharing one cloud, with resets and new
+finds). The upload check was tried on a good upload and five broken ones: only the good one passes.
+The bot server's code passed 40 checks with Telegram replaced by a stand-in.
+
+### v0.45beta: the Sound update
+
+v0.45beta gave the app sound: every tap is answered with a short, soft sound, and Settings lets you choose
+what you hear.
+
+#### What you hear
 
 | When | What it sounds like |
 |---|---|
@@ -135,7 +191,7 @@ The simulation's own sounds stay as they were: the beam's hum at high speed, a c
 revolution, the Geiger counter, collisions and break-ups. **Trigger Collision Now** and **Replay Impact**
 have no tap sound, because the collision itself is heard.
 
-### Choosing what you hear
+#### Choosing what you hear
 
 Settings (the gear on the mode pages, the settings button on the welcome page, or **Settings** in
 Telegram's ⋯ menu) is now called **Sound & Graphics**, with a **Sound** row above Graphics quality:
@@ -149,7 +205,7 @@ button shows it ("Sound: On · Graphics: Auto (High)"). The 🔊 button of the m
 turns sound off (🔇), and back on to your last choice. Until v0.43beta, 🔊 was the only sound control,
 and the app forgot it when it was closed.
 
-### How the sounds work
+#### How the sounds work
 
 - The browser makes every sound itself at the moment it plays (the Web Audio API). There are no sound
   files: the whole sound engine adds about 5 KB to the download.
@@ -160,27 +216,28 @@ and the app forgot it when it was closed.
   and quieter than a collision. Their notes come from one pentatonic scale, so they sound well together.
 - Nothing plays while the app is in the background. On an iPhone the silent switch silences the app too.
 
-### Also in this update
+#### Also in v0.45beta
 
 - **The Material Sphere starts with gold-197** (¹⁹⁷Au³²⁺, 196.9 u) instead of the C₆₀ fullerene, and the
   custom-mass slider starts at gold's mass. Accelerated far enough, gold goes through the four spallation
   stages: ¹⁹⁷Au → ¹⁹⁵Pt → ¹⁸⁹Ir → an iron core with α particles and nucleons → 77 free protons and
   112 free neutrons. The Gold badge still needs gold to be *made*, for example from mercury-200.
-- **Discoveries are kept.** Until now the badges were forgotten when the app was closed. Now they stay
-  on the device, and inside Telegram they are also kept in Telegram's cloud storage for your bot, so they
-  appear on every phone you open the app on. A reset on one phone clears the others too, and nothing
-  found after a reset is lost.
-- **Reset discoveries**, under the badges, starts over. It asks first: the first tap turns it into
-  "Tap again to forget …", and only a second tap within 4 seconds forgets them.
-- **Hints.** Each badge's "?" now ends with whether you have found it (🔒 Not found yet / ✓ Found) and
-  **how to find it**, for example "Load ⚡ LEP Boson Factory: about 1 collision in 3 makes a Z⁰". The
-  odds in the hints were measured in the app (400 collisions each).
-- **An automatic check of every upload** (`.github/workflows/check.yml`): GitHub checks each upload and
-  emails you if a file is missing, old, or in a folder ([section 10](#10-publishing-on-github-pages)).
 - **Settings** scrolls inside itself on small phones, so nothing is cut off.
-- **This README** was rewritten from top to bottom for this version.
+- **This README** was rewritten from top to bottom.
 
-### Fixes from the beta test of 12 December 2026
+**Files changed:** new `js/shared/sound.js` (the sound engine, the tap sounds and the Sound setting, on all
+three pages); `js/sim/audio.js` keeps only the simulation's own sounds; sounds are asked for in
+`js/sim/controls.js`, `js/shared/navigation.js`, `js/colliding/mode.js` and `js/sim/discoveries.js`;
+`js/sim/main.js` and `js/welcome.js` start the engine; the Settings popup of all three pages and
+`css/base.css` have the Sound choice; `js/acceleration/beam.js`, `js/acceleration/mode.js` and
+`acceleration.html` start the Material Sphere with gold. How to change a sound:
+[section 9](#9-editing-the-pages-styles-scripts-and-sounds).
+
+**Checked:** 63 automatic checks of the sounds (which sound each tap plays on all three pages, On, No taps
+and Off, the 🔊 button, the choice kept across pages and visits, the length and loudness of every sound),
+on phone screens of 320 × 568 and 390 × 844 and on a computer.
+
+#### Fixes from the beta test of 12 December 2026 (in v0.45beta)
 
 - Auto-Collide waits until the beams reach the goal speed, so the presets collide at their real
   energies: LEP √s = 209 GeV, LHC 13.6 TeV, RHIC 200 GeV per nucleon pair, oganesson fusion 5.2 MeV per
@@ -198,44 +255,15 @@ and the app forgot it when it was closed.
   synchrotron-power columns; the meter's labels sit under their marks; on narrow phones the mode tabs,
   speed buttons and preset names fit.
 
-### What changed in the files
-
-- **New:** `js/shared/sound.js`: the sound engine, the tap sounds and the Sound setting, on all three
-  pages.
-- `js/sim/audio.js` keeps only the simulation's own sounds; its engine moved into `sound.js`.
-- Sounds are asked for in `js/sim/controls.js` (Start, Pause, Reset), `js/shared/navigation.js` (page
-  changes), `js/colliding/mode.js` (presets) and `js/sim/discoveries.js` (the chime); `js/sim/main.js`
-  and `js/welcome.js` start the sound engine.
-- The Settings popup of all three pages and `css/base.css` have the Sound choice.
-- `js/acceleration/beam.js`, `js/acceleration/mode.js` and `acceleration.html` start the Material Sphere
-  with gold.
-- `js/sim/discoveries.js` keeps the discoveries (on the device and in Telegram's cloud), gives each
-  badge's help its note, and runs the Reset button. The hints are a new field, `hint`, in
-  `data/discoveries.json` (`build.js` requires one per badge). `colliding.html` and `css/simulator.css`
-  have the Reset button and the note's look; `js/sim/help.js`, `js/sim/controls.js`,
-  `js/colliding/mode.js`, `js/sim/main.js` and `js/shared/platform.js` connect them.
-- **New:** `.github/workflows/check.yml`, the upload check.
-- How to change a sound: [section 9](#9-editing-the-pages-styles-scripts-and-sounds).
-
-### How it was checked
-
-Automatic tests in a real browser (the dev tools, section 5) all pass:
-- 63 checks of the sounds: which sound each tap plays on all three pages, On, No taps and Off, the 🔊
-  button, the choice kept across pages and visits, the length and loudness of every sound;
-- 33 checks of the discoveries: kept after closing, Reset (and that one tap alone forgets nothing), the
-  hints, two tabs at once, and two Telegram phones sharing one cloud, with resets and new finds;
-- the upload check, tried on a good upload and on five broken ones (a file left out, files in a folder,
-  a leftover copy in a folder, no `build.js`, a data mistake): only the good one passes;
-- the earlier checks of the navigation, the physics and the beta-test fixes.
-
-The screens were checked at phone sizes 320 × 568 and 390 × 844 and on a computer.
-
 ### Earlier versions
 
 - **v0.41beta – v0.43beta:** the app became three pages with shared styles and scripts, JSON catalogs,
   `build.js` and this README. Every number was checked against the December 2026 reference data
   (37 corrections), and then a beta test was run.
 - **v0.36beta:** the first version, one HTML file of 355 KB.
+
+All the earlier automatic checks (navigation, physics, the beta-test fixes) still pass with every
+version above.
 
 ---
 
@@ -747,11 +775,17 @@ Worker whose address is `TG_EXPORT_WORKER_URL` at the top of `js/sim/export.js`.
 post both files to your chat. Its code is not part of this repository; if the bot changes, the worker
 has to change with it.
 
-The worker must check Telegram's signature on the launch data, with the bot's token, before the bot sends
-anything (Telegram's Mini Apps documentation: "Validating data received via the Mini App"). Without that
-check, anyone could send it made-up launch data with someone else's Telegram id, and your bot would send
-files to that person. A checklist and a tested reference worker that does this are in the dev tools,
-folder `telegram-worker/`.
+The same worker also runs the bot: `/start`, **🐞 Report a Bug** and **💡 Suggest**, whose replies go on to
+your admin chat. The worker's address is public (it is in the app's code), so two checks keep strangers out:
+- the export checks Telegram's signature on the launch data with the bot's token (Telegram's Mini Apps
+  documentation: "Validating data received via the Mini App") and refuses launch data older than a day,
+  so nobody can have files sent to someone else;
+- the bot obeys only updates that carry a secret that Telegram sends with every update (`setWebhook` with
+  `secret_token`; the worker makes it from the bot's token, or uses its `WEBHOOK_SECRET` if one is set), so
+  nobody can pretend to be Telegram. The worker's `/setup-webhook` link tells Telegram the secret.
+
+The worker's code with these checks, its settings and the steps to set it up are in the dev tools, folder
+`telegram-worker/`.
 
 **Discoveries in Telegram's cloud.** Inside Telegram (version 6.9 and newer) the discoveries are also kept
 in Telegram's cloud storage for your bot, under the name `discoveries`, so they follow the player to their
