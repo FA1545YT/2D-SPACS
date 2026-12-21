@@ -143,6 +143,9 @@ function wireControls() {
   document.getElementById("btnDownloadCSV").addEventListener("click", () => {
     exportPostRunDataCSV();
   });
+  document.getElementById("btnDownloadCollision").addEventListener("click", () => {
+    exportCollisionPNG();
+  });
 
   // Ramp duration & Time scale
   const sldRamp = document.getElementById("sldRampDur");

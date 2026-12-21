@@ -339,6 +339,12 @@ const MODE = Object.freeze({
   // Charts and export (js/sim/charts.js, js/sim/export.js)
   energyChartTitle: "Center-of-Mass Energy (√s, MeV) × Simulated Lab Time",
   runLabel: () => "Colliding Mode",
+  // The collision picture of the export (detector.js), while the detector shows a collision with tracks
+  collisionReport: Object.freeze({
+    available: collisionReportAvailable,
+    summary: collisionReportSummary,
+    render: renderCollisionReportCanvas
+  }),
   speciesSummary: collidingPairLabel,
   speciesReportLabel: collidingPairLabel
 });

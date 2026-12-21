@@ -1,6 +1,8 @@
 // =============================================================================
-// 10B. POST-RUN EXPORT: PNG LAB REPORT, CSV TELEMETRY, SEND TO TELEGRAM
+// 10B. POST-RUN EXPORT: PNG LAB REPORT, CSV TELEMETRY, COLLISION PICTURE, SEND TO TELEGRAM
 // =============================================================================
+// The collision picture (MODE.collisionReport, js/colliding/detector.js) is offered in Colliding Mode while the
+// detector shows a collision that left tracks.
 
 const TG_EXPORT_WORKER_URL = "https://spacs2d-app.feuacrobat1545yt.workers.dev/";
 
@@ -21,15 +23,22 @@ function getPostRunSummaryStats() {
   return { hist, maxT, tU, peakGamma, peakEnergy, peakTemp, peakRad_uSv, modeLabel, spDesc, plainSummary };
 }
 
+function exportHasCollision() {
+  return Boolean(MODE.collisionReport && MODE.collisionReport.available());
+}
+
 function openExportRunModal() {
   const stats = getPostRunSummaryStats();
+  const withCollision = exportHasCollision();
 
   document.getElementById("exportModalSummary").innerHTML = `
     Run Summary: <strong style="color:#38bdf8;">${stats.spDesc}</strong> •
     Simulated Time: <strong style="color:#fbbf24;">${(stats.maxT * stats.tU.mult).toFixed(2)} ${stats.tU.unit}</strong> •
     Samples: <strong style="color:#34d399;">${stats.hist.length}</strong> •
-    Key Moments: <strong style="color:#fde047;">${state.keyMoments.length}</strong>
+    Key Moments: <strong style="color:#fde047;">${state.keyMoments.length}</strong>${withCollision ? ` •
+    Collision: <strong style="color:#fde047;">${MODE.collisionReport.summary()}</strong>` : ""}
   `;
+  document.getElementById("btnDownloadCollision")?.classList.toggle("hidden", !withCollision);
 
   const tgBtn = document.getElementById("btnSendTelegramExport");
   const tgTitle = document.getElementById("lblSendTelegramTitle");
@@ -38,7 +47,9 @@ function openExportRunModal() {
     tgBtn.disabled = false;
     tgTitle.textContent = "✈ Send Files to My Telegram Chat";
     tgTitle.style.color = "#38bdf8";
-    tgStatus.textContent = "Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.";
+    tgStatus.textContent = withCollision
+      ? "Delivers the 1200×1400 Charts PNG, the full Telemetry CSV and the Collision PNG (the detector view) directly to your Telegram chat."
+      : "Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.";
     if (window.Telegram?.WebApp?.initData) {
       tgBtn.classList.remove("hidden");
     } else {
@@ -191,11 +202,29 @@ function renderPostRunReportCanvas() {
   return off;
 }
 
-function buildPostRunPNGBlob() {
-  const off = renderPostRunReportCanvas();
+function canvasToPNGBlob(canvas) {
   return new Promise(resolve => {
-    off.toBlob(blob => resolve(blob), "image/png");
+    canvas.toBlob(blob => resolve(blob), "image/png");
   });
+}
+
+function buildPostRunPNGBlob() {
+  return canvasToPNGBlob(renderPostRunReportCanvas());
+}
+
+// 💥 Download Collision (PNG): the detector view of the collision on screen, with its particles
+async function exportCollisionPNG() {
+  if (!exportHasCollision()) return;
+  const blob = await canvasToPNGBlob(MODE.collisionReport.render());
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `2d-spacs-collision-${Date.now()}.png`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function exportPostRunChartsPNG() {
@@ -219,13 +248,17 @@ async function sendExportViaTelegram() {
   tgBtn.disabled = true;
   tgTitle.textContent = "Sending to Telegram...";
   tgTitle.style.color = "#fbbf24";
-  tgStatus.textContent = "Generating 1200×1400 PNG chart report and CSV telemetry table...";
+  const withCollision = exportHasCollision();
+  tgStatus.textContent = withCollision
+    ? "Generating the PNG chart report, the CSV telemetry table and the collision picture..."
+    : "Generating 1200×1400 PNG chart report and CSV telemetry table...";
 
   try {
     const ts = Date.now();
-    const [pngBlob, csvBlob] = await Promise.all([
+    const [pngBlob, csvBlob, collisionBlob] = await Promise.all([
       buildPostRunPNGBlob(),
-      Promise.resolve(buildPostRunCSVBlob())
+      Promise.resolve(buildPostRunCSVBlob()),
+      withCollision ? canvasToPNGBlob(MODE.collisionReport.render()) : Promise.resolve(null)
     ]);
     const stats = getPostRunSummaryStats();
 
@@ -233,6 +266,7 @@ async function sendExportViaTelegram() {
     fd.append("initData", initData);
     fd.append("png", pngBlob, `2d-spacs-charts-${ts}.png`);
     fd.append("csv", csvBlob, `2d-spacs-telemetry-${ts}.csv`);
+    if (collisionBlob) fd.append("collision", collisionBlob, `2d-spacs-collision-${ts}.png`);
     fd.append("summary", stats.plainSummary);
 
     const res = await fetch(TG_EXPORT_WORKER_URL, {
@@ -252,7 +286,13 @@ async function sendExportViaTelegram() {
 
     tgTitle.textContent = "✅ Sent to your Telegram chat!";
     tgTitle.style.color = "#34d399";
-    tgStatus.textContent = "Both the PNG lab report and CSV telemetry data were delivered to your chat.";
+    // The bot's server says which files it sent; one from before December 2026 knows only the PNG and the CSV
+    const sentCollision = Boolean(payload && Array.isArray(payload.sent) && payload.sent.includes("collision"));
+    tgStatus.textContent = sentCollision
+      ? "The PNG lab report, the CSV telemetry data and the collision picture were delivered to your chat."
+      : collisionBlob
+        ? "The PNG lab report and CSV telemetry data were delivered. The collision picture needs the updated bot server: use 💥 Download Collision meanwhile."
+        : "Both the PNG lab report and CSV telemetry data were delivered to your chat.";
     tgBtn.disabled = false;
   } catch (err) {
     tgTitle.textContent = "⚠ Telegram Export Failed";

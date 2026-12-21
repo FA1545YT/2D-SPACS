@@ -1,4 +1,4 @@
-# 2D SPACS v0.46prerelease — Discoveries & Safety update
+# 2D SPACS v0.47prerelease — Collision Picture update
 
 **2D SPACS** (Synchrotron Particle Accelerator & Collider Simulation) is an educational simulator of a
 particle accelerator: a ring 25.13 km round (radius 4 km). Speed a beam up close to the speed of light
@@ -6,11 +6,13 @@ and watch it radiate, heat up and break apart, or smash two beams together and s
 finds, with sound all the way. It runs in any web browser, on a phone or a computer, and as a
 **Telegram Mini App**. It is published with **GitHub Pages**.
 
-> **This version is v0.46prerelease, the Discoveries & Safety update**: a test version before the next
-> release. Discoveries are now kept after the app is closed (inside Telegram, on all your phones), with a
-> Reset button; each badge tells how to find it; every upload to GitHub is checked automatically; and the
-> bot's server only obeys Telegram. It builds on **v0.45beta, the Sound update**: a sound for every tap, a
-> Sound setting, the Material Sphere starting with gold-197, and the fixes from the December beta test.
+> **This version is v0.47prerelease, the Collision Picture update**: a test version before the next release.
+> After a collision, Export now saves a sharp picture of the detector (Viewport B) with everything the collision
+> made, and sends it to Telegram too; the bot answers any message with its welcome and repairs its own
+> connection to Telegram. It builds on **v0.46prerelease, the Discoveries & Safety update** (discoveries kept
+> after closing and shared between phones, a Reset button, a hint on every badge, an automatic check of every
+> upload, a safer bot server) and **v0.45beta, the Sound update** (a sound for every tap, a Sound setting, the
+> Material Sphere starting with gold-197, the fixes from the December beta test).
 > Every change is listed in [section 2](#2-whats-new-every-change-since-v043beta).
 
 It is plain HTML, CSS and JavaScript: no framework and nothing to install. The three pages share their
@@ -101,7 +103,9 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
 - The **chart** buttons next to the readouts show the speed, γ, energy, temperature (or synchrotron
   power) and dose over the whole run, with the Key Moments marked.
 - **⬇ Export** after a run: the charts as a PNG lab report (1200 × 1400), the data as a CSV table, or,
-  inside Telegram, both files sent to your chat.
+  inside Telegram, both files sent to your chat. After a collision in Colliding Mode, also **💥 Download
+  Collision**: a picture of the detector (Viewport B) with the collision's particles, which is sent to
+  Telegram too.
 - **Settings** (the gear in the top bar, or **Settings** in Telegram's ⋯ menu): **Sound** (On, No taps or
   Off) and **Graphics quality** (Auto, High, Medium or Low). The 🔊 button turns sound off and on again.
 - The "?" buttons open short explanations (53 help texts).
@@ -112,9 +116,45 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
 
 | Version | Name | What it brought |
 |---|---|---|
+| **v0.47prerelease** | Collision Picture update | The collision's detector view (Viewport B) saved as a picture from Export and sent to Telegram; the bot answers any message and repairs its own connection to Telegram |
 | **v0.46prerelease** | Discoveries & Safety update | Discoveries kept after closing and shared between phones in Telegram, a Reset button, a hint on every badge, an automatic check of every upload, a safer bot server |
 | **v0.45beta** | Sound update | A sound for every tap and a Sound setting, the Material Sphere starting with gold-197, the fixes from the beta test, this README rewritten |
 | v0.41beta – v0.43beta | three pages | The app split into three pages with JSON catalogs, every number checked against the 2026 reference data |
+
+### v0.47prerelease: the Collision Picture update
+
+**The collision as a picture.** After a collision that left tracks, ⬇ Export offers **💥 Download Collision
+(PNG)**. It is the detector view (Viewport B) drawn afresh, 1200 pixels wide whatever the screen or graphics
+quality, with every track complete and the layers' names readable over them. Around it are the projectiles,
+the geometry and the beam's γ; √s (and √s_NN for nuclei, or the energy per nucleon for fusion) and Q; the
+reaction and the process; a legend of the track colours; every particle made (unseen ones marked); the decays
+at the vertex (rare particles in gold); and the beam remnants. **Send Files to My Telegram Chat** sends it
+with the charts and the CSV. Only the collision on screen can be exported: after ↺ Reset or a new ramp it is
+gone.
+
+The Export summary names the collision ("Collision: p⁺ + p⁺ · √s 13.600 TeV · 34 tracks"), and ⬇ Export
+is offered after any collision that left tracks, even one triggered right at the start of a run.
+
+**The bot answers.** The bot used to answer only text beginning with exactly `/start`, and stayed silent
+while Telegram had not yet been given its secret. Now any message in the bot's own chat ("start", "hi", …)
+gets the welcome (in groups, such as the admin chat, only `/start` does); if Telegram sends without the
+secret, the bot's server gives it to Telegram again by itself; if Telegram refuses the welcome, a plain
+message says why; and the `/setup-webhook` page shows what Telegram reports about the bot (its name, where its
+updates go, how many wait, the last error). The server also forwards the collision picture and tells the app
+which files it sent; with an older server the app says the picture was not sent
+([section 11](#11-telegram-the-mini-app-link-start-links-and-sending-files)).
+
+**Files changed:** `js/colliding/detector.js` (it draws the picture; the live detector's drawing is now
+shared with it), `js/colliding/collision.js` (each collision keeps the beam's γ and √s_NN),
+`js/colliding/mode.js`, `js/sim/export.js`, `js/sim/telemetry.js` and `js/sim/controls.js` (the button, the Telegram file, Export
+after any collision with tracks), the export popup of both mode pages and `css/simulator.css`. The bot's
+server code (outside this repository) changed too.
+
+**Checked:** 17 automatic checks of the collision picture (offered only with a collision on screen,
+downloaded as a 1200-pixel PNG showing the tracks at any graphics quality, sent to Telegram, not claimed as
+sent by an older bot server, gone after Reset, never in Acceleration Mode). The live detector view was
+compared pixel by pixel before and after the change: identical. The bot server's code passed 51 checks with
+Telegram replaced by a stand-in, and ran in Cloudflare's own runtime.
 
 ### v0.46prerelease: the Discoveries & Safety update
 
@@ -150,8 +190,9 @@ folder by mistake ([section 10](#10-publishing-on-github-pages)). It changes not
 **A safer bot server.** The Cloudflare Worker behind the bot and "Send Files to My Telegram Chat" (its code
 is not in this repository) now obeys only updates that carry a secret Telegram sends with them, refuses
 Telegram launch data older than a day, and gives clearer messages: a player who never pressed Start in the
-bot's chat is told to, `/start` works even without `APP_URL`, and the worker's own address lists any
-missing setting ([section 11](#11-telegram-the-mini-app-link-start-links-and-sending-files)).
+bot's chat is told to, `/start` works even without `APP_URL`, and the worker's own address lists any missing
+setting. Its `/setup-webhook` link tells Telegram the secret
+([section 11](#11-telegram-the-mini-app-link-start-links-and-sending-files)).
 
 **Files changed:** `js/sim/discoveries.js` (keeping, syncing and resetting discoveries, the note under each
 badge's help), `data/discoveries.json` (a new `hint` for every badge, required by `build.js`),
@@ -161,8 +202,8 @@ them); new: `.github/workflows/check.yml`.
 
 **Checked:** 33 automatic checks of the discoveries (kept after closing; Reset, and that one tap alone
 forgets nothing; the hints; two tabs at once; two Telegram phones sharing one cloud, with resets and new
-finds). The upload check was tried on a good upload and five broken ones: only the good one passes.
-The bot server's code passed 40 checks with Telegram replaced by a stand-in.
+finds). The upload check was tried on a good upload and five broken ones: only the good one passes. The bot
+server's code passed 40 checks with Telegram replaced by a stand-in.
 
 ### v0.45beta: the Sound update
 
@@ -320,7 +361,8 @@ js/
     controls.js           buttons and sliders; what carries over between pages
     main.js               starts the page and runs the animation (loaded last)
   acceleration/       Acceleration Mode only: beam.js (physics), draw.js (drawing), mode.js (controls)
-  colliding/          Colliding Mode only: collision.js (collisions, event log), detector.js (drawing), mode.js
+  colliding/          Colliding Mode only: collision.js (collisions, event log), detector.js (drawing, and the
+                      collision picture of the export), mode.js
 ```
 
 Each page loads its scripts in a fixed order (the `<script>` lines at the end of its `<head>`):
@@ -770,9 +812,10 @@ adds **Settings** to the ⋯ menu and gives small vibrations (haptic feedback) f
 collisions, discoveries and warnings; a downward swipe scrolls the app instead of closing it.
 
 **Sending files.** In ⬇ Export, **Send Files to My Telegram Chat** (shown only inside Telegram) sends the
-PNG and the CSV, with Telegram's launch data that says who you are, to a small server: a Cloudflare
-Worker whose address is `TG_EXPORT_WORKER_URL` at the top of `js/sim/export.js`. The worker has the bot
-post both files to your chat. Its code is not part of this repository; if the bot changes, the worker
+PNG and the CSV (and, after a collision, the collision picture), with Telegram's launch data that says who
+you are, to a small server: a Cloudflare Worker whose address is `TG_EXPORT_WORKER_URL` at the top of
+`js/sim/export.js`. The worker has the bot post the files to your chat and answers with the list of files
+it sent; a worker from before this version ignores the picture, and the app then says so. Its code is not part of this repository; if the bot changes, the worker
 has to change with it.
 
 The same worker also runs the bot: `/start`, **🐞 Report a Bug** and **💡 Suggest**, whose replies go on to

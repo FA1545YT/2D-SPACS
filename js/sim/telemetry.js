@@ -119,7 +119,7 @@ function pushTelemetrySnapshot(force = false, eventLabel = "") {
 function updateExportButtonVisibility() {
   const btn = document.getElementById("btnExportRun");
   if (!btn) return;
-  if (!state.running && state.telemetryHistory.length > 2) {
+  if (!state.running && (state.telemetryHistory.length > 2 || exportHasCollision())) {
     btn.classList.remove("hidden");
   } else {
     btn.classList.add("hidden");

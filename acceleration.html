@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="f735a59332a2">
+<meta name="spacs-build" content="19df95bcf23d">
 <!-- BEGIN SHARED: head -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -52,7 +52,7 @@
 <!-- END SHARED: head -->
 <title>Acceleration Mode — 2D SPACS</title>
 <link rel="stylesheet" href="css/base.css?v=c4a0b42d4d">
-<link rel="stylesheet" href="css/simulator.css?v=82433549c1">
+<link rel="stylesheet" href="css/simulator.css?v=ba0a201a76">
 <!-- Data files (data/*.json), fetched while the page loads; the simulator starts once all have arrived (js/sim/data.js) -->
 <link rel="preload" as="fetch" crossorigin href="data/particles.json?v=4cfe195434" data-spacs-data="particles">
 <link rel="preload" as="fetch" crossorigin href="data/materials.json?v=87b3b3ad9d" data-spacs-data="materials">
@@ -69,7 +69,7 @@
 <script src="js/sim/data.js?v=b2846351fc" defer></script>
 <script src="js/sim/core.js?v=16d89bae3d" defer></script>
 <script src="js/sim/state.js?v=3d172bf580" defer></script>
-<script src="js/sim/telemetry.js?v=05937fc4f4" defer></script>
+<script src="js/sim/telemetry.js?v=a50d694c60" defer></script>
 <script src="js/sim/help.js?v=193fb4642c" defer></script>
 <script src="js/sim/discoveries.js?v=45156da1d2" defer></script>
 <script src="js/sim/audio.js?v=b886793ade" defer></script>
@@ -77,9 +77,9 @@
 <script src="js/sim/render.js?v=ca8e880bb8" defer></script>
 <script src="js/sim/readouts.js?v=75afe27046" defer></script>
 <script src="js/sim/charts.js?v=fd3aa6cfaa" defer></script>
-<script src="js/sim/export.js?v=b334e3e60d" defer></script>
+<script src="js/sim/export.js?v=f1d2e68026" defer></script>
 <script src="js/sim/quality.js?v=9f10394415" defer></script>
-<script src="js/sim/controls.js?v=bfbe82c226" defer></script>
+<script src="js/sim/controls.js?v=93ae0b5dc7" defer></script>
 <script src="js/acceleration/beam.js?v=d5e4dcd977" defer></script>
 <script src="js/acceleration/draw.js?v=75cbfaacdf" defer></script>
 <script src="js/acceleration/mode.js?v=4d5a1760df" defer></script>
@@ -444,6 +444,11 @@
       <button id="btnDownloadCSV" class="export-opt-btn" type="button">
         <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#34d399;">📄 Download Data (CSV)</span>
         <span style="font-size:11px;color:var(--muted);">Full time-series table (t_sim_s, beta, gamma, energy_MeV, temp_K, sync_power_W, rad_uSv_h, key_event).</span>
+      </button>
+      <!-- Colliding Mode, while the detector shows a collision with tracks (js/sim/export.js) -->
+      <button id="btnDownloadCollision" class="export-opt-btn export-opt-wide hidden" type="button">
+        <span style="font-family:var(--mono);font-size:13px;font-weight:800;color:#fde047;">💥 Download Collision (PNG)</span>
+        <span style="font-size:11px;color:var(--muted);">The detector view (Viewport B) of the collision, sharp at 1200 px wide, with the reaction, √s, every particle made, the decays and the beam remnants.</span>
       </button>
     </div>
   </div>

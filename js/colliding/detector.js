@@ -113,18 +113,21 @@ function paintDetectorLayer(ctx, dpr, w, h, pxPerM) {
 // Detector track geometry depends only on the collision event and the drawing scale, so it is
 // solved once per event/size instead of every frame.
 const detectorTrackCache = { ev: null, pxPerM: NaN, tracks: [] };
+function buildEventTracks(ev, pxPerM) {
+  const tracks = [];
+  for (let idx = 0; idx < ev.createdList.length; idx++) {
+    const item = ev.createdList[idx];
+    const trk = buildDetectorTrack(item, item.def, pxPerM);
+    if (trk.type === "INVISIBLE") continue;
+    tracks.push({ idx, def: item.def, particle: item, trk });
+  }
+  return tracks;
+}
 function getDetectorTracks(ev, pxPerM) {
   if (detectorTrackCache.ev !== ev || detectorTrackCache.pxPerM !== pxPerM) {
-    const tracks = [];
-    for (let idx = 0; idx < ev.createdList.length; idx++) {
-      const item = ev.createdList[idx];
-      const trk = buildDetectorTrack(item, item.def, pxPerM);
-      if (trk.type === "INVISIBLE") continue;
-      tracks.push({ idx, def: item.def, particle: item, trk });
-    }
     detectorTrackCache.ev = ev;
     detectorTrackCache.pxPerM = pxPerM;
-    detectorTrackCache.tracks = tracks;
+    detectorTrackCache.tracks = buildEventTracks(ev, pxPerM);
   }
   return detectorTrackCache.tracks;
 }
@@ -177,6 +180,94 @@ function detectorTrackHitPoints(trk, view) {
 
 const DASH_NEUTRAL_RAY = [5, 5];
 
+// The collision on the detector, in CSS pixels: the vertex fireball (dark blue #0a1652 to bright red #ff2010 with
+// the temperature), every track (curved arcs for charged particles, dashed lines for neutral ones, S-curves for
+// muons) and the calorimeter towers. Used by the live Viewport B and by the collision picture of the export.
+function drawDetectorEvent(ctx, tracks, { cx, cy, pxPerM, animProg, fireballRad, fireballRGB, highlightIdx = -1, glow = true }) {
+  const [tr, tg, tb] = fireballRGB;
+  const fbGrad = ctx.createRadialGradient(cx, cy, 1, cx, cy, fireballRad);
+  fbGrad.addColorStop(0, "#ffffff");
+  fbGrad.addColorStop(0.35, `rgb(${tr},${tg},${tb})`);
+  fbGrad.addColorStop(1, `rgba(${tr},${tg},${tb},0)`);
+  ctx.beginPath();
+  ctx.arc(cx, cy, fireballRad, 0, TWO_PI);
+  ctx.fillStyle = fbGrad;
+  ctx.fill();
+
+  for (const rt of tracks) {
+    const trk = rt.trk;
+    const isHighlighted = rt.idx === highlightIdx;
+
+    if (trk.type === "NEUTRAL_RAY") {
+      const xEnd = cx + trk.x1_m * pxPerM * animProg;
+      const yEnd = cy - trk.y1_m * pxPerM * animProg;
+      ctx.save();
+      ctx.setLineDash(DASH_NEUTRAL_RAY);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(xEnd, yEnd);
+      ctx.strokeStyle = isHighlighted ? "#ffffff" : (trk.calLayer === "ECAL" ? "#fef08a" : "#fb923c");
+      ctx.lineWidth = isHighlighted ? 3.5 : 1.7;
+      ctx.stroke();
+      ctx.restore();
+    } else if (trk.type === "CHARGED_STRAIGHT_STIFF") {
+      const xEnd = cx + trk.x1_m * pxPerM * animProg;
+      const yEnd = cy - trk.y1_m * pxPerM * animProg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(xEnd, yEnd);
+      ctx.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
+      ctx.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.5 : 2.1);
+      ctx.stroke();
+    } else if (trk.type === "CHARGED_ARC" || trk.type === "CHARGED_CURLER") {
+      const arcEnd = trk.canvasStart + (trk.canvasEnd - trk.canvasStart) * animProg;
+      const acx = cx + trk.xc * pxPerM;
+      const acy = cy - trk.yc * pxPerM;
+      const ar = trk.r * pxPerM;
+      ctx.save();
+      if (trk.isGoldFusion) {
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = glow ? 12 : 0;
+      }
+      ctx.beginPath();
+      ctx.arc(acx, acy, ar, trk.canvasStart, arcEnd, trk.ccw);
+      ctx.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
+      ctx.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.6 : 2.1);
+      ctx.stroke();
+      ctx.restore();
+    } else if (trk.type === "MUON_SCURVE") {
+      const acx1 = cx + trk.inner.xc * pxPerM, acy1 = cy - trk.inner.yc * pxPerM, ar1 = trk.inner.r * pxPerM;
+      const acx2 = cx + trk.outer.xc * pxPerM, acy2 = cy - trk.outer.yc * pxPerM, ar2 = trk.outer.r * pxPerM;
+      ctx.beginPath();
+      ctx.arc(acx1, acy1, ar1, trk.inner.canvasStart, trk.inner.canvasEnd, trk.inner.ccw);
+      ctx.strokeStyle = isHighlighted ? "#ffffff" : "#c084fc";
+      ctx.lineWidth = isHighlighted ? 4.0 : 2.3;
+      ctx.stroke();
+      if (animProg > 0.5) {
+        ctx.beginPath();
+        ctx.arc(acx2, acy2, ar2, trk.outer.canvasStart, trk.outer.canvasEnd, trk.outer.ccw);
+        ctx.strokeStyle = isHighlighted ? "#ffffff" : "#e879f9";
+        ctx.lineWidth = isHighlighted ? 4.0 : 2.3;
+        ctx.stroke();
+      }
+    }
+
+    // Calorimeter energy tower flash
+    if (animProg >= 0.85 && (trk.calLayer === "ECAL" || trk.calLayer === "HCAL")) {
+      const rBase = trk.calLayer === "ECAL" ? DETECTOR_RADII_M.ecalIn : DETECTOR_RADII_M.hcalIn;
+      const rTop = rBase + (trk.calLayer === "ECAL" ? 0.42 : 0.95);
+      const phi = -trk.hitPhi;
+      const dPhi = 0.045;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rTop * pxPerM, phi - dPhi, phi + dPhi);
+      ctx.arc(cx, cy, rBase * pxPerM, phi + dPhi, phi - dPhi, true);
+      ctx.closePath();
+      ctx.fillStyle = trk.calLayer === "ECAL" ? "rgba(250, 204, 21, 0.82)" : "rgba(244, 63, 94, 0.78)";
+      ctx.fill();
+    }
+  }
+}
+
 // Viewport B (MODE.drawViewportB): the beams approaching IP1 on the thermal map, then the detector
 function drawCollidingViewportB(tel, dt, { dpr, w, h, cx, cy }) {
   const [tr, tg, tb] = tel.thermalRGB;
@@ -189,96 +280,19 @@ function drawCollidingViewportB(tel, dt, { dpr, w, h, cx, cy }) {
     ctxB.drawImage(getStaticLayer("detectorB", canvasB, `${dpr}`, ctx => paintDetectorLayer(ctx, dpr, w, h, pxPerM)), 0, 0);
     ctxB.scale(dpr, dpr);
 
-    // Expanding thermal vertex fireball (dark-blue #0a1652 to bright-red #ff2010)
-    const fbRad = Math.min(maxR_px * 0.26, 12 + state.collisionTimePost * 28);
-    const fbGrad = ctxB.createRadialGradient(cx, cy, 1, cx, cy, fbRad);
-    fbGrad.addColorStop(0, "#ffffff");
-    fbGrad.addColorStop(0.35, `rgb(${tr},${tg},${tb})`);
-    fbGrad.addColorStop(1, `rgba(${tr},${tg},${tb},0)`);
-    ctxB.beginPath();
-    ctxB.arc(cx, cy, fbRad, 0, TWO_PI);
-    ctxB.fillStyle = fbGrad;
-    ctxB.fill();
-
-    // Render all created particle tracks (curved magnetic arcs for charged, straight dashed for neutral)
+    // The event: vertex fireball, tracks and calorimeter towers (drawDetectorEvent, shared with the export)
     const ev = state.lastCollisionEvent;
     const animProg = Math.min(1.0, state.collisionTimePost / 0.45);
     const tracks = getDetectorTracks(ev, pxPerM);
     state.renderedDetectorTracks = tracks;
     detectorView = { cx, cy, pxPerM, animProg };
-
-    for (const rt of tracks) {
-      const trk = rt.trk;
-      const isHighlighted = rt.idx === state.highlightedTrackIdx;
-
-      if (trk.type === "NEUTRAL_RAY") {
-        const xEnd = cx + trk.x1_m * pxPerM * animProg;
-        const yEnd = cy - trk.y1_m * pxPerM * animProg;
-        ctxB.save();
-        ctxB.setLineDash(DASH_NEUTRAL_RAY);
-        ctxB.beginPath();
-        ctxB.moveTo(cx, cy);
-        ctxB.lineTo(xEnd, yEnd);
-        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.calLayer === "ECAL" ? "#fef08a" : "#fb923c");
-        ctxB.lineWidth = isHighlighted ? 3.5 : 1.7;
-        ctxB.stroke();
-        ctxB.restore();
-      } else if (trk.type === "CHARGED_STRAIGHT_STIFF") {
-        const xEnd = cx + trk.x1_m * pxPerM * animProg;
-        const yEnd = cy - trk.y1_m * pxPerM * animProg;
-        ctxB.beginPath();
-        ctxB.moveTo(cx, cy);
-        ctxB.lineTo(xEnd, yEnd);
-        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
-        ctxB.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.5 : 2.1);
-        ctxB.stroke();
-      } else if (trk.type === "CHARGED_ARC" || trk.type === "CHARGED_CURLER") {
-        const arcEnd = trk.canvasStart + (trk.canvasEnd - trk.canvasStart) * animProg;
-        const acx = cx + trk.xc * pxPerM;
-        const acy = cy - trk.yc * pxPerM;
-        const ar = trk.r * pxPerM;
-        ctxB.save();
-        if (trk.isGoldFusion) {
-          ctxB.shadowColor = "#f59e0b";
-          ctxB.shadowBlur = Q.glow ? 12 : 0;
-        }
-        ctxB.beginPath();
-        ctxB.arc(acx, acy, ar, trk.canvasStart, arcEnd, trk.ccw);
-        ctxB.strokeStyle = isHighlighted ? "#ffffff" : (trk.isGoldFusion ? "#fde047" : (trk.charge_e > 0 ? "#38bdf8" : "#f472b6"));
-        ctxB.lineWidth = isHighlighted ? 4.0 : (trk.isGoldFusion ? 3.6 : 2.1);
-        ctxB.stroke();
-        ctxB.restore();
-      } else if (trk.type === "MUON_SCURVE") {
-        const acx1 = cx + trk.inner.xc * pxPerM, acy1 = cy - trk.inner.yc * pxPerM, ar1 = trk.inner.r * pxPerM;
-        const acx2 = cx + trk.outer.xc * pxPerM, acy2 = cy - trk.outer.yc * pxPerM, ar2 = trk.outer.r * pxPerM;
-        ctxB.beginPath();
-        ctxB.arc(acx1, acy1, ar1, trk.inner.canvasStart, trk.inner.canvasEnd, trk.inner.ccw);
-        ctxB.strokeStyle = isHighlighted ? "#ffffff" : "#c084fc";
-        ctxB.lineWidth = isHighlighted ? 4.0 : 2.3;
-        ctxB.stroke();
-        if (animProg > 0.5) {
-          ctxB.beginPath();
-          ctxB.arc(acx2, acy2, ar2, trk.outer.canvasStart, trk.outer.canvasEnd, trk.outer.ccw);
-          ctxB.strokeStyle = isHighlighted ? "#ffffff" : "#e879f9";
-          ctxB.lineWidth = isHighlighted ? 4.0 : 2.3;
-          ctxB.stroke();
-        }
-      }
-
-      // Calorimeter energy tower flash
-      if (animProg >= 0.85 && (trk.calLayer === "ECAL" || trk.calLayer === "HCAL")) {
-        const rBase = trk.calLayer === "ECAL" ? DETECTOR_RADII_M.ecalIn : DETECTOR_RADII_M.hcalIn;
-        const rTop = rBase + (trk.calLayer === "ECAL" ? 0.42 : 0.95);
-        const phi = -trk.hitPhi;
-        const dPhi = 0.045;
-        ctxB.beginPath();
-        ctxB.arc(cx, cy, rTop * pxPerM, phi - dPhi, phi + dPhi);
-        ctxB.arc(cx, cy, rBase * pxPerM, phi + dPhi, phi - dPhi, true);
-        ctxB.closePath();
-        ctxB.fillStyle = trk.calLayer === "ECAL" ? "rgba(250, 204, 21, 0.82)" : "rgba(244, 63, 94, 0.78)";
-        ctxB.fill();
-      }
-    }
+    drawDetectorEvent(ctxB, tracks, {
+      cx, cy, pxPerM, animProg,
+      fireballRad: Math.min(maxR_px * 0.26, 12 + state.collisionTimePost * 28),
+      fireballRGB: [tr, tg, tb],
+      highlightIdx: state.highlightedTrackIdx,
+      glow: Q.glow
+    });
 
     // 0.35-Second Collision Impact Flash & Shockwave Ring over the 4-layer detector diagram
     const detectorTime = state.collisionTimePost;
@@ -339,6 +353,264 @@ function drawCollidingViewportB(tel, dt, { dpr, w, h, cx, cy }) {
   ctxB.shadowBlur = 0;
   ctxB.fillStyle = "#ffffff";
   ctxB.fillText(state.colliderGeo === "FIXED_TARGET" ? `Target B: ${spB.symbol} (IP1)` : `← Beam B: ${spB.symbol}`, xB, cy + 32);
+}
+
+// =============================================================================
+// THE COLLISION AS A PICTURE (⬇ Export → 💥 Download Collision, and Send Files to My Telegram Chat)
+// =============================================================================
+// The detector view of the collision on screen, drawn afresh at a fixed size whatever the screen and the graphics
+// quality: every track complete, no tapped track highlighted, the fireball in its colour on screen; around it the
+// reaction, √s, the particles made, the decays at the vertex and the beam remnants.
+function collisionReportAvailable() {
+  return detectorViewActive() && state.lastCollisionEvent.multiplicity > 0;
+}
+
+function collisionReportSummary() {
+  const ev = state.lastCollisionEvent;
+  return `${ev.spA.symbol} + ${ev.spB.symbol} · √s ${formatEnergyMeV(ev.sqrt_s_MeV)} · ${ev.multiplicity} tracks`;
+}
+
+// Words into lines no wider than maxW (measured with ctx.font)
+function wrapReportText(ctx, text, maxW) {
+  const lines = [];
+  let line = "";
+  for (const word of String(text).split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxW) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// Coloured pieces of text flowed into lines: [[{ text, color, x }, …], …]
+function flowReportPieces(ctx, pieces, maxW, gap) {
+  const lines = [[]];
+  let x = 0;
+  for (const piece of pieces) {
+    const w = ctx.measureText(piece.text).width;
+    if (x > 0 && x + gap + w > maxW) {
+      lines.push([]);
+      x = 0;
+    }
+    const at = x === 0 ? 0 : x + gap;
+    lines[lines.length - 1].push({ ...piece, x: at });
+    x = at + w;
+  }
+  return lines.filter(l => l.length);
+}
+
+function renderCollisionReportCanvas() {
+  const ev = state.lastCollisionEvent;
+  const W = 1200, M = 28, PAD = 18;
+  const S = 2;                     // drawn at twice the units of the live view
+  const D = W - 2 * M;             // the detector: a 1144-pixel square
+  const innerW = W - 2 * M - 2 * PAD;
+  const FONT_TITLE = "800 22px monospace";
+  const FONT_BODY = "600 15px monospace";
+  const FONT_SMALL = "600 13.5px monospace";
+  const LH_BODY = 23, LH_SMALL = 21;
+  const measure = document.createElement("canvas").getContext("2d");
+
+  // ---- The text, measured first so the picture is as tall as it needs to be
+  const geo = humanizeCodeText(ev.geometry);
+  const gammaText = ev.beamGamma >= 1e4 ? ev.beamGamma.toExponential(2) : ev.beamGamma.toFixed(2);
+  const energyBits = [`√s = ${formatEnergyMeV(ev.sqrt_s_MeV)}`];
+  if (ev.sqrt_s_NN_MeV) energyBits.push(`√s_NN = ${formatEnergyMeV(ev.sqrt_s_NN_MeV)} per nucleon pair`);
+  if (typeof ev.ePerU_MeV === "number") energyBits.push(`${ev.ePerU_MeV.toFixed(2)} MeV per nucleon`);
+  energyBits.push(`Q = ${formatEnergyMeV(ev.Q_cm_MeV)}`);
+  measure.font = FONT_BODY;
+  const header = [
+    { lines: [`${ev.spA.symbol} + ${ev.spB.symbol}   ·   ${geo}   ·   beam γ = ${gammaText}`], color: "#f1f5f9", font: FONT_BODY, lh: LH_BODY },
+    { lines: wrapReportText(measure, energyBits.join("   ·   "), innerW), color: "#fbbf24", font: FONT_BODY, lh: LH_BODY },
+    { lines: wrapReportText(measure, `Reaction: ${ev.reaction}`, innerW), color: "#34d399", font: FONT_BODY, lh: LH_BODY },
+    { lines: wrapReportText(measure, `Process: ${humanizeCodeText(ev.mechanism)}   ·   ${humanizeCodeText(ev.family)}   ·   peak temperature ${ev.T_peak_K.toExponential(2)} K`, innerW), color: "#94a3b8", font: FONT_BODY, lh: LH_BODY }
+  ];
+  const headerH = PAD + 30 + header.reduce((h, b) => h + b.lines.length * b.lh, 0) + PAD - 6;
+
+  // The legend under the detector: what each kind of line means
+  const legend = [
+    { color: "#38bdf8", text: "positive charge" },
+    { color: "#f472b6", text: "negative charge" },
+    { color: "#fef08a", text: "photons, electrons (ECAL)", dashed: true },
+    { color: "#fb923c", text: "neutral hadrons (HCAL)", dashed: true },
+    { color: "#c084fc", text: "muons" },
+    { color: "#fde047", text: "fusion product" }
+  ];
+  measure.font = FONT_SMALL;
+  const legendLines = flowReportPieces(measure, legend.map(l => ({ ...l, text: `      ${l.text}` })), innerW, 26);
+  const legendH = legendLines.length * LH_SMALL + 14;
+
+  // Particles made, each kind once with its count; those that escape unseen (neutrinos) marked
+  const counts = new Map();
+  for (const item of ev.createdList) counts.set(item.id, (counts.get(item.id) || 0) + 1);
+  const particlePieces = [...counts].map(([id, n]) => {
+    const d = CREATED_PARTICLES[id] || ev.createdList.find(c => c.id === id).def;
+    const unseen = d.layer === "ESCAPES_MISSING_ET";
+    return { text: `${n}× ${formatCleanSymbol(d.symbol)} ${d.name}${unseen ? " (escapes unseen)" : ""}`, color: unseen ? "#64748b" : getSymbolColorHex(id, d) };
+  });
+  const decayGroups = new Map();
+  for (const p of ev.promptParentLog) {
+    const g = decayGroups.get(p.text);
+    if (g) g.n++;
+    else decayGroups.set(p.text, { parentId: p.parentId, text: p.text, n: 1 });
+  }
+  const decayPieces = [...decayGroups.values()].map(g => ({
+    text: `${g.n > 1 ? `${g.n}× ` : ""}${g.text}`,
+    color: RARE_GOLD_IDS.has(g.parentId) ? "#fde047" : "#cbd5e1"
+  }));
+  measure.font = FONT_BODY;
+  const particleLines = flowReportPieces(measure, particlePieces, innerW, 30);
+  const decayLines = flowReportPieces(measure, decayPieces, innerW, 30);
+  const rem = ev.remnant;
+  const signed = v => (v > 0 ? `+${INT_FMT.format(v)}` : v < 0 ? `−${INT_FMT.format(-v)}` : "0");
+  const remnantLines = rem
+    ? wrapReportText(measure, `Beam remnants (fly on down the beam pipe, not drawn): charge ${signed(rem.charge)}, baryon number ${INT_FMT.format(rem.baryon)}, energy ${formatEnergyMeV(rem.energy_MeV)}`, innerW)
+    : [];
+  const sectionHead = 30;
+  let listH = PAD + sectionHead + particleLines.length * LH_BODY;
+  if (decayLines.length) listH += 12 + sectionHead + decayLines.length * LH_BODY;
+  if (remnantLines.length) listH += 12 + remnantLines.length * LH_BODY;
+  listH += PAD - 4;
+
+  const footerH = 40;
+  const H = M + headerH + 16 + D + legendH + 12 + listH + footerH;
+
+  // ---- Drawing
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = Math.ceil(H);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#060a12";
+  ctx.fillRect(0, 0, W, canvas.height);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  const card = (y, h, stroke) => {
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(M, y, W - 2 * M, h);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(M, y, W - 2 * M, h);
+  };
+
+  // Header
+  let y = M;
+  card(y, headerH, "#38bdf8");
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = FONT_TITLE;
+  ctx.fillText("2D SPACS — COLLISION EVENT · DETECTOR VIEW (VIEWPORT B)", M + PAD, y + PAD + 18);
+  let ty = y + PAD + 30 + 16;
+  for (const block of header) {
+    ctx.font = block.font;
+    ctx.fillStyle = block.color;
+    for (const line of block.lines) {
+      ctx.fillText(line, M + PAD, ty);
+      ty += block.lh;
+    }
+  }
+  y += headerH + 16;
+
+  // The detector, drawn on its own canvas at S× the live view's units
+  const det = document.createElement("canvas");
+  det.width = D;
+  det.height = D;
+  const dctx = det.getContext("2d");
+  const w = D / S, h = D / S;
+  const maxR_px = Math.min(w, h) * 0.44;
+  const pxPerM = maxR_px / DETECTOR_RADII_M.muonOut;
+  paintDetectorLayer(dctx, S, w, h, pxPerM); // leaves the canvas scaled by S
+  const temperature = collidingSystemTemperature(); // the fireball as it is now, cooling after the impact
+  drawDetectorEvent(dctx, buildEventTracks(ev, pxPerM), {
+    cx: w / 2, cy: h / 2, pxPerM, animProg: 1.0,
+    fireballRad: maxR_px * 0.26,
+    fireballRGB: thermalIndexToRGB(temperature ? temperature.thermalIdx : 1.0),
+    glow: true
+  });
+  // The layers' names once more, over the tracks, with a dark outline so they stay readable
+  dctx.font = "600 10px monospace";
+  dctx.lineJoin = "round";
+  for (const L of DETECTOR_LAYERS) {
+    const lx = w / 2 + 6, lyName = h / 2 - L.rOut * pxPerM + 12;
+    dctx.strokeStyle = "rgba(5, 8, 17, 0.9)";
+    dctx.lineWidth = 3;
+    dctx.strokeText(L.label, lx, lyName);
+    dctx.fillStyle = L.stroke;
+    dctx.fillText(L.label, lx, lyName);
+  }
+  ctx.drawImage(det, M, y);
+  ctx.strokeStyle = "#1e2f52";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(M, y, D, D);
+  y += D + 14;
+
+  // Legend
+  ctx.font = FONT_SMALL;
+  for (const line of legendLines) {
+    for (const piece of line) {
+      const x = M + PAD + piece.x;
+      ctx.save();
+      ctx.strokeStyle = piece.color;
+      ctx.lineWidth = 3;
+      if (piece.dashed) ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x, y + 9);
+      ctx.lineTo(x + 34, y + 9);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText(piece.text, x, y + 14);
+    }
+    y += LH_SMALL;
+  }
+  y += 12;
+
+  // Particles, decays, remnants
+  card(y, listH, "#1e2f52");
+  let ly = y + PAD + 16;
+  const heading = text => {
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 14px monospace";
+    ctx.fillText(text, M + PAD, ly);
+    ly += sectionHead;
+  };
+  const drawPieces = lines => {
+    ctx.font = FONT_BODY;
+    for (const line of lines) {
+      for (const piece of line) {
+        ctx.fillStyle = piece.color;
+        ctx.fillText(piece.text, M + PAD + piece.x, ly);
+      }
+      ly += LH_BODY;
+    }
+  };
+  heading(`PARTICLES MADE: ${ev.createdList.length} (${ev.multiplicity} leave tracks)`);
+  drawPieces(particleLines);
+  if (decayLines.length) {
+    ly += 12;
+    heading(ev.fusedSummary ? "FUSION" : "DECAYS AT THE VERTEX");
+    drawPieces(decayLines);
+  }
+  if (remnantLines.length) {
+    ly += 12;
+    ctx.font = FONT_BODY;
+    ctx.fillStyle = "#94a3b8";
+    for (const line of remnantLines) {
+      ctx.fillText(line, M + PAD, ly);
+      ly += LH_BODY;
+    }
+  }
+  y += listH;
+
+  // Footer
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 12.5px monospace";
+  ctx.fillText(`2D SPACS · Colliding Mode · ${new Date().toLocaleString()}`, M, y + 26);
+  return canvas;
 }
 
 // Tapping the detector view: a track opens its card, a detector ring its explanation

@@ -719,6 +719,7 @@
     text-align: left;
     transition: all 0.15s ease;
   }
+  .export-opt-wide { grid-column: 1 / -1; border-color: rgba(253, 224, 71, 0.55); }
   .export-opt-btn:hover {
     border-color: var(--cyan);
     background: var(--card-alt);

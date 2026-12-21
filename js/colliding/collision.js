@@ -465,6 +465,10 @@ function executeVertexCollision() {
   const uB = state.colliderGeo === "FIXED_TARGET" ? 0.0 : uA;
   const cKin = computeCollisionKinematics(mA, uA, mB, uB, state.colliderGeo);
   state.radSpike_mSv = Math.max(state.radSpike_mSv, 28.0 + 85.0 * Math.log10(1.0 + Math.max(1.0, cKin.Q_cm)));
+  // For the collision picture of the export (detector.js): the beams' γ and, for nuclei and heavier, √s_NN
+  const sqrtSNN = isMadeOfNucleons(spA) || isMadeOfNucleons(spB)
+    ? nucleonPairKinematics(spA, uA, spB, uB, state.colliderGeo).sqrt_s
+    : null;
 
   // Check for Coulomb-Barrier Nuclear Fusion Window (3.5 MeV/u to 9.5 MeV/u) between two atomic nuclei
   const ePerU = cKin.E_rel_MeV_per_u;
@@ -485,6 +489,8 @@ function executeVertexCollision() {
       sqrt_s_MeV: cKin.sqrt_s,
       Q_cm_MeV: cKin.Q_cm,
       ePerU_MeV: ePerU,
+      sqrt_s_NN_MeV: sqrtSNN,
+      beamGamma: kin.gamma,
       family: "COULOMB_BARRIER_FUSION",
       regimeKey: "R_FUSION_WINDOW",
       mechanism: "compound_nucleus_fusion_evaporation",
@@ -629,6 +635,8 @@ function executeVertexCollision() {
     geometry: state.colliderGeo,
     sqrt_s_MeV: cKin.sqrt_s,
     Q_cm_MeV: cKin.Q_cm,
+    sqrt_s_NN_MeV: sqrtSNN,
+    beamGamma: kin.gamma,
     family,
     regimeKey,
     mechanism,
