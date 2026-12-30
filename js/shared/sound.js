@@ -244,7 +244,7 @@ function onTapForSound(e) {
 
 // ---- The setting ------------------------------------------------------------------------------------
 function setSoundMode(mode) {
-  if (!SOUND_LABELS[mode]) return;
+  if (!hasKey(SOUND_LABELS, mode)) return;
   soundMode = mode;
   if (mode !== "off") soundModeBeforeMute = mode;
   isMuted = mode === "off";
@@ -265,6 +265,7 @@ function updateSoundUI() {
     const on = btn.dataset.soundMode === soundMode;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-checked", String(on));
+    btn.tabIndex = on ? 0 : -1;
   }
   const btnMute = document.getElementById("btnMute");
   if (btnMute) {
@@ -275,7 +276,7 @@ function updateSoundUI() {
 
 function initSound() {
   const stored = storageGet(SOUND_STORAGE_KEY);
-  soundMode = SOUND_LABELS[stored] ? stored : "on";
+  soundMode = hasKey(SOUND_LABELS, stored) ? stored : "on";
   soundModeBeforeMute = soundMode === "off" ? "on" : soundMode;
   isMuted = soundMode === "off";
 

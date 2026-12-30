@@ -42,6 +42,7 @@ function updateGoalSpeedReadout() {
     ? `1 - ${k.delta.toExponential(2)} c`
     : `${(k.beta * 100).toFixed(6)}% c`;
   document.getElementById("lblGoalBeta").textContent = pctStr;
+  document.getElementById("sldGoalSpeed").setAttribute("aria-valuetext", pctStr);
   document.getElementById("lblGoalGamma").textContent = `γ = ${k.gamma >= 1e4 ? k.gamma.toExponential(2) : k.gamma.toFixed(2)}`;
 }
 
@@ -65,7 +66,9 @@ function wireControls() {
     haptic("impact", "medium");
     ensureAudioContext();
     uiSound("start");
-    if (state.telemetryHistory.length === 0) {
+    // A new run starts with this row, in the place of the "Initial State" that a chart opened before it has left
+    if (state.simTimeSec === 0 && state.keyMoments.length === 0) {
+      state.telemetryHistory = [];
       pushTelemetrySnapshot(true, "Injection (t=0)");
     }
     state.running = true;
@@ -129,7 +132,10 @@ function wireControls() {
   }, { passive: true });
 
   // Post-Run Export Button & Modal Actions
-  document.getElementById("btnExportRun").addEventListener("click", openExportRunModal);
+  document.getElementById("btnExportRun").addEventListener("click", () => {
+    if (state.running) pauseSimulation(null); // what is exported stands still
+    openExportRunModal();
+  });
   document.getElementById("btnCloseExportModal").addEventListener("click", closeExportRunModal);
   document.getElementById("exportRunModal").addEventListener("click", e => {
     if (e.target.id === "exportRunModal") closeExportRunModal();
@@ -257,7 +263,7 @@ function restoreSession() {
   const apply = (fields, values) => {
     if (!values || typeof values !== "object") return;
     for (const [name, spec] of Object.entries(fields)) {
-      if (Object.hasOwn(values, name) && validSessionValue(spec, values[name])) state[name] = values[name];
+      if (hasKey(values, name) && validSessionValue(spec, values[name])) state[name] = values[name];
     }
   };
   apply(SHARED_SESSION_FIELDS, saved.shared);

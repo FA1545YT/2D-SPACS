@@ -149,7 +149,7 @@ function loadJSON(file, problems) {
 }
 
 // ---- Field rules ----------------------------------------------------------------------------------------
-// text: shown on the page through HTML, so it must not contain < > or "
+// text: shown on the page, often through HTML, so it must not contain < > or " (js/sim/data.js would replace them)
 const R = {
   text: { kind: "text" },
   string: { kind: "string" },
@@ -358,28 +358,28 @@ const CREATED_RULES = {
   B: R.optional(R.int({})),
   rare: R.optional(R.bool)
 };
-const DECAY_RULES = { br: R.num({ above: 0, max: 1 }), out: R.list(R.string, true) };
+const DECAY_RULES = { br: R.num({ above: 0, max: 1 }), out: R.list(R.string, true), label: R.optional(R.text) };
 const REGIME_RULES = { mech: CODE_ID_RULE, T_model: CODE_ID_RULE, channels: R.list(R.any(), true, "a list [ … ] with at least one channel") };
 const CHANNEL_RULES = { out: R.list(R.string, true), w: R.num({ above: 0 }), min: R.optional(R.num({ above: 0 })), mech: R.optional(CODE_ID_RULE) };
 
 const EXPERIMENT_RULES = {
   id: CODE_ID_RULE,
-  label: R.string,
-  tag: R.string,
+  label: R.text,
+  tag: R.text,
   geometry: R.oneOf(["HEAD_ON", "FIXED_TARGET"]),
   a: R.string,
   b: R.string,
   speed: R.any("{ \"beta\": v/c } or { \"delta\": 1 − v/c }"),
-  note: R.optional(R.string)
+  note: R.optional(R.text)
 };
 
 const DISCOVERY_RULES = {
   key: CODE_ID_RULE,
   matches: R.list(R.string, true),
-  label: R.string,
-  title: R.string,
+  label: R.text,
+  title: R.text,
   help: R.string,
-  helpLabel: R.string,
+  helpLabel: R.text,
   hint: R.text // how to find it in the app, shown under the badge's help text
 };
 
@@ -421,14 +421,27 @@ function checkData(problems, code, pages) {
     else if (!species.has(m.id)) species.set(m.id, m);
   }
   const categoryCode = new Map(); // category → { code, id }
+  const codeCategories = new Map(); // catCode → { category: [where, …] }
   for (const [file, list] of [["data/particles.json", particles], ["data/materials.json", materials]]) {
     for (const s of list) {
       if (typeof s.category !== "string" || typeof s.catCode !== "string") continue;
+      const where = `${file} › "${s.id}"`;
       const first = categoryCode.get(s.category);
       if (!first) categoryCode.set(s.category, { code: s.catCode, id: s.id });
       else if (first.code !== s.catCode) {
-        problems.error(`${file} › "${s.id}"`, `category "${s.category}" has catCode ${first.code} at "${first.id}" but ${s.catCode} here (one category, one code)`);
+        problems.error(where, `category "${s.category}" has catCode ${first.code} at "${first.id}" but ${s.catCode} here (one category, one code)`);
+        continue;
       }
+      if (!codeCategories.has(s.catCode)) codeCategories.set(s.catCode, new Map());
+      const categories = codeCategories.get(s.catCode);
+      categories.set(s.category, [...(categories.get(s.category) || []), where]);
+    }
+  }
+  // A misspelt category would be a group of its own in the lists: the text that most entries of a code have is right
+  for (const [code, categories] of codeCategories) {
+    const [[right], ...others] = [...categories].sort((a, b) => b[1].length - a[1].length);
+    for (const [category, places] of others) {
+      for (const where of places) problems.error(where, `category "${category}": the other entries with catCode ${code} have "${right}" (one code, one category; misspelt?)`);
     }
   }
   for (const p of particles) {
@@ -495,6 +508,12 @@ function checkData(problems, code, pages) {
       for (const out of decay.out) {
         if (typeof out === "string" && !created.has(out)) problems.error(where, `"${out}" is not in data/created-particles.json`);
       }
+      if (!decay.out.every(out => created.has(out))) return;
+      // (not the charge of a quark: the particles of its jet cannot add up to 2/3 e)
+      const sum = field => decay.out.reduce((total, out) => total + (created.get(out)[field] || 0), 0);
+      if (Number.isInteger(c.q) && sum("q") !== c.q) problems.warn(where, `the charge changes from ${c.q} to ${sum("q")}`);
+      if (sum("B") !== (c.B || 0)) problems.warn(where, `the baryon number changes from ${c.B || 0} to ${sum("B")}`);
+      if (sum("mass") > c.mass) problems.warn(where, `not enough energy: ${sum("mass")} MeV of particles from ${c.mass} MeV`);
     });
   }
   if (raw["created-particles"] !== undefined) {
@@ -962,7 +981,7 @@ function runServe(args) {
     }
     if (urlPath.endsWith("/")) urlPath += "index.html";
     const file = path.normalize(path.join(ROOT, urlPath));
-    if (!file.startsWith(ROOT + path.sep) || path.relative(ROOT, file).split(path.sep).some(part => part.startsWith("."))) {
+    if (urlPath.includes("\0") || !file.startsWith(ROOT + path.sep) || path.relative(ROOT, file).split(path.sep).some(part => part.startsWith("."))) {
       return send(404, "Not found");
     }
     fs.stat(file, (err, stat) => {

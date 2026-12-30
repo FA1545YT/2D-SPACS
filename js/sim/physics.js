@@ -9,6 +9,7 @@ function resetSimulationState() {
   state.pausedBy = null;
   silenceBeamHum();
   state.eta = 0.0;
+  state.rampGoal = null;
   state.thetaA = -Math.PI * 0.5;
   state.thetaB = -Math.PI * 0.5;
   state.unwrappedA = 0.0;
@@ -54,14 +55,20 @@ function stepPhysics(rawDt) {
   if (isRunning) {
     state.simTimeSec += dt * timeMult;
     state.visClockSec += dt;
-    // Ramp toward the goal speed (held while Colliding mode plays a collision: MODE.holdRamp)
+    // Ramp toward the goal speed (held while Colliding mode plays a collision: MODE.holdRamp). Every change of
+    // speed, up or down, takes the ramp duration: the rapidity moves evenly from where it was to the new goal.
     if (!MODE.holdRamp(dt)) {
-      const rampRate = Math.max(0.15, Math.abs(etaTarget) / Math.max(0.5, state.rampDuration));
+      if (state.rampGoal !== etaTarget) {
+        state.rampFrom = state.eta;
+        state.rampGoal = etaTarget;
+      }
+      const rampRate = Math.abs(etaTarget - state.rampFrom) / Math.max(0.5, state.rampDuration);
       if (state.eta < etaTarget) {
         state.eta = Math.min(etaTarget, state.eta + rampRate * dt);
       } else if (state.eta > etaTarget) {
         state.eta = Math.max(etaTarget, state.eta - rampRate * dt);
       }
+      if (state.eta === etaTarget) state.rampGoal = null; // arrived (the 16 T limit can still take the beam away again)
     }
   }
 

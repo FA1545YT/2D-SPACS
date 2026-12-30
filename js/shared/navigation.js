@@ -177,6 +177,6 @@ function initNavigation() {
     if (e.persisted) cancelLeave();
   });
   window.addEventListener("pageswap", noteBrowserNavigation);
-  if (PAGE !== "welcome" && useBrowserHistory()) initPopupHistory();
+  if (useBrowserHistory()) initPopupHistory();
 }
 

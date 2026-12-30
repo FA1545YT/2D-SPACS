@@ -13,9 +13,11 @@ const state = {
   pausedBy: null, // why a run stopped without the Pause button: "background" (shown in the status line)
   rampDuration: 5.0,
   timeScaleSlider: 0.5,
-  goalSpeedSlider: 0.5357, // ~0.99c
+  goalSpeedSlider: etaToSlider(Math.atanh(0.99)), // 0.99c, which the page's markup shows too
   // Dynamic physics state
   eta: 0.0,
+  rampFrom: 0.0,  // the ramp under way (stepPhysics): the rapidity it started from …
+  rampGoal: null, // … and its goal; null: none
   thetaA: -Math.PI * 0.5,
   thetaB: -Math.PI * 0.5,
   unwrappedA: 0.0,

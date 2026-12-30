@@ -280,19 +280,31 @@ function drawViewportA(tel) {
 
     ctxA.fillStyle = colorHex;
     ctxA.font = "700 11px monospace";
-    ctxA.fillText(labelStr, bx + 10, by - 8);
+    ctxA.fillText(labelStr, Math.min(bx + 10, w - ctxA.measureText(labelStr).width - 4), by - 8);
   };
 
   // The beams: one marker (Acceleration), or beams A and B and the collision point IP1 (Colliding)
   MODE.drawRingBeams({ tel, cx, cy, R_px, thetaDrawA, drawBeamMarker });
 
-  // Center ring telemetry HUD stamp
-  ctxA.fillStyle = "rgba(148, 163, 184, 0.85)";
+  // Center ring telemetry HUD stamp. A line too long for the ring (phones) becomes two; if these are too long as well
+  // (low windows) the letters get a little smaller.
   ctxA.font = "600 11px monospace";
+  const room = 2 * (R_px - 14); // between the cavities
+  const hud = [];
+  for (const [color, a, join, b] of [
+    ["rgba(148, 163, 184, 0.85)", "R = 4,000 m", " | ", "C = 25,132.74 m"],
+    ["#38bdf8", `Sync Band: ${photonCol.band}`, " ", `(εc = ${formatPhotonEnergyEV(tel.eps_c_eV)})`]
+  ]) {
+    const texts = ctxA.measureText(a + join + b).width <= room ? [a + join + b] : [a, b];
+    for (const text of texts) hud.push({ color, text });
+  }
+  const widest = Math.max(...hud.map(line => ctxA.measureText(line.text).width));
+  if (widest > room) ctxA.font = `600 ${Math.max(8, 11 * room / widest)}px monospace`;
   ctxA.textAlign = "center";
-  ctxA.fillText("R = 4,000 m | C = 25,132.74 m", cx, cy - 8);
-  ctxA.fillStyle = "#38bdf8";
-  ctxA.fillText(`Sync Band: ${photonCol.band} (εc = ${formatPhotonEnergyEV(tel.eps_c_eV)})`, cx, cy + 10);
+  hud.forEach(({ color, text }, i) => {
+    ctxA.fillStyle = color;
+    ctxA.fillText(text, cx, cy + 1 + 18 * (i - (hud.length - 1) / 2));
+  });
 
   ctxA.restore();
 }

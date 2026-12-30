@@ -9,11 +9,16 @@
 // What is stored: { "resetAt": time, "found": { key: time found } }, times in ms. Two copies (this device, the
 // cloud, another tab) merge: the latest reset wins, then everything found after it counts. So a reset on one
 // phone also clears the others, and nothing found after a reset is lost.
+//
+// The clocks of two phones can differ, so the order counts more than the clock: what is found now gets a time later
+// than the last known reset (withFinds), and a reset a time later than every known discovery (newestTime).
 const DISCOVERIES_KEY = "spacs.discoveries"; // localStorage (until v0.43beta: sessionStorage, a list of keys)
 const DISCOVERIES_CLOUD_KEY = "discoveries"; // Telegram CloudStorage
 const RESET_CONFIRM_MS = 4000;               // a second tap within this time resets
 
 let discoveryRecord = { resetAt: 0, found: {} };
+const findsToSend = new Set(); // found on this page, not yet merged with the cloud copy (Telegram)
+let resetToSend = false;       // the same for a reset
 
 // ---- The stored record ------------------------------------------------------------------------------
 function parseDiscoveryJSON(text) {
@@ -27,7 +32,7 @@ function parseDiscoveryJSON(text) {
 // Only known discoveries with sensible times; anything else (an old format, a damaged value) counts as empty
 function cleanDiscoveryRecord(raw) {
   const known = new Set(DISCOVERIES.map(d => d.key));
-  const isTime = t => typeof t === "number" && Number.isFinite(t) && t >= 0;
+  const isTime = t => typeof t === "number" && t >= 0 && t < 8.64e15; // the last time a Date can hold
   const rec = { resetAt: 0, found: {} };
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return rec;
   if (isTime(raw.resetAt)) rec.resetAt = raw.resetAt;
@@ -48,6 +53,18 @@ function mergeDiscoveryRecords(a, b) {
     }
   }
   return { resetAt, found };
+}
+
+// The record with these discoveries, found just now
+function withFinds(rec, keys) {
+  const at = Math.max(Date.now(), rec.resetAt + 1);
+  const found = { ...rec.found };
+  for (const key of keys) if (!hasKey(found, key)) found[key] = at;
+  return { resetAt: rec.resetAt, found };
+}
+
+function newestTime(rec) {
+  return Math.max(rec.resetAt, ...Object.values(rec.found));
 }
 
 function sameDiscoveryRecord(a, b) {
@@ -83,15 +100,19 @@ function restoreDiscoveries() {
 }
 
 // Another tab may have found or reset something since this page loaded: merge with the stored copy first
-function saveDiscoveries() {
-  discoveryRecord = mergeDiscoveryRecords(readStoredDiscoveries(), discoveryRecord);
+function saveNewDiscoveries(keys) {
+  discoveryRecord = withFinds(mergeDiscoveryRecords(readStoredDiscoveries(), discoveryRecord), keys);
+  for (const key of keys) findsToSend.add(key);
   storageSet(DISCOVERIES_KEY, JSON.stringify(discoveryRecord));
   applyDiscoveryRecord();
   syncDiscoveriesWithCloud();
 }
 
 function resetDiscoveries() {
-  discoveryRecord = { resetAt: Date.now(), found: {} };
+  const known = Math.max(newestTime(readStoredDiscoveries()), newestTime(discoveryRecord));
+  discoveryRecord = { resetAt: Math.max(Date.now(), known + 1), found: {} };
+  findsToSend.clear();
+  resetToSend = true;
   storageSet(DISCOVERIES_KEY, JSON.stringify(discoveryRecord));
   applyDiscoveryRecord();
   showDiscoveries();
@@ -113,7 +134,12 @@ function syncDiscoveriesWithCloud() {
     cloud.getItem(DISCOVERIES_CLOUD_KEY, (err, value) => {
       if (err) return;
       const remote = cleanDiscoveryRecord(parseDiscoveryJSON(value));
-      const merged = mergeDiscoveryRecords(mergeDiscoveryRecords(readStoredDiscoveries(), discoveryRecord), remote);
+      const mine = mergeDiscoveryRecords(readStoredDiscoveries(), discoveryRecord);
+      // A reset or a discovery made on this page a moment ago comes after all that the cloud has
+      if (resetToSend) mine.resetAt = Math.max(mine.resetAt, newestTime(remote) + 1);
+      const merged = withFinds(mergeDiscoveryRecords(mine, remote), findsToSend);
+      findsToSend.clear();
+      resetToSend = false;
       if (!sameDiscoveryRecord(merged, discoveryRecord)) {
         discoveryRecord = merged;
         storageSet(DISCOVERIES_KEY, JSON.stringify(merged));
@@ -138,15 +164,10 @@ function showDiscoveries() {
 }
 
 function updateDiscoveryTracker(producedIds) {
-  let newDiscovery = false;
-  for (const item of DISCOVERIES) {
-    if (item.matches.some(m => producedIds.has(m)) && !state.discoveredSet.has(item.key)) {
-      newDiscovery = true;
-      state.discoveredSet.add(item.key);
-      if (!(item.key in discoveryRecord.found)) discoveryRecord.found[item.key] = Date.now();
-    }
-  }
-  if (newDiscovery) saveDiscoveries();
+  const newKeys = DISCOVERIES.filter(item => item.matches.some(m => producedIds.has(m)) && !state.discoveredSet.has(item.key))
+    .map(item => item.key);
+  const newDiscovery = newKeys.length > 0;
+  if (newDiscovery) saveNewDiscoveries(newKeys);
   showDiscoveries();
   // A buzz and a chime, after the collision's (or the break-up's) own
   if (newDiscovery) {

@@ -46,7 +46,7 @@ function collidingSystemTemperature() {
   let tempK, thermalIdx;
   const tau0 = 0.08;
   tempK = Math.max(300.0, state.lastCollisionEvent.T_peak_K * Math.pow(tau0 / (tau0 + state.collisionTimePost), 1.0 / 3.0));
-  thermalIdx = Math.max(0.0, Math.min(1.0, (Math.log10(tempK) - Math.log10(300.0)) / (13.0 - Math.log10(300.0))));
+  thermalIdx = Math.max(0.0, Math.min(1.0, (Math.log10(tempK) - Math.log10(300.0)) / (Math.log10(T_FIREBALL_MAX_K) - Math.log10(300.0))));
   return { tempK, thermalIdx };
 }
 
@@ -225,6 +225,14 @@ function updateCollidingPropertiesCard() {
   document.getElementById("propRadius").textContent = humanizeCodeText(classifyPairFamily(spA, spB));
 }
 
+// The energy left for new particles (Q), in GeV like the thresholds; slow beams bring MeV, keV or eV
+function formatAvailableQ(v) {
+  if (v >= 1e10) return `${(v / 1e3).toExponential(2)} GeV`;
+  if (v >= 1e3 || v <= 0) return `${(v / 1e3).toFixed(2)} GeV`;
+  if (v >= 1) return `${v.toFixed(2)} MeV`;
+  return v >= 1e-3 ? `${(v * 1e3).toFixed(2)} keV` : `${(v * 1e6).toFixed(2)} eV`;
+}
+
 // Telemetry card 3: centre-of-mass energy & multiplicity, and the live threshold meter in the sidebar
 function updateCollidingCard3(tel) {
   const spA = getSpeciesById(state.projAId);
@@ -233,8 +241,8 @@ function updateCollidingCard3(tel) {
   const sStr = formatEnergyMeV(cKin.sqrt_s);
   setText(byId("teleCard3Lbl"), "3. Center-of-Mass Energy (√s)");
   setText(byId("teleCard3Main"), `√s = ${sStr}`);
-  setText(byId("teleCard3Sub1"), `Available Q = ${(cKin.Q_cm / 1e3).toFixed(2)} GeV`);
-  const mult = state.lastCollisionEvent ? state.lastCollisionEvent.multiplicity : 0;
+  setText(byId("teleCard3Sub1"), `Available Q = ${formatAvailableQ(cKin.Q_cm)}`);
+  const mult = detectorViewActive() ? state.lastCollisionEvent.multiplicity : 0; // of the collision on screen
   setText(byId("teleCard3Sub2"), `Multiplicity = ${mult} tracks`);
 
   // Update Live Higgs & Regime Threshold Meter in Colliding Mode Sidebar. With nuclei, molecules or grains
@@ -271,9 +279,16 @@ function collidingTickerPriorityHtml() {
       return `<strong style="color:#fde047;">Heavy-Ion Fusion Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.spA.symbol} + ${ev.spB.symbol}</span> fused in the Coulomb-barrier window (<span style="color:#fbbf24;font-weight:700;">${ev.ePerU_MeV.toFixed(1)} MeV/u</span>) to synthesize <strong style="color:#fde047;">${ev.fusedSummary}</strong>!`;
     }
     const sFmt = formatEnergyMeV(ev.sqrt_s_MeV, 2, 2, 1);
-    return `<strong style="color:#34d399;">Collision Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.reaction}</span> (<span style="color:#fbbf24;font-weight:700;">√s = ${sFmt}</span>) at <span style="color:#fb7185;font-weight:700;">${ev.T_peak_K.toExponential(2)} K</span>, leaving <strong style="color:#fff;">${ev.multiplicity} particle tracks</strong>.`;
+    return `<strong style="color:#34d399;">Collision Complete:</strong> <span style="color:#38bdf8;font-weight:700;">${ev.reaction}</span> (<span style="color:#fbbf24;font-weight:700;">√s = ${sFmt}</span>) at <span style="color:#fb7185;font-weight:700;">${ev.T_peak_K.toExponential(2)} K</span>, leaving <strong style="color:#fff;">${ev.multiplicity} particle tracks</strong>${ev.fromRest ? " (from rest: 0.01c was used)" : ""}.`;
   }
   return "";
+}
+
+// With Auto-Collide off the beams go round at the goal speed until the button is pressed
+function collidingTickerHtml() {
+  const target = sliderToTargetEta(state.goalSpeedSlider);
+  if (state.autoCollide || target <= 0.01 || Math.abs(state.eta - target) > 1e-9 * target) return "";
+  return `<strong style="color:#34d399;">Goal Speed Reached:</strong> Auto-Collide is off. Press <strong style="color:#fde047;">💥 Trigger Collision Now</strong> to let the beams meet.`;
 }
 
 function collidingPairLabel() {
@@ -299,6 +314,7 @@ const MODE = Object.freeze({
   onReset() {
     state.collidePhase = "PHASE_1_RAMP";
     state.collisionTimePost = 0.0;
+    byId("collisionStatus").textContent = "";
   },
   onGoalSpeedChanged() {
     // A new target speed leaves the detector view for a new ramp
@@ -321,7 +337,7 @@ const MODE = Object.freeze({
   updateCard3: updateCollidingCard3,
   stripBadgeOn: () => false,
   tickerPriorityHtml: collidingTickerPriorityHtml,
-  tickerHtml: () => "",
+  tickerHtml: collidingTickerHtml,
 
   // Controls (js/sim/controls.js)
   populateControls: populateCollidingControls,

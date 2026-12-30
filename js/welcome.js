@@ -61,6 +61,7 @@ function startWelcomePage() {
   initSound();
   initBackgroundPause();
   watchPopupsForCloseAnimation();
+  initPopupFocus();
   initNavigation();
   initTelegram();
 

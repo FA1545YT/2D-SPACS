@@ -399,7 +399,7 @@
     "tau": 4.635e-25,
     "th": 345200,
     "layer": "VERTEX_PROMPT_DECAY",
-    "decays": [{ "br": 1, "out": ["W_plus", "K_minus", "pi_plus", "pi_zero"] }],
+    "decays": [{ "br": 1, "out": ["W_plus", "K_minus", "pi_plus", "pi_zero"], "label": "W⁺ + b-jet (K⁻ + π⁺ + π⁰)" }],
     "rare": true
   },
   "antitop_quark": {
@@ -412,7 +412,7 @@
     "tau": 4.635e-25,
     "th": 345200,
     "layer": "VERTEX_PROMPT_DECAY",
-    "decays": [{ "br": 1, "out": ["W_minus", "K_plus", "pi_minus", "pi_zero"] }],
+    "decays": [{ "br": 1, "out": ["W_minus", "K_plus", "pi_minus", "pi_zero"], "label": "W⁻ + b̄-jet (K⁺ + π⁻ + π⁰)" }],
     "rare": true
   },
   "qgp_fireball": {

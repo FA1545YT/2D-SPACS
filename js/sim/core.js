@@ -36,14 +36,16 @@ function lookupElement(Z) {
   return { sym: `E${Z}`, name: `Element ${Z}` };
 }
 
-// Shared number formatters. A cached Intl formatter gives the same output as Number#toLocaleString()
-// without re-creating locale data on every call (used many times per frame).
-const INT_FMT = new Intl.NumberFormat();
+// Shared number formatters. A cached Intl formatter does not re-create locale data on every call (used many times
+// per frame). Always English (715,702), whatever the phone's language: everywhere else in the app the point is the
+// decimal sign, so a German 715.702 would read as seven hundred.
+const INT_FMT = new Intl.NumberFormat("en-US");
 function fmtInt(v) { return INT_FMT.format(Math.round(v)); }
 function fmtGamma(g, digits) { return g >= 1e4 ? g.toExponential(2) : g.toFixed(digits); }
 function fmtTempK(t) { return t >= 1e5 ? t.toExponential(2) : fmtInt(t); }
 function formatEnergyMeV(v, dTeV = 3, dGeV = 3, dMeV = 2) {
-  return v >= 1e6 ? `${(v / 1e6).toFixed(dTeV)} TeV`
+  return v >= 1e10 ? `${(v / 1e6).toExponential(2)} TeV` // grains of dust near the speed of light
+    : v >= 1e6 ? `${(v / 1e6).toFixed(dTeV)} TeV`
     : v >= 1e3 ? `${(v / 1e3).toFixed(dGeV)} GeV`
     : `${v.toFixed(dMeV)} MeV`;
 }
@@ -94,7 +96,7 @@ function thermalIndexToRGB(uNorm) {
 function sliderToTargetEta(sVal) {
   const s = Math.max(0, Math.min(1, parseFloat(sVal)));
   if (s <= 0.5) return Math.atanh(1.8 * s); // 0 to 0.90c
-  const delta = Math.pow(10, -(1 + 26 * (s - 0.5))); // 1 - beta from 1e-1 down to 1e-14
+  const delta = Math.pow(10, -(1 + 24 * (s - 0.5))); // 1 - beta from 1e-1 down to 1e-13, as on the last speed button
   return Math.min(CONST.ETA_MAX, etaFromDelta(delta));
 }
 
@@ -104,7 +106,7 @@ function etaToSlider(eta) {
   if (beta <= 0.90) return beta / 1.8;
   const delta = 2.0 / (Math.exp(2.0 * eta) + 1.0);
   const logD = -Math.log10(Math.max(1e-15, delta));
-  return Math.max(0.5, Math.min(1.0, 0.5 + (logD - 1.0) / 26.0));
+  return Math.max(0.5, Math.min(1.0, 0.5 + (logD - 1.0) / 24.0));
 }
 
 function kinematicsFromEta(eta) {

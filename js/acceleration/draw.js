@@ -10,10 +10,12 @@ function drawAccelRingBeams({ tel, thetaDrawA, drawBeamMarker }) {
 const ACCEL_VPB_FOOTERS = {
   accel: `
         <div class="vp-legend-items">
-          <span><i class="vp-dot" style="background:#38bdf8;"></i><b style="color:#38bdf8;">γ Sync / e⁻ Delta</b></span>
-          <span><i class="vp-dot" style="background:#fde047;"></i><b style="color:#fde047;">γ Bremsstrahlung</b></span>
-          <span><i class="vp-dot" style="background:#f472b6;"></i><b style="color:#f472b6;">π± / μ± / e⁺e⁻</b></span>
-          <span><i class="vp-dot" style="background:#fbbf24;"></i><b style="color:#fbbf24;">n Spallation / e⁻ Cloud</b></span>
+          <span><i class="vp-dot" style="background:#38bdf8;"></i><b style="color:#38bdf8;">γ Sync / e⁻</b></span>
+          <span><i class="vp-dot" style="background:#fef08a;"></i><b style="color:#fef08a;">γ Bremsstrahlung</b></span>
+          <span><i class="vp-dot" style="background:#fb7185;"></i><b style="color:#fb7185;">π± / e⁺</b></span>
+          <span><i class="vp-dot" style="background:#c084fc;"></i><b style="color:#c084fc;">μ±</b></span>
+          <span><i class="vp-dot" style="background:#fbbf24;"></i><b style="color:#fbbf24;">n Spallation</b></span>
+          <span><i class="vp-dot" style="background:#fb923c;"></i><b style="color:#fb923c;">Fragments</b></span>
         </div>
         <span style="color:#94a3b8;">Thermal Map: <b style="color:#38bdf8;">Cool Blue</b> → <b style="color:#fb7185;">Relativistic Red</b></span>
       `
@@ -85,7 +87,7 @@ function drawAccelViewportB(tel, dt, { dpr, w, h, cx, cy }) {
 
   // Spawn & animate visual secondary emission sparks (scaled with N in Particle Mode)
   let maxSparks = 45;
-  let spawnProb = 0.0;
+  let spawnProb = 0.0; // for a sixtieth of a second, so that every screen shows about as many
   if (state.subMode === "particle_beam") {
     const N = Math.max(1, Math.min(1000, state.particleN));
     maxSparks = N === 1 ? 3 : Math.max(3, Math.round(3 + 62 * Math.pow((N - 1) / 999, 0.6)));
@@ -103,7 +105,7 @@ function drawAccelViewportB(tel, dt, { dpr, w, h, cx, cy }) {
     spawnProb = Math.min(0.85, 0.18 + 0.25 * Math.log10(1.0 + tel.kin.u) + 0.30 * tel.tidalStrain);
   }
 
-  if (state.running && tel.kin.beta > 0.05 && state.secondarySparks.length < maxSparks && Math.random() < spawnProb) {
+  if (state.running && tel.kin.beta > 0.05 && state.secondarySparks.length < maxSparks && Math.random() < spawnProb * dt * 60) {
     const activeSet = SECONDARY_EMISSIONS.filter(e => {
       if (e.mat_only && state.subMode !== "material_sphere") return false;
       if (e.hadron_only && !tel.sp.is_hadron && state.subMode === "particle_beam") return false;
@@ -265,7 +267,8 @@ function drawAccelViewportB(tel, dt, { dpr, w, h, cx, cy }) {
     ctxB.strokeStyle = isGoldTransmuted ? "#fde047" : (tel.sp.color || "#38bdf8");
     ctxB.lineWidth = isGoldTransmuted ? 1.8 : 1.2;
     ctxB.beginPath();
-    ctxB.roundRect(boxX, boxY, boxW, boxH, 6);
+    if (ctxB.roundRect) ctxB.roundRect(boxX, boxY, boxW, boxH, 6);
+    else ctxB.rect(boxX, boxY, boxW, boxH); // iPhones before iOS 16
     ctxB.fill();
     ctxB.stroke();
 

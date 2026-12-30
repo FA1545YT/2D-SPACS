@@ -111,12 +111,12 @@ function accelLiveSymbol(sp) {
   return state.nuclearBroken && state.transmutationInfo ? state.transmutationInfo.badgeLabel : sp.symbol;
 }
 
-// The most charge the sphere can carry now: the preset's limit, and no more than the protons of the single
-// nucleus a spallation has left (¹⁸⁹Ir can't be 80+)
+// The most charge the sphere can carry now: the preset's limit, and no more than the protons a spallation has
+// left, in one nucleus or (stages 3 and 4) in the pieces of it (¹⁸⁹Ir can't be 80+)
 function accelMaxChargeE(sp) {
   const cap = sp.max_charge_e || sp.charge_e;
   const nuc = state.activeNuclide;
-  return state.nuclearBroken && nuc && nuc.stage >= 1 && nuc.stage <= 2 ? Math.min(cap, nuc.z) : cap;
+  return state.nuclearBroken && nuc && nuc.stage >= 1 ? Math.min(cap, nuc.z) : cap;
 }
 
 // One debris shard on the stretched oval (shared by nuclear spallation & material breakup).
@@ -172,6 +172,9 @@ function applyCascadeStageToShards(stage, rx, ry, stretchX, compressY) {
   }
 }
 
+// "n", "2n", "p⁺", "2p⁺", …
+const countOf = (count, symbol) => (count === 1 ? symbol : `${count}${symbol}`);
+
 // The light particles a nucleus sheds going from (z0, a0) to (z1, a1), so every stage's equation balances:
 // up to maxAlphas alphas, then the remaining protons and neutrons ("α + 4n" for ¹⁹⁷Au → ¹⁸⁹Ir; "" if none)
 function shedParticles(z0, a0, z1, a1, maxAlphas) {
@@ -181,9 +184,9 @@ function shedParticles(z0, a0, z1, a1, maxAlphas) {
   const p = dZ - 2 * alphas;
   const n = dN - 2 * alphas;
   const parts = [];
-  if (alphas > 0) parts.push(alphas === 1 ? "α" : `${alphas}α`);
-  if (p > 0) parts.push(p === 1 ? "p⁺" : `${p}p⁺`);
-  if (n > 0) parts.push(n === 1 ? "n" : `${n}n`);
+  if (alphas > 0) parts.push(countOf(alphas, "α"));
+  if (p > 0) parts.push(countOf(p, "p⁺"));
+  if (n > 0) parts.push(countOf(n, "n"));
   return { alphas, text: parts.join(" + ") };
 }
 
@@ -207,14 +210,14 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     const prevSym = nuc.sym || sp.symbol;
 
     if (nuc.z === 2) {
-      const nCnt = Math.max(1, nuc.a - 2);
+      const freed = `2p⁺ + ${countOf(Math.max(1, nuc.a - 2), "n")}`;
       nuc.stage = 4;
-      nuc.sym = `2p⁺ + ${nCnt}n`;
+      nuc.sym = freed;
       nuc.name = "Free Nucleon Plasma";
       state.transmutationInfo = {
         stage: 1,
-        pillText: `Stage 1 Breakdown: ${prevSym} → 2p⁺ + ${nCnt}n (Free Protons & Neutrons)`,
-        badgeLabel: `2p⁺ + ${nCnt}n (Nucleon Plasma)`,
+        pillText: `Stage 1 Breakdown: ${prevSym} → ${freed} (Free Protons & Neutrons)`,
+        badgeLabel: `${freed} (Nucleon Plasma)`,
         isGold: false
       };
       applyCascadeStageToShards(4, rx, ry, stretchX, compressY);
@@ -325,7 +328,7 @@ function advanceCascadingSpallation(sp, gamma, rx, ry, stretchX, compressY) {
     const pCnt = nuc.z;
     const nCnt = nuc.a - nuc.z;
     const before = nuc.fragments || nuc.sym;
-    const freed = nCnt > 0 ? `${pCnt}p⁺ + ${nCnt}n` : `${pCnt}p⁺`;
+    const freed = countOf(pCnt, "p⁺") + (nCnt > 0 ? ` + ${countOf(nCnt, "n")}` : "");
     nuc.stage = 4;
     nuc.sym = freed;
     nuc.name = "Free Nucleon Plasma";
@@ -357,7 +360,8 @@ function accelBeforeRevolution(step) {
   const { sp, m0_kg, isRunning, dt } = step;
   let { qZ, qC, kin, B_req, magnetLimited, tidalStrain } = step;
 
-  if (state.subMode === "material_sphere" && state.enforceDipoleLimit && B_req > CONST.B_limit_T) {
+  // (a hair below 16 T counts too: rounding can leave a sphere that is held at the limit there)
+  if (state.subMode === "material_sphere" && state.enforceDipoleLimit && B_req >= CONST.B_limit_T * (1.0 - 1e-9)) {
     const uClamped = (qC * CONST.B_limit_T * CONST.rho_dipole) / (m0_kg * CONST.c);
     state.eta = Math.asinh(uClamped);
     kin = kinematicsFromEta(state.eta);

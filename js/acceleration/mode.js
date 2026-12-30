@@ -9,12 +9,21 @@ function populateAccelControls() {
   const selMat = document.getElementById("selMaterialPreset");
   selMat.innerHTML = materialOptionsHtml();
   selMat.value = state.materialId;
-  showPresetMassLabel(); // the start material's mass, from the data
+  if (!state.useCustomMass) showPresetMass(); // the start material's mass, from the data
 }
 
-// The material's own mass under the custom-mass slider
-function showPresetMassLabel() {
-  document.getElementById("lblCustomMassVal").textContent = `${getSpeciesById(state.materialId).mass_u.toFixed(1)} u`;
+// The mass beside the custom-mass slider; screen readers say it too, not the knob's place (0 to 1)
+function showMassValue(text) {
+  document.getElementById("lblCustomMassVal").textContent = text;
+  document.getElementById("sldCustomMass").setAttribute("aria-valuetext", text);
+}
+
+// The material's own mass, with the knob of the custom-mass slider at it
+function showPresetMass() {
+  const { mass_u } = getSpeciesById(state.materialId);
+  state.customMassSlider = Math.log10(mass_u) / 12.0;
+  document.getElementById("sldCustomMass").value = state.customMassSlider;
+  showMassValue(`${mass_u.toFixed(1)} u`);
 }
 
 function wireAccelControls() {
@@ -56,7 +65,7 @@ function wireAccelControls() {
     state.materialId = e.target.value;
     state.useCustomMass = false;
     document.getElementById("lblCustomMassMode").textContent = "Preset Active";
-    showPresetMassLabel(); // keep the mass readout in sync with the newly selected preset
+    showPresetMass(); // keep the mass readout in sync with the newly selected preset
     resetSimulationState();
   });
   const sldMass = document.getElementById("sldCustomMass");
@@ -65,15 +74,13 @@ function wireAccelControls() {
     state.customMassSlider = parseFloat(e.target.value);
     const m_u = Math.pow(10, 12.0 * state.customMassSlider);
     document.getElementById("lblCustomMassMode").textContent = "Custom Override";
-    document.getElementById("lblCustomMassVal").textContent = m_u >= 1e4 ? `${m_u.toExponential(2)} u` : `${m_u.toFixed(1)} u`;
-    const sp = getActiveAccelSpecies();
-    state.dynamicChargeE = sp.charge_e;
-    updateSpeciesPropertiesCard();
+    showMassValue(m_u >= 1e4 ? `${m_u.toExponential(2)} u` : `${m_u.toFixed(1)} u`);
+    resetSimulationState(); // another sphere, so it starts from rest, as with a new material
   });
   document.getElementById("btnUsePresetMass").addEventListener("click", () => {
     state.useCustomMass = false;
     document.getElementById("lblCustomMassMode").textContent = "Preset Active";
-    showPresetMassLabel();
+    showPresetMass();
     resetSimulationState();
   });
   document.getElementById("chkDipoleLimit").addEventListener("change", e => {
@@ -96,10 +103,10 @@ function syncAccelControls() {
   if (state.useCustomMass) {
     const m_u = Math.pow(10, 12.0 * state.customMassSlider);
     document.getElementById("lblCustomMassMode").textContent = "Custom Override";
-    document.getElementById("lblCustomMassVal").textContent = m_u >= 1e4 ? `${m_u.toExponential(2)} u` : `${m_u.toFixed(1)} u`;
+    showMassValue(m_u >= 1e4 ? `${m_u.toExponential(2)} u` : `${m_u.toFixed(1)} u`);
   } else {
     document.getElementById("lblCustomMassMode").textContent = "Preset Active";
-    showPresetMassLabel();
+    showPresetMass();
   }
   document.getElementById("chkDipoleLimit").checked = state.enforceDipoleLimit;
 }
@@ -119,8 +126,8 @@ function updateAccelPropertiesCard() {
   const qMaxStr = qMax ? ` (max +${qMax}e)` : "";
   document.getElementById("propCharge").textContent = `${state.dynamicChargeE} e${qMaxStr}`;
   const radStr = sp.radius_m < 1e-12 ? `${(sp.radius_m * 1e15).toFixed(2)} fm` : `${(sp.radius_m * 1e10).toFixed(2)} Å`;
-  // A limit to 0.1 K with thousands separators (857.5 K, 700,000 K)
-  const thStr = sp.T_break ? ` | Limit ${INT_FMT.format(Math.round(sp.T_break * 10) / 10)} K` : "";
+  // A limit to 0.1 K with thousands separators (857.5 K, 700,000 K); the unit stays with its number
+  const thStr = sp.T_break ? ` | Limit ${INT_FMT.format(Math.round(sp.T_break * 10) / 10)}\u00a0K` : "";
   document.getElementById("propRadius").textContent = radStr + thStr;
 }
 
@@ -141,10 +148,10 @@ function accelTickerHtml(tel) {
     const colHdr = state.transmutationInfo.isGold ? "#fde047" : "#38bdf8";
     // The pill's text without its "Stage N:" (the header already says which stage)
     const eqText = state.transmutationInfo.pillText.replace(/^Stage \d+( Breakdown)?:\s*/, "");
-    return `<strong style="color:${colHdr};">Cascading Spallation (Stage ${stNum}/4):</strong> <span style="color:#fde047;font-weight:700;">${eqText}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 1)}</span> (<span style="color:#fb7185;font-weight:700;">T = ${fmtInt(tel.tempK)} K</span>).`;
+    return `<strong style="color:${colHdr};">Cascading Spallation (Stage ${stNum}/4):</strong> <span style="color:#fde047;font-weight:700;">${eqText}</span> at <span style="color:#fbbf24;font-weight:700;">γ = ${fmtGamma(tel.kin.gamma, 1)}</span> (<span style="color:#fb7185;font-weight:700;">T = ${fmtTempK(tel.tempK)} K</span>).`;
   }
   if (state.subMode === "material_sphere" && state.fragmented) {
-    return `<strong style="color:#fb7185;">Material Breakup:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> exceeded its structural or thermal limit (<span style="color:#fb7185;font-weight:700;">T = ${fmtInt(tel.tempK)} K</span>, <span style="color:#fbbf24;">strain = ${(tel.tidalStrain * 100).toFixed(0)}%</span>) and shattered into a confined plasma oval.`;
+    return `<strong style="color:#fb7185;">Material Breakup:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> exceeded its structural or thermal limit (<span style="color:#fb7185;font-weight:700;">T = ${fmtTempK(tel.tempK)} K</span>, <span style="color:#fbbf24;">strain = ${(tel.tidalStrain * 100).toFixed(0)}%</span>) and shattered into a confined plasma oval.`;
   }
   if (tel.magnetLimited) {
     return `<strong style="color:#fb7185;">Dipole Magnet Limit Reached (16.0 T):</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> magnetic rigidity is clamped at <span style="color:#fbbf24;font-weight:700;">β = ${tel.kin.beta.toFixed(5)} c</span>.`;

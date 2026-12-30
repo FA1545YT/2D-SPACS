@@ -1,19 +1,19 @@
-# 2D SPACS v0.47prerelease — Collision Picture update
+# 2D SPACS v1.0release — Stable Beams
 
 **2D SPACS** (Synchrotron Particle Accelerator & Collider Simulation) is an educational simulator of a
 particle accelerator: a ring 25.13 km round (radius 4 km). Speed a beam up close to the speed of light
 and watch it radiate, heat up and break apart, or smash two beams together and see what a detector
-finds, with sound all the way. It runs in any web browser, on a phone or a computer, and as a
+finds, with sound all the way. It runs in the web browser, on a phone or a computer, and as a
 **Telegram Mini App**. It is published with **GitHub Pages**.
 
-> **This version is v0.47prerelease, the Collision Picture update**: a test version before the next release.
-> After a collision, Export now saves a sharp picture of the detector (Viewport B) with everything the collision
-> made, and sends it to Telegram too; the bot answers any message with its welcome and repairs its own
-> connection to Telegram. It builds on **v0.46prerelease, the Discoveries & Safety update** (discoveries kept
-> after closing and shared between phones, a Reset button, a hint on every badge, an automatic check of every
-> upload, a safer bot server) and **v0.45beta, the Sound update** (a sound for every tap, a Sound setting, the
-> Material Sphere starting with gold-197, the fixes from the December beta test).
-> Every change is listed in [section 2](#2-whats-new-every-change-since-v043beta).
+> **This is v1.0release, "Stable Beams": the first full release.** "Stable beams" is what the control room of
+> the Large Hadron Collider announces when the beams are ready for the experiments. Before this release the
+> whole app was tested once more, from the physics to the smallest phone screens, and the problems found were
+> fixed: Back leads to the welcome page instead of out of the app, every popup can be read on a small phone, a
+> phone can be held sideways, the hints tell the true odds, nothing found after a reset is lost, and the
+> Telegram bot passes on photos and voice messages. The popups and Settings now work with a keyboard, and every
+> control has a name for screen readers. All the changes, and the way from the first version to this one, are in
+> [section 2](#2-whats-new-in-v10release-and-the-versions-before-it).
 
 It is plain HTML, CSS and JavaScript: no framework and nothing to install. The three pages share their
 styles and scripts, and every catalog (particles, materials, collision table, help texts, …) is a JSON
@@ -21,9 +21,9 @@ file that can be changed without touching the code. It started as one 355 KB HTM
 
 | Page | What it is | First visit (compressed, as GitHub Pages sends it) |
 |---|---|---|
-| `index.html` | Welcome page: choose a mode; Settings | 28 KB |
-| `acceleration.html` | Acceleration Mode | 95 KB |
-| `colliding.html` | Colliding Mode | 110 KB |
+| `index.html` | Welcome page: choose a mode; Settings | 30 KB |
+| `acceleration.html` | Acceleration Mode | 102 KB |
+| `colliding.html` | Colliding Mode | 122 KB |
 
 While the welcome page is open, the browser fetches the mode pages in the background (not when the
 phone's Data Saver is on), so the chosen mode opens at once. The help texts behind the "?" buttons
@@ -37,7 +37,7 @@ AME2020): see [section 13](#13-data-sources-and-simplified-models).
 ## Contents
 
 1. [What the app does](#1-what-the-app-does)
-2. [What's new: every change since v0.43beta](#2-whats-new-every-change-since-v043beta)
+2. [What's new in v1.0release, and the versions before it](#2-whats-new-in-v10release-and-the-versions-before-it)
 3. [The folder](#3-the-folder)
 4. [After every change: `node build.js`](#4-after-every-change-node-buildjs)
 5. [Trying it on your computer or phone](#5-trying-it-on-your-computer-or-phone)
@@ -63,8 +63,8 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
   californium, small molecules, fullerenes, gold clusters, proteins and dust grains; it starts with
   gold-197), or give the sphere a custom mass.
 - Choose a **goal speed** with the slider or the buttons (0.10c up to 1 − 10⁻¹³ c) and press ▶ Start.
-  The beam speeds up over the **ramp duration**, and the ring's magnets follow (optionally held to a
-  real 16 T limit).
+  The beam reaches it in the time set with **Ramp Duration** (1 to 30 seconds), and the ring's magnets
+  follow (optionally held to a real 16 T limit).
 - **Viewport A** shows the ring from above; **Viewport B** shows the beam up close, coloured by its
   temperature.
 - The readouts show the speed (β and γ), the revolutions, the synchrotron radiation, the temperature and
@@ -87,39 +87,191 @@ the current choices, for example "Sound: On · Graphics: Auto (High)".
   anything heavier), with marks at the thresholds for Z⁰ + Higgs (216.3 GeV) and a top-quark pair (345 GeV).
 - After a collision, Viewport B becomes a 4-layer **detector** like CMS at CERN (tracker, electromagnetic
   and hadron calorimeters, muon chambers). Tap a track to see what the particle is, its energy and its
-  momentum; **Replay Impact** plays the collision again. The **event log** lists the process, every
-  particle made, the decays at the collision point and the beam remnants.
-- The **Rare Particle & Element Tracker** has 9 badges: Higgs, Z⁰, W±, top quark, quark-gluon plasma,
-  Λ⁰, gold, flerovium and oganesson. A new one plays a chime. A badge's "?" explains the particle or
-  element, says whether you have found it and how to find it. Discoveries are kept after the app is
-  closed; **Reset discoveries** under the badges starts over.
+  momentum; **Replay Impact** plays the collision again. The **event log** lists the newest 50 collisions:
+  the process, every particle made, the decays at the collision point and the beam remnants.
+- The **Rare Particle & Element Tracker** has 9 badges to find (table below). A new one plays a chime. A
+  badge's "?" explains the particle or element, says whether you have found it and how to find it.
+  Discoveries are kept after the app is closed; **Reset discoveries** under the badges starts over.
+
+The nine discoveries, with the odds as measured in the app (at least 40,000 collisions each, 8,000 for gold on
+gold):
+
+| Badge | How to find it (short) |
+|---|---|
+| H⁰ Higgs | 🏆 LHC Higgs Hunt, about 1 collision in 12; or e⁻ + e⁺ head-on above √s = 216.3 GeV |
+| Z⁰ | ⚡ LEP Boson Factory, about 1 in 3 (LHC about 1 in 10) |
+| W± | 🏆 LHC Higgs Hunt about 1 in 4, ⚡ LEP about 1 in 8; two protons head-on at 0.9999c too |
+| t / t̄ top quark | 🏆 LHC Higgs Hunt, about 1 in 8 |
+| QGP | 🔥 Quark-Gluon Plasma, every collision (LHC: more than half) |
+| Λ⁰ | 🔥 Quark-Gluon Plasma, every collision; or two protons head-on at 0.80–0.90c, about 1 in 5 |
+| Au-79 gold | Acceleration Mode: Mercury-200 to 0.9999c or faster (γ = 15); or fuse copper-63 into tin-120 at 0.10c |
+| Fl-114 | Fuse sulfur-32 into californium-249, or krypton-84 into platinum-195 (Fixed-Target, 0.10c) |
+| Og-118 | ⚗️ Superheavy Fusion, every collision |
 
 **On both mode pages**
-- ▶ Start, ⏸ Pause and ↺ Reset. The **Time Scale** slider sets how slow the motion is: 1× is 198.8 times
-  slower than real time (a particle at the speed of light goes round 3,600 times a minute instead of
-  about 715,700).
+- ▶ Start, ⏸ Pause and ↺ Reset. The line at the bottom says in words what is happening. The **Time Scale**
+  slider sets how slow the motion is: 1× is 198.8 times slower than real time (a particle at the speed of
+  light goes round 3,600 times a minute instead of about 715,700).
 - The tabs at the top switch between the modes (your selections come along); the house button goes
   back to the welcome page.
 - The **chart** buttons next to the readouts show the speed, γ, energy, temperature (or synchrotron
   power) and dose over the whole run, with the Key Moments marked.
-- **⬇ Export** after a run: the charts as a PNG lab report (1200 × 1400), the data as a CSV table, or,
-  inside Telegram, both files sent to your chat. After a collision in Colliding Mode, also **💥 Download
-  Collision**: a picture of the detector (Viewport B) with the collision's particles, which is sent to
-  Telegram too.
+- **⬇ Export**, after a run or as soon as there is a collision: the charts as a PNG lab report
+  (1200 × 1400), the data as a CSV table, or, inside Telegram, both files sent to your chat. After a
+  collision in Colliding Mode, also **💥 Download Collision**: a picture of the detector (Viewport B) with
+  the collision's particles, which is sent to Telegram too.
 - **Settings** (the gear in the top bar, or **Settings** in Telegram's ⋯ menu): **Sound** (On, No taps or
   Off) and **Graphics quality** (Auto, High, Medium or Low). The 🔊 button turns sound off and on again.
 - The "?" buttons open short explanations (53 help texts).
 
 ---
 
-## 2. What's new: every change since v0.43beta
+## 2. What's new in v1.0release, and the versions before it
 
 | Version | Name | What it brought |
 |---|---|---|
-| **v0.47prerelease** | Collision Picture update | The collision's detector view (Viewport B) saved as a picture from Export and sent to Telegram; the bot answers any message and repairs its own connection to Telegram |
-| **v0.46prerelease** | Discoveries & Safety update | Discoveries kept after closing and shared between phones in Telegram, a Reset button, a hint on every badge, an automatic check of every upload, a safer bot server |
-| **v0.45beta** | Sound update | A sound for every tap and a Sound setting, the Material Sphere starting with gold-197, the fixes from the beta test, this README rewritten |
+| **v1.0release** | Stable Beams | The first full release: the whole app tested once more and the problems fixed, popups and pages that fit every screen, popups and Settings with the keyboard, names for screen readers, a bot that passes on photos, voice messages and files |
+| v0.47prerelease | Collision Picture update | The collision's detector view (Viewport B) saved as a picture from Export and sent to Telegram; the bot answers any message and repairs its own connection to Telegram |
+| v0.46prerelease | Discoveries & Safety update | Discoveries kept after closing and shared between phones in Telegram, a Reset button, a hint on every badge, an automatic check of every upload, a safer bot server |
+| v0.45beta | Sound update | A sound for every tap and a Sound setting, the Material Sphere starting with gold-197, the fixes from the beta test |
 | v0.41beta – v0.43beta | three pages | The app split into three pages with JSON catalogs, every number checked against the 2026 reference data |
+| v0.36beta | one file | The first version: both modes in one HTML file of 355 KB |
+
+### v1.0release: Stable Beams
+
+v1.0 has no new particles and no new mode. It is the release in which what was there works as it should: after
+v0.47prerelease the whole app went through a final test, and this version has the fixes.
+
+#### What the app can do now
+
+- **Accelerate** 7 particles, 50 materials or a sphere of any mass round a 25 km ring, up to 1 − 10⁻¹³ of
+  the speed of light, and show how they radiate, heat up, lose electrons and break apart.
+- **Collide** any two of them, repeat four famous experiments, and show what a detector sees: every
+  particle, its energy and its momentum.
+- **Collect** nine rare particles and elements. They stay on the device and, in Telegram, on all your phones.
+- **Save** the charts, the data and the collision as files, or have them sent to your Telegram chat.
+- **Explain** what happens with 53 help texts, and make it heard.
+- **Fit** small phones, phones held sideways, tablets and large screens, in the browser and in Telegram.
+
+#### What changed since v0.47prerelease
+
+**Back and the popups**
+- **Back works in every browser.** Outside Telegram it used to leave the app. Now it first closes an open
+  popup, on the welcome page too, and then leads to the welcome page.
+- **No popup is higher than the screen.** Long texts scroll inside it, and the ✕ can always be reached: on
+  small phones, on phones held sideways and with large text. The charts fit too.
+
+**Every screen size**
+- A large phone held sideways, or a small laptop with a zoomed browser, gets the phone layout, which
+  scrolls. Before, it got the computer layout with both pictures squeezed flat.
+- The names of the detector's rings can be read on phones, and no button lies on them.
+- The texts in the ring picture stay inside the ring, the yellow line that explains a break-up is shown
+  whole, words and numbers in the cards no longer break in the middle, and the times under a chart no longer
+  lie on each other.
+- Everything that can be tapped is at least 24 × 24 pixels, and with text twice as large nothing is cut off.
+
+**The run**
+- **Ramp Duration is kept.** Every change of speed, up or down, takes the time that is set. Before, 0.10c was
+  reached after 0.7 seconds although 30 were set, and slowing down from the top speed took 100 seconds
+  although 1 was set. (⚗️ Superheavy Fusion now takes its 5 seconds too.)
+- The goal speed starts at exactly 0.99c, and the slider ends at 1 − 10⁻¹³ c, like the last button.
+- Moving the custom-mass slider starts a new sphere from rest, and the slider shows the mass of the chosen
+  material.
+- The line at the bottom says "Paused" when the run is paused, and keeps the result of a collision. With
+  Auto-Collide off, it says that **Trigger Collision Now** is the next step.
+- The pieces of a broken nucleus never carry more charge than there are protons left, "(16T LIMIT)" stays
+  while the run is paused, and a phone with a 120 Hz screen shows as many sparks as any other.
+
+**Colliding Mode**
+- Tracks that run in a full circle no longer vanish at the end of the animation. One LHC collision in four
+  had such a track.
+- The event log keeps the newest 50 collisions. Before, it grew without end and made phones slow.
+- The available energy Q of slow beams is shown in MeV, keV or eV instead of "0.00 GeV", and ↺ Reset sets the
+  number of tracks back to 0.
+- The hottest fireball has about 4 × 10¹² K, as gold on gold has at the real RHIC (before: 10¹³ K).
+- The decay of a top quark names its b-jet, and pieces of nuclei have names instead of formulas.
+
+**Discoveries**
+- **The hints tell the true odds** (table in [section 1](#1-what-the-app-does)). Four were wrong: the Higgs
+  (now 1 in 12, not 14), the Z⁰ at the LHC (1 in 10, not 9), the top quark (1 in 8, not 14) and the Λ⁰ from
+  two protons (1 in 5, not 4).
+- **Reset discoveries** also works on a phone whose clock is wrong: what is found after it is kept, and the
+  old badges do not come back.
+
+**Charts and Export**
+- **⬇ Export** appears as soon as there is a collision, also during a run. Tapping it pauses the run.
+- The charts picture lists up to 15 key moments and says how many more are in the CSV. Collisions soon after
+  each other each get their mark, and the data of a run always begin with "Injection (t=0)".
+- A logarithmic chart starts near the first real value, so the curve fills the picture.
+- The CSV gives β with 15 decimals; close to the speed of light it used to say 1.000000000.
+- Sending to Telegram: one sending at a time, no "Sent" without the server's answer, an end after 90 seconds
+  of silence, and plain words when something goes wrong.
+
+**Slow connections, older phones, other languages**
+- While its files are on their way, a mode page says "Loading…". If one does not arrive, a message says so
+  and offers **Reload**. Before, a missing script left a page that looked normal but did nothing.
+- On iPhones with iOS 15 or older the Material Sphere froze, and up to iOS 15.3 the second page did not start
+  properly. Both are fixed.
+- Numbers look the same on every phone. On a phone set to German, 715,702 was written 715.702.
+- A made-up word in a link, such as `?quality=constructor`, is ignored.
+
+**Easier for everyone**
+- Every list and slider has a name for screen readers, every page has a heading, and the result of each
+  collision is announced to them.
+- An open popup keeps the keyboard and gives it back to its button. The arrow keys work in Settings.
+- Badges that are not lit yet have enough contrast to be read.
+
+**Texts and numbers**
+- The guide and the legend of the flying sparks name the colours that are really drawn, and the legend of the
+  collision picture says that yellow dashes are photons.
+- Very large energies and temperatures are written as powers of ten, in the line at the bottom too.
+- The energy needed to remove the next electron was corrected for 11 ions (values from NIST), and the lower
+  end of the fusion window is given as 0.086c.
+
+**The Telegram bot** (its code is not in this repository)
+- A bug report or an idea can be a photo, an album, a voice message, a video, a file or a sticker. Before,
+  the bot did not answer and the report was lost.
+- Long messages arrive whole. When a message is written without **Reply**, the bot asks whether to send it
+  as a bug report or as an idea.
+
+**For whoever changes the app**
+- `build.js` reports a misspelt category and warns about a decay whose charge, baryon number or energy does
+  not balance ([section 8](#8-the-other-data-files)).
+- The names of experiments and badges are plain text now, without `<`, `>` or `"`. A name or symbol in a
+  catalog can never run as code, even if the file was uploaded without `node build.js`.
+- `node build.js serve` answers a strange address with "Not found" instead of stopping.
+
+**Files changed:** the three pages; `css/base.css` and `css/simulator.css`; all scripts except
+`js/shared/update-check.js`, `js/sim/audio.js`, `js/sim/help.js` and `js/sim/quality.js`;
+`created-particles.json`, `discoveries.json`, `glossary.json` and `materials.json` in `data/`; `build.js`;
+this README. The bot's server code (outside this repository) changed too.
+
+**Checked** on 23 December 2026, on the finished files:
+- More than 1,600 automatic checks of the app, its files and the bot's server pass: the older ones, and at least
+  one new check for each problem that was fixed.
+- In **Chromium** (the engine of Chrome, and of Telegram on Android) everything was tried, on screens from
+  320 × 568 to 1920 × 1080, on phones held sideways and with text twice as large; in **WebKit** (the engine of
+  Safari, here on Linux) and in **Firefox** the main paths through all three pages.
+- About 280,000 numbers that the app shows (speed, γ, revolutions, magnetic field, radiated power, photon
+  energy, temperature, √s, …), for every particle, material and pair, were calculated a second time without the
+  app's formulas: no difference. In 142,956 collisions energy, momentum, charge and baryon number add up.
+- A run of 32 minutes, a processor slowed 4 and 6 times, slow connections, no connection, and every script,
+  style and data file missing once.
+- Telegram, the bot and older iPhones were pretend ones. Real phones and the real Telegram were not part of this
+  test.
+
+#### The way to v1.0
+
+1. **v0.36beta:** both modes in one HTML file of 355 KB.
+2. **v0.41beta – v0.43beta:** three pages that share their styles and scripts, the data in JSON files,
+   `build.js` to check them, and 37 corrected numbers. Then a beta test.
+3. **v0.45beta:** sound, gold-197 as the first material, and the fixes from the beta test.
+4. **v0.46prerelease:** discoveries that stay and follow you to your other phones, hints, the upload check,
+   a safer bot server.
+5. **v0.47prerelease:** the collision as a picture, and a bot that answers.
+6. **v1.0release:** the final test and its fixes.
+
+The rest of this section is the history: what each of these versions brought, as it was written then.
 
 ### v0.47prerelease: the Collision Picture update
 
@@ -162,26 +314,15 @@ Telegram replaced by a stand-in, and ran in Cloudflare's own runtime.
 the app was closed. Now they stay on the device. Inside Telegram they are also kept in Telegram's cloud
 storage for your bot, so they appear on every phone you open the app on. A reset on one phone clears the
 others too, and nothing found after a reset is lost. A visit that began before the update keeps what it
-had found.
+had found. (On a phone whose clock is wrong this is so only since v1.0release.)
 
 **Reset discoveries**, under the badges, starts over. It asks first: the first tap turns it into
 "Tap again to forget …", and only a second tap within 4 seconds forgets them. It appears once something
 has been found.
 
 **Hints.** Each badge's "?" now ends with whether you have found it (🔒 Not found yet / ✓ Found) and
-**how to find it**. The odds in the hints were measured in the app, 400 collisions each:
-
-| Badge | How to find it (short) |
-|---|---|
-| H⁰ Higgs | 🏆 LHC Higgs Hunt, about 1 collision in 14; or e⁻ + e⁺ head-on above √s = 216.3 GeV |
-| Z⁰ | ⚡ LEP Boson Factory, about 1 in 3 (LHC about 1 in 9) |
-| W± | 🏆 LHC Higgs Hunt about 1 in 4, ⚡ LEP about 1 in 8; two protons head-on at 0.9999c too |
-| t / t̄ top quark | 🏆 LHC Higgs Hunt, about 1 in 14 |
-| QGP | 🔥 Quark-Gluon Plasma, every collision (LHC: more than half) |
-| Λ⁰ | 🔥 Quark-Gluon Plasma, every collision; or two protons head-on at 0.80–0.90c, about 1 in 4 |
-| Au-79 gold | Acceleration Mode: Mercury-200 to 0.9999c or faster (γ = 15); or fuse copper-63 into tin-120 at 0.10c |
-| Fl-114 | Fuse sulfur-32 into californium-249, or krypton-84 into platinum-195 (Fixed-Target, 0.10c) |
-| Og-118 | ⚗️ Superheavy Fusion, every collision |
+**how to find it**. The odds in the hints were measured in the app. (v1.0release corrected four of them; the
+table of all nine is in [section 1](#1-what-the-app-does).)
 
 **An automatic check of every upload.** The new file `.github/workflows/check.yml` makes GitHub check each
 upload, about half a minute after **Commit changes**, and email you if a file is missing, old, or inside a
@@ -402,9 +543,10 @@ the scripts use, such as a created particle's id, exists in the data.
 Problems come in two kinds:
 
 - **errors** (a required field is missing, a value is out of range, an id is used twice, an id points
-  at nothing, a JSON syntax error): nothing is written until they are fixed;
+  at nothing, a category is misspelt, a JSON syntax error): nothing is written until they are fixed;
 - **warnings** (probably a mistake, but the app still works, for example a `mass_MeV` that does not
-  match `mass_u`, or a discovery that nothing can ever unlock): the pages are updated, but read them.
+  match `mass_u`, a decay that does not balance, or a discovery that nothing can ever unlock): the pages are
+  updated, but read them.
 
 A JSON mistake (a missing comma, a comma after the last entry, a missing quote) is reported with the
 line and column and the lines around it.
@@ -460,8 +602,8 @@ No sound? The app stays silent until the first tap (browsers allow sound only af
 Settings → Sound, the 🔊 button and, on an iPhone, the silent switch.
 
 **Automatic tests.** The separate `2D-SPACS-dev-tools` package (not part of this repository) has test
-scripts that open the pages in a browser and check the controls, the physics, the sounds and the data.
-Its `TOOLS.md` says how to run them.
+scripts that open the pages in a browser and check the controls, the physics, the sounds, the data and every
+fix of v1.0release. Its `TOOLS.md` says how to run them.
 
 ---
 
@@ -510,7 +652,7 @@ Example, a nickel ion:
 | `id` | Internal name, used to remember selections and in `experiments.json`. | New; lower-case letters, digits and `_`, starting with a letter. Not also a particle id. |
 | `name` | Shown in the lists, e.g. `"Nickel-58"`. | Text without `<`, `>` or `"`. |
 | `symbol` | Shown in the lists and readouts, e.g. `"⁵⁸Ni¹⁵⁺"` (Unicode superscripts and subscripts). | Same as `name`. |
-| `category` | The group it is listed under. | Exactly the same text as the other materials with its `catCode`. |
+| `category` | The group it is listed under. | Exactly the same text as the other materials with its `catCode` (`build.js` reports a slip). |
 | `catCode` | Its category (below). It also decides how it collides in Colliding Mode. | `C03` … `C10`. |
 | `structure` | `atomic` (one atom), `molecular`, `cluster`, `macromolecule` or `dust_grain`. | One of those. |
 | `mass_u` | Mass of the ion in u (atomic mass units): the atom's mass (AME2020) minus the missing electrons, `charge_e` × 0.000548580 u. For ⁵⁸Ni¹⁵⁺: 57.935342 − 15 × 0.000548580 = 57.927113. | Above 0. |
@@ -590,14 +732,16 @@ These are the **Famous Experiments** buttons of Colliding Mode.
   }
 ```
 
-- `label` is the button's text and `tag` the small line under it.
+- `id` is the button's internal name: new, with letters, digits and `_`.
+- `label` is the button's text and `tag` the small line under it: text without `<`, `>` or `"`.
 - `geometry` is `HEAD_ON` (two beams) or `FIXED_TARGET` (`b` stands still).
 - `a` and `b` are ids from `particles.json` or `materials.json`.
 - `speed` is either `{ "beta": v/c }`, or, for speeds extremely close to light, `{ "delta": 1 − v/c }`
   (`{ "delta": 1e-13 }` means 1 − 10⁻¹³ c). For a real beam energy: γ = energy per nucleon ÷ mass per
   nucleon (about 0.931 GeV for nuclei, 0.938 GeV for a proton), then delta ≈ 1 / (2γ²). A 6.8 TeV proton
   has γ = 7247 and delta = 9.52e-9.
-- `note` is an optional sentence, shown as the button's tooltip (and read out by screen readers).
+- `note` is an optional sentence, shown as the button's tooltip (and read out by screen readers): text like
+  `label`.
 
 ### Discoveries: `data/discoveries.json`
 
@@ -615,15 +759,19 @@ These are the badges of the **Rare Particle & Element Tracker**.
   }
 ```
 
+- **`key`** is the name under which a find is remembered: new, and better not changed later (whoever has found
+  it would lose it).
+- **`label`** is the text on the badge, `title` its tooltip, and `helpLabel` the name of its "?" for screen
+  readers: text without `<`, `>` or `"`.
 - **`matches`** lists what unlocks the badge. A collision has to create one of them: either an id from
   `created-particles.json`, or one of the elements the simulator reports when it makes them:
   `Au_79` (gold, by fusion or by spallation in Acceleration Mode), `Fl_114` or `Og_118`.
   Other elements need a change in `js/colliding/collision.js`.
 - **`help`** is a key in `glossary.json`: the text shown when the badge's "?" is tapped.
 - **`hint`** says how to find it in the app. It is shown under that text, with "🔒 Not found yet" or
-  "✓ Found". It is required, as text without `<`, `>` or `"`. If you change the presets or the weights
-  `w` of `collision-matrix.json`, check that the hints (some give odds, such as "about 1 collision in
-  14") are still true.
+  "✓ Found". It is required, as text like `label`. If you change the presets or the weights `w` of
+  `collision-matrix.json`, check that the hints (some give odds, such as "about 1 collision in 12") are
+  still true.
 
 `build.js` warns when nothing can ever unlock a badge.
 
@@ -656,7 +804,9 @@ checks every reference between them.
 
 ### `created-particles.json`
 
-Every particle a collision can create (33 now), each with:
+Every particle a collision can create (33 now). The entry's key and its `id` are the same word, the internal
+name used in the other files. Each has:
+- a `name` and a `symbol`, as for materials;
 - `mass` in MeV, charge `q`, and baryon number `B` (optional, 0 if missing: 1 for p, n, Λ and Σ, −1 for
   p̄, the number of nucleons for nuclear pieces);
 - lifetime `tau` in seconds (`null` = stable), and `th`, the energy in MeV needed to make it (for
@@ -665,7 +815,12 @@ Every particle a collision can create (33 now), each with:
   `"rare": true` for the ones shown in gold;
 - its `decays`: a list of `{ "br": branching ratio, "out": [ids] }`. Each decay is picked as often as
   its `br` (they need not add up to exactly 1). Put the largest first: the event log shows it as the
-  particle's main decay.
+  particle's main decay. An optional `label` replaces the list of products in the log, as text without `<`,
+  `>` or `"` (the top quark has "W⁺ + b-jet (K⁻ + π⁺ + π⁰)").
+
+`build.js` warns about a decay that changes the charge or the baryon number, or whose products are heavier
+than the particle. It does not check the charge of a quark's decay, because the few particles that stand for
+its jet cannot add up to ⅔ e.
 
 A particle that lives less than 10⁻¹² s decays at the collision point, and so do its own short-lived
 products (a Higgs → W⁺ e⁻ ν, then the W⁺ → hadrons); only the long-lived ones leave tracks.
@@ -815,11 +970,15 @@ collisions, discoveries and warnings; a downward swipe scrolls the app instead o
 PNG and the CSV (and, after a collision, the collision picture), with Telegram's launch data that says who
 you are, to a small server: a Cloudflare Worker whose address is `TG_EXPORT_WORKER_URL` at the top of
 `js/sim/export.js`. The worker has the bot post the files to your chat and answers with the list of files
-it sent; a worker from before this version ignores the picture, and the app then says so. Its code is not part of this repository; if the bot changes, the worker
-has to change with it.
+it sent; a worker from before v0.47prerelease ignores the picture, and the app then says so. Without an answer
+the app gives up after 90 seconds. The worker's code is not part of this repository; if the bot changes, the
+worker has to change with it.
 
-The same worker also runs the bot: `/start`, **🐞 Report a Bug** and **💡 Suggest**, whose replies go on to
-your admin chat. The worker's address is public (it is in the app's code), so two checks keep strangers out:
+The same worker also runs the bot: `/start`, **🐞 Report a Bug** and **💡 Suggest**. The replies go on to your
+admin chat: texts (long ones too), photos and albums, voice messages, videos, files and stickers. When someone
+writes without **Reply**, the bot asks "Shall I send this to the maker of 2D SPACS?" with two buttons, one for
+a bug report and one for an idea. The worker's address is public (it is in the app's code), so two checks keep
+strangers out:
 - the export checks Telegram's signature on the launch data with the bot's token (Telegram's Mini Apps
   documentation: "Validating data received via the Mini App") and refuses launch data older than a day,
   so nobody can have files sent to someone else;
@@ -845,6 +1004,33 @@ other phones (section 12).
 - **Switching modes** keeps your selections (below), and they are there again when you come back.
 - **The tab of the mode already open** restarts that mode from rest.
 - Choosing a mode on the welcome page starts a new run.
+
+**A run**
+- Every change of the goal speed, up or down, takes the time set with **Ramp Duration**.
+- Another particle, another material or a custom mass starts a new run from rest.
+- While a run is paused, the line at the bottom begins with "Paused". A run is also paused when the app goes to
+  the background (another tab or app, the phone locked) and when **⬇ Export** is tapped.
+- The event log keeps the newest 50 collisions.
+
+**Screens**
+- Phones have one long page that scrolls. The computer layout, where everything fits into the window and only the
+  control panel scrolls, needs a window at least 900 × 750 pixels large; wider windows may be lower (960 × 690,
+  1080 × 650, 1280 × 570).
+- No popup is higher than the screen: what does not fit scrolls inside it.
+- Everything that can be tapped is at least 24 × 24 pixels, and the text can be made twice as large.
+- **Keyboard:** Tab reaches every button, list and slider, Esc closes a popup, and the arrow keys choose in
+  Settings. An open popup keeps the keyboard until it is closed. Tapping a track needs a finger or a mouse, but
+  the "?" buttons of the event log open the same explanations.
+- **Screen readers:** every control has a name, and the result of each collision is announced.
+- Numbers are written the English way on every phone: a comma between thousands, a point before decimals.
+
+**When something does not load**
+- While the scripts and data are on their way, a mode page says "Loading…".
+- If a script, a style or a data file does not arrive, a message says so and offers **Reload**.
+- A page that is open goes on working without the internet; only help texts that were not fetched yet are
+  missing, and their popup says so.
+- Older phones: the app does without the newer functions that iOS 15 and older do not have. iOS 13 and older are
+  too old for Colliding Mode.
 
 **What is remembered**
 
@@ -894,7 +1080,8 @@ differed:
 
 - **Beam particles** (`particles.json`: electron, proton, deuteron, …): CODATA 2022 (NIST).
 - **Ions** (`materials.json`): AME2020 atomic masses minus the missing electrons (`charge_e` × 0.000548580 u).
-  Electron binding energies (below 10⁻⁵ u) are left out. Tc-99m includes its 142.68 keV isomer energy.
+  Electron binding energies (below 10⁻⁴ u) are left out. Tc-99m includes its 142.68 keV isomer energy. For
+  single atoms, the energy to remove the next electron (`bind_eV`) is NIST's ionization energy, to within 1 %.
 - **Created particles** (`created-particles.json`: W, Z, Higgs, top, τ, kaons, Λ, …): masses, lifetimes
   and branching ratios from the PDG 2026 Review of Particle Physics.
 - **Reaction thresholds** (`collision-matrix.json`): W pair 160.7 GeV, Z + Higgs 216.3 GeV, top pair 345.2 GeV.
@@ -911,6 +1098,13 @@ Some parts stay simplified on purpose, to keep the game playable:
 - the weights `w` of the outcomes, which are chosen for the game, not measured cross sections;
 - how many shower particles a collision makes and how the energy is shared among them (energy, momentum,
   charge and baryon number add up exactly, but the energy spectra are not measured ones);
+- the temperature of a collision: a simple formula with a limit of 4 × 10¹² K, about what gold on gold reaches at
+  RHIC;
+- the radiation dose: a formula made for the game. Only its scale is real: 0.12 µSv/h is a typical natural
+  background, and at 1 and 50 mSv/h the yearly limits of the public and of a radiation worker are reached in one
+  hour;
+- when a sphere loses its electrons;
+- the radii and break-up temperatures of the materials: typical values, not measured for exactly these ions;
 - the top speeds: 1 − 10⁻¹³ c cannot be reached in a real 4 km ring (electrons would lose about 54 TeV
   per turn to synchrotron light, and protons would need 2,500-tesla magnets);
 - time: the default slow motion is 198.8 times slower than real time;

@@ -5,12 +5,11 @@ function recordKeyMoment(tag, label, color = "#fbbf24") {
   if (state.recordedMomentTags.has(tag)) return;
   const tNow = state.simTimeSec;
   const timeMult = timeScaleFromSlider(state.timeScaleSlider);
-  const dedupWindow = Math.min(0.05, 0.04 * timeMult);
-  // Deduplicate if an identical label was logged within 0.05s of simulated time
+  const dedupWindow = Math.min(0.05, 0.04 * timeMult); // 0.04 s on the screen, in simulated time
+  // The same moment is not logged twice
   for (let i = state.keyMoments.length - 1; i >= 0; i--) {
     const m = state.keyMoments[i];
-    if (m.label === label && Math.abs(tNow - m.t) < 0.05) return;
-    if (Math.abs(tNow - m.t) < dedupWindow && m.tag === tag) return;
+    if (Math.abs(tNow - m.t) < dedupWindow && (m.label === label || m.tag === tag)) return;
   }
   state.recordedMomentTags.add(tag);
   state.keyMoments.push({
@@ -116,12 +115,8 @@ function pushTelemetrySnapshot(force = false, eventLabel = "") {
   }
 }
 
+// ⬇ Export: after a run, and already during it once there is a collision to save (the tap then pauses the run)
 function updateExportButtonVisibility() {
-  const btn = document.getElementById("btnExportRun");
-  if (!btn) return;
-  if (!state.running && (state.telemetryHistory.length > 2 || exportHasCollision())) {
-    btn.classList.remove("hidden");
-  } else {
-    btn.classList.add("hidden");
-  }
+  const show = exportHasCollision() || (!state.running && state.telemetryHistory.length > 2);
+  setHidden(byId("btnExportRun"), !show);
 }

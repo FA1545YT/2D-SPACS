@@ -144,18 +144,22 @@ function updateTelemetryUI(tel) {
 }
 
 function buildStatusTickerHtml(tel) {
-  if (!state.running && tel.kin.beta < 1e-4) {
-    return `<strong style="color:#fbbf24;">Paused at Rest:</strong> Choose your particle or material and press <strong style="color:#38bdf8;">▶ Start</strong> to launch the acceleration ramp.`;
-  }
   // A run stopped in the background says so first, even with a collision on screen
   if (!state.running && state.pausedBy === "background") {
     return `<strong style="color:#fbbf24;">Paused Automatically:</strong> the run stopped while 2D SPACS was in the background. Press <strong style="color:#38bdf8;">▶ Start</strong> to continue.`;
   }
   // The mode's own message that comes next (Colliding: the collision just seen)
-  const priorityHtml = MODE.tickerPriorityHtml(tel);
-  if (priorityHtml) return priorityHtml;
+  let modeHtml = MODE.tickerPriorityHtml(tel);
+  if (!modeHtml && !state.running && tel.kin.beta < 1e-4) {
+    return `<strong style="color:#fbbf24;">Paused at Rest:</strong> Choose your particle or material and press <strong style="color:#38bdf8;">▶ Start</strong> to launch the acceleration ramp.`;
+  }
   // The mode's own messages (Acceleration: spallation, breakup, the magnet limit, the focused beam)
-  const modeHtml = MODE.tickerHtml(tel);
+  modeHtml = modeHtml || MODE.tickerHtml(tel);
+  if (!state.running) {
+    return modeHtml
+      ? `<strong style="color:#fbbf24;">Paused</strong> · ${modeHtml}`
+      : `<strong style="color:#fbbf24;">Paused:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> at <span style="color:#34d399;">γ = ${fmtGamma(tel.kin.gamma, 2)}</span>, <span style="color:#fb7185;">T = ${fmtTempK(tel.tempK)} K</span>. Press <strong style="color:#38bdf8;">▶ Start</strong> to continue.`;
+  }
   if (modeHtml) return modeHtml;
   return `<strong style="color:#38bdf8;">Accelerating:</strong> <span style="color:#38bdf8;font-weight:700;">${tel.sp.symbol}</span> orbiting at <span style="color:#fbbf24;font-weight:700;">${tel.rpmVis.toFixed(1)} visual RPM</span> (<span style="color:#34d399;">γ = ${fmtGamma(tel.kin.gamma, 2)}</span>, <span style="color:#fb7185;">T = ${fmtTempK(tel.tempK)} K</span>).`;
 }

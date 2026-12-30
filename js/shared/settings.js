@@ -37,7 +37,7 @@ const qualityHooks = {
 };
 
 function applyQualityLevel(level) {
-  if (!QUALITY_SETTINGS[level] || level === qualityLevel) return;
+  if (!hasKey(QUALITY_SETTINGS, level) || level === qualityLevel) return;
   qualityLevel = level;
   Q = QUALITY_SETTINGS[level];
   qualityHooks.levelChanged();
@@ -45,7 +45,7 @@ function applyQualityLevel(level) {
 }
 
 function setQualityMode(mode) {
-  if (qualityLocked || !QUALITY_LABELS[mode]) return;
+  if (qualityLocked || !hasKey(QUALITY_LABELS, mode)) return;
   qualityMode = mode;
   storageSet(QUALITY_STORAGE_MODE, mode);
   qualityHooks.modeChanged();
@@ -65,6 +65,7 @@ function updateQualityUI() {
     const on = btn.dataset.quality === qualityMode;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-checked", String(on));
+    btn.tabIndex = on ? 0 : -1;
   }
   const status = document.getElementById("qualityStatus");
   if (status) {
@@ -90,15 +91,15 @@ function closeSettingsModal() {
 function initQuality() {
   const forced = window.__SPACS_TEST__?.forceQuality;
   const fromUrl = new URLSearchParams(location.search).get("quality");
-  if (forced && QUALITY_SETTINGS[forced]) {
+  if (forced && hasKey(QUALITY_SETTINGS, forced)) {
     qualityLocked = true;
     qualityMode = forced;
     applyQualityLevel(forced);
   } else {
-    const chosen = QUALITY_LABELS[fromUrl] ? fromUrl : storageGet(QUALITY_STORAGE_MODE);
-    qualityMode = QUALITY_LABELS[chosen] ? chosen : "auto";
+    const chosen = hasKey(QUALITY_LABELS, fromUrl) ? fromUrl : storageGet(QUALITY_STORAGE_MODE);
+    qualityMode = hasKey(QUALITY_LABELS, chosen) ? chosen : "auto";
     const start = qualityMode === "auto" ? storageGet(QUALITY_STORAGE_AUTO_LEVEL) : qualityMode;
-    applyQualityLevel(QUALITY_SETTINGS[start] ? start : "high");
+    applyQualityLevel(hasKey(QUALITY_SETTINGS, start) ? start : "high");
   }
 
   document.querySelectorAll("[data-open-settings]").forEach(btn => btn.addEventListener("click", () => {
@@ -114,5 +115,15 @@ function initQuality() {
     setQualityMode(btn.dataset.quality);
   }));
   document.querySelectorAll(".quality-opt").forEach(btn => { btn.disabled = qualityLocked; });
+  // Keyboard: Tab goes to the chosen one of each group (sound, graphics), the arrow keys choose its neighbours
+  document.querySelectorAll("#settingsModal [role='radiogroup']").forEach(group => group.addEventListener("keydown", e => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault(); // the popup would scroll
+    const options = Array.from(group.children);
+    const next = options[(options.indexOf(e.target) + step + options.length) % options.length];
+    next.focus();
+    next.click();
+  }));
   updateQualityUI();
 }

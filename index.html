@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="19df95bcf23d">
+<meta name="spacs-build" content="33c6543eaa52">
 <!-- BEGIN SHARED: head -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -49,6 +49,47 @@
   });
 })();
 </script>
+<script>
+// A script or style of the app that does not arrive (a bad connection, or forgotten in an upload) would leave a page
+// that looks normal but does nothing. This small script needs none of the app's files, so it can still say so. (A data
+// file that does not arrive: js/sim/data.js.)
+(function () {
+  var files = [];
+  var list = null;
+  function add(parent, tag, text, style) {
+    var el = document.createElement(tag);
+    el.textContent = text;
+    el.style.cssText = style;
+    return parent.appendChild(el);
+  }
+  function show() {
+    if (!document.body) {
+      setTimeout(show, 50); // the <head> is still being read
+      return;
+    }
+    document.body.classList.remove("is-loading");
+    if (!list) {
+      var box = add(document.body, "div", "", "position:fixed;z-index:10000;top:50%;left:50%;transform:translate(-50%,-50%);" +
+        "box-sizing:border-box;width:92%;max-width:420px;padding:18px 20px;background:#131e36;color:#f1f5f9;" +
+        "border:1px solid #fb7185;border-radius:12px;font:14px/1.5 sans-serif;overflow-wrap:break-word");
+      box.setAttribute("role", "alert");
+      add(box, "h1", "The app did not load completely", "margin:0 0 8px;font-size:16px;color:#fb7185");
+      list = add(box, "p", "", "margin:0 0 8px");
+      add(box, "p", "Check the connection, then reload the page.", "margin:0 0 14px");
+      add(box, "button", "Reload", "min-height:44px;padding:0 20px;border:0;border-radius:7px;background:#38bdf8;color:#060a12;" +
+        "font:600 14px sans-serif;cursor:pointer").onclick = function () { location.reload(); };
+    }
+    list.textContent = "Missing: " + files[0] + (files.length > 1 ? " and " + (files.length - 1) + " more" : "");
+  }
+  window.addEventListener("error", function (e) {
+    var el = e.target;
+    var url = el.tagName === "SCRIPT" ? el.getAttribute("src") : el.rel === "stylesheet" ? el.getAttribute("href") : "";
+    if (!url || el.id === "tgWebAppScript") return; // (the app works without Telegram's script)
+    files.push(url.split("?")[0]);
+    show();
+  }, true);
+})();
+</script>
 <!-- END SHARED: head -->
 <title>2D SPACS — Synchrotron Particle Accelerator & Collider Simulation</title>
 <script>
@@ -68,7 +109,8 @@
   try {
     if (sessionStorage.getItem("spacs.startLinkDone")) return; // already followed in this visit
     sessionStorage.setItem("spacs.startLinkDone", "1");
-    inTelegram = inTelegram || Boolean(sessionStorage.getItem("__telegram__initParams"));
+    // (in an ordinary browser telegram-web-app.js keeps an empty "{}" there)
+    inTelegram = inTelegram || /"tgWebApp(Data|Version|Platform)"/.test(sessionStorage.getItem("__telegram__initParams") || "");
   } catch (err) {
     return; // without storage the link could not be told apart from a return home: stay on this page
   }
@@ -102,14 +144,14 @@
   location.replace(url);
 })();
 </script>
-<link rel="stylesheet" href="css/base.css?v=c4a0b42d4d">
+<link rel="stylesheet" href="css/base.css?v=0bcffef9d7">
 <link rel="stylesheet" href="css/welcome.css?v=19b84b4d48">
-<script src="js/shared/platform.js?v=094f1ce95b" defer></script>
-<script src="js/shared/sound.js?v=5c656d3c81" defer></script>
-<script src="js/shared/settings.js?v=9322ec293e" defer></script>
-<script src="js/shared/navigation.js?v=10ac83f571" defer></script>
+<script src="js/shared/platform.js?v=b0b59b318a" defer></script>
+<script src="js/shared/sound.js?v=4e81b57a2a" defer></script>
+<script src="js/shared/settings.js?v=3b716b0230" defer></script>
+<script src="js/shared/navigation.js?v=529ffec748" defer></script>
 <script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
-<script src="js/welcome.js?v=5905b7adad" defer></script>
+<script src="js/welcome.js?v=53a0a41a26" defer></script>
 </head>
 <body data-page="welcome" data-screen="welcome">
 <!-- WELCOME PAGE: its two cards open the Acceleration and Colliding pages (js/welcome.js) -->
@@ -186,38 +228,38 @@
 <!-- The mode pages and their files, fetched in the background while this page is open (written by build.js) -->
 <script type="application/json" id="spacsPrefetch">[
 "acceleration.html",
-"css/simulator.css?v=ba0a201a76",
+"css/simulator.css?v=68f53d672b",
 "data/particles.json?v=4cfe195434",
-"data/materials.json?v=87b3b3ad9d",
+"data/materials.json?v=409abc3c2b",
 "data/emissions.json?v=7fdb646e1b",
 "data/elements.json?v=a02399b529",
-"data/discoveries.json?v=939a6d5c5e",
-"js/sim/data.js?v=b2846351fc",
-"js/sim/core.js?v=16d89bae3d",
-"js/sim/state.js?v=3d172bf580",
-"js/sim/telemetry.js?v=a50d694c60",
+"data/discoveries.json?v=cb3e87cbce",
+"js/sim/data.js?v=09e96b29ec",
+"js/sim/core.js?v=0a9e764f34",
+"js/sim/state.js?v=af0efde422",
+"js/sim/telemetry.js?v=d542fac1f0",
 "js/sim/help.js?v=193fb4642c",
-"js/sim/discoveries.js?v=45156da1d2",
+"js/sim/discoveries.js?v=5f1142408a",
 "js/sim/audio.js?v=b886793ade",
-"js/sim/physics.js?v=e4c5f49afa",
-"js/sim/render.js?v=ca8e880bb8",
-"js/sim/readouts.js?v=75afe27046",
-"js/sim/charts.js?v=fd3aa6cfaa",
-"js/sim/export.js?v=f1d2e68026",
+"js/sim/physics.js?v=3f7623f887",
+"js/sim/render.js?v=5c43183bfc",
+"js/sim/readouts.js?v=4849df4896",
+"js/sim/charts.js?v=7ee7dfa26d",
+"js/sim/export.js?v=6636ca8198",
 "js/sim/quality.js?v=9f10394415",
-"js/sim/controls.js?v=93ae0b5dc7",
-"js/acceleration/beam.js?v=d5e4dcd977",
-"js/acceleration/draw.js?v=75cbfaacdf",
-"js/acceleration/mode.js?v=4d5a1760df",
-"js/sim/main.js?v=4a02b460b8",
+"js/sim/controls.js?v=025ae2135f",
+"js/acceleration/beam.js?v=01de111ab0",
+"js/acceleration/draw.js?v=c6b39311bc",
+"js/acceleration/mode.js?v=7c6e12e5cd",
+"js/sim/main.js?v=65df26e5ce",
 "colliding.html",
-"data/created-particles.json?v=8fb4f1111d",
+"data/created-particles.json?v=d4c879958c",
 "data/collision-matrix.json?v=5c6127f155",
 "data/labels.json?v=b92a7114c3",
 "data/experiments.json?v=d7bba09575",
-"js/colliding/collision.js?v=289effb8da",
-"js/colliding/detector.js?v=3650e1e32c",
-"js/colliding/mode.js?v=6eaee8682d"
+"js/colliding/collision.js?v=45f500f256",
+"js/colliding/detector.js?v=a486f4ca10",
+"js/colliding/mode.js?v=35c590f8cc"
 ]</script>
 </body>
 </html>

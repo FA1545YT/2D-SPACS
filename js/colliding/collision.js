@@ -20,6 +20,8 @@ const DETECTOR_RADII_M = {
 const B_INNER_T = 3.8;
 const B_OUTER_T = -2.0;
 const CURVATURE_MEV_PER_TM = 299.792458;
+// The hottest fireball: about what gold on gold reaches at RHIC (4 × 10¹² K)
+const T_FIREBALL_MAX_K = 4.0e12;
 
 function computeCollisionKinematics(mA, uA, mB, uB, geometry) {
   const gammaA = Math.hypot(1.0, uA);
@@ -202,6 +204,15 @@ function boostFromRest(p, P, m) {
 // Particles that live less than this decay at the vertex (W, Z, H, t, τ, π⁰, Σ⁰ and the plasma fireball)
 const VERTEX_DECAY_MAX_TAU_S = 1e-12;
 
+// A created particle in a reaction or a decay: its symbol, but words for the pieces of a nucleus, a molecule or a
+// grain (their symbols, such as ᴬXᶻ⁺, stand for many different ones)
+const PIECE_WORDS = Object.freeze({
+  nuclear_spallation_fragment: "nuclear fragment",
+  molecular_ion_fragment: "ion fragment",
+  dust_plasma_ejecta: "plasma and droplets"
+});
+const reactionSymbol = id => PIECE_WORDS[id] || formatCleanSymbol(CREATED_PARTICLES[id].symbol);
+
 // Lets a particle decay at the vertex if it is that short-lived, and its products too, so that only long-lived
 // particles leave tracks. Each decay shares the parent's mass in its own rest frame and is then boosted along
 // with the parent. Adds the final particles to `finals`, each decay to `log`, and every particle met to `ids`.
@@ -212,7 +223,7 @@ function decayAtVertex(id, p4, finals, log, ids, depth = 0) {
     const mode = pickDecayMode(def.decays);
     const masses = mode.out.map(x => CREATED_PARTICLES[x].mass);
     if (masses.reduce((a, b) => a + b, 0.0) <= def.mass) {
-      log.push({ parentId: id, text: `${def.symbol} (${def.name}) → ${mode.out.map(x => CREATED_PARTICLES[x].symbol).join(" + ")}` });
+      log.push({ parentId: id, text: `${reactionSymbol(id)} (${def.name}) → ${mode.label || mode.out.map(reactionSymbol).join(" + ")}` });
       const rest = phaseSpaceMomenta(def.mass, masses);
       mode.out.forEach((x, i) => decayAtVertex(x, boostFromRest(rest[i], p4, def.mass), finals, log, ids, depth + 1));
       return;
@@ -329,7 +340,8 @@ function buildDetectorTrack(particle, def, pxPerMeter) {
     return {
       type:"CHARGED_CURLER",
       xc, yc, r: r_in,
-      canvasStart: -th0, canvasEnd: -th0 + s_in * TWO_PI, ccw: s_in < 0,
+      // a hair less than the full circle: with exactly 2π, rounding can make start and end the same point, and nothing is drawn
+      canvasStart: -th0, canvasEnd: -th0 + s_in * (TWO_PI - 0.001), ccw: s_in < 0,
       charge_e: q, calLayer:"NONE", hitPhi: phi0, energy_MeV: E, def, particle, isGoldFusion
     };
   }
@@ -627,9 +639,9 @@ function executeVertexCollision() {
 
   // Peak fireball temperature in kelvin. kT can't exceed the energy one nucleon pair brings (E_pair): two
   // dust grains at 0.1c meet at ~9 MeV per nucleon pair, not at their whole-object energy.
-  const T_peak_K = Math.min(1.0e13, 300.0 + 4.5e7 * Math.pow(Math.max(1.0, cKin.Q_cm), 0.72), 300.0 + E_pair * CONST.MeV_to_K);
+  const T_peak_K = Math.min(T_FIREBALL_MAX_K, 300.0 + 4.5e7 * Math.pow(Math.max(1.0, cKin.Q_cm), 0.72), 300.0 + E_pair * CONST.MeV_to_K);
 
-  const channelText = channelIds.map(id => CREATED_PARTICLES[id].symbol).join(" + ");
+  const channelText = channelIds.map(reactionSymbol).join(" + ");
   state.lastCollisionEvent = {
     spA, spB,
     geometry: state.colliderGeo,
@@ -637,6 +649,7 @@ function executeVertexCollision() {
     Q_cm_MeV: cKin.Q_cm,
     sqrt_s_NN_MeV: sqrtSNN,
     beamGamma: kin.gamma,
+    fromRest: kin.u < uA, // slower than 0.01c (the button works at rest too): 0.01c was used
     family,
     regimeKey,
     mechanism,
@@ -696,6 +709,8 @@ function getDetectorLayerPillClass(layerCode) {
   if (L.includes("ECAL")) return "layer-ecal";
   return "layer-tracker";
 }
+
+const MAX_LOG_ENTRIES = 50; // the newest collisions; a longer log would slow the page down
 
 function renderCollisionLog(ev) {
   const lbl = document.getElementById("lblEventRegime");
@@ -760,4 +775,6 @@ function renderCollisionLog(ev) {
       <div style="margin-top:5px;">${tagsHtml}</div>
     </div>
   `);
+  while (box.children.length > MAX_LOG_ENTRIES) box.lastElementChild.remove();
+  byId("collisionStatus").textContent = `Collision: ${ev.reaction} at √s = ${sStr}, ${ev.multiplicity} particle tracks.`;
 }

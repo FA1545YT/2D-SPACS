@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="spacs-build" content="19df95bcf23d">
+<meta name="spacs-build" content="33c6543eaa52">
 <!-- BEGIN SHARED: head -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <!-- Tab icon: the SVG for current browsers, the 32 px PNG for the rest, and a 180 px icon for "Add to Home Screen" on iPhone/iPad -->
@@ -49,43 +49,84 @@
   });
 })();
 </script>
+<script>
+// A script or style of the app that does not arrive (a bad connection, or forgotten in an upload) would leave a page
+// that looks normal but does nothing. This small script needs none of the app's files, so it can still say so. (A data
+// file that does not arrive: js/sim/data.js.)
+(function () {
+  var files = [];
+  var list = null;
+  function add(parent, tag, text, style) {
+    var el = document.createElement(tag);
+    el.textContent = text;
+    el.style.cssText = style;
+    return parent.appendChild(el);
+  }
+  function show() {
+    if (!document.body) {
+      setTimeout(show, 50); // the <head> is still being read
+      return;
+    }
+    document.body.classList.remove("is-loading");
+    if (!list) {
+      var box = add(document.body, "div", "", "position:fixed;z-index:10000;top:50%;left:50%;transform:translate(-50%,-50%);" +
+        "box-sizing:border-box;width:92%;max-width:420px;padding:18px 20px;background:#131e36;color:#f1f5f9;" +
+        "border:1px solid #fb7185;border-radius:12px;font:14px/1.5 sans-serif;overflow-wrap:break-word");
+      box.setAttribute("role", "alert");
+      add(box, "h1", "The app did not load completely", "margin:0 0 8px;font-size:16px;color:#fb7185");
+      list = add(box, "p", "", "margin:0 0 8px");
+      add(box, "p", "Check the connection, then reload the page.", "margin:0 0 14px");
+      add(box, "button", "Reload", "min-height:44px;padding:0 20px;border:0;border-radius:7px;background:#38bdf8;color:#060a12;" +
+        "font:600 14px sans-serif;cursor:pointer").onclick = function () { location.reload(); };
+    }
+    list.textContent = "Missing: " + files[0] + (files.length > 1 ? " and " + (files.length - 1) + " more" : "");
+  }
+  window.addEventListener("error", function (e) {
+    var el = e.target;
+    var url = el.tagName === "SCRIPT" ? el.getAttribute("src") : el.rel === "stylesheet" ? el.getAttribute("href") : "";
+    if (!url || el.id === "tgWebAppScript") return; // (the app works without Telegram's script)
+    files.push(url.split("?")[0]);
+    show();
+  }, true);
+})();
+</script>
 <!-- END SHARED: head -->
 <title>Acceleration Mode — 2D SPACS</title>
-<link rel="stylesheet" href="css/base.css?v=c4a0b42d4d">
-<link rel="stylesheet" href="css/simulator.css?v=ba0a201a76">
+<link rel="stylesheet" href="css/base.css?v=0bcffef9d7">
+<link rel="stylesheet" href="css/simulator.css?v=68f53d672b">
 <!-- Data files (data/*.json), fetched while the page loads; the simulator starts once all have arrived (js/sim/data.js) -->
 <link rel="preload" as="fetch" crossorigin href="data/particles.json?v=4cfe195434" data-spacs-data="particles">
-<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=87b3b3ad9d" data-spacs-data="materials">
+<link rel="preload" as="fetch" crossorigin href="data/materials.json?v=409abc3c2b" data-spacs-data="materials">
 <link rel="preload" as="fetch" crossorigin href="data/emissions.json?v=7fdb646e1b" data-spacs-data="emissions">
 <link rel="preload" as="fetch" crossorigin href="data/elements.json?v=a02399b529" data-spacs-data="elements">
-<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=939a6d5c5e" data-spacs-data="discoveries">
+<link rel="preload" as="fetch" crossorigin href="data/discoveries.json?v=cb3e87cbce" data-spacs-data="discoveries">
 <!-- The help texts behind every "?", fetched when the first one is pressed (js/sim/help.js) -->
-<meta name="spacs-glossary" content="data/glossary.json?v=34a923f117">
-<script src="js/shared/platform.js?v=094f1ce95b" defer></script>
-<script src="js/shared/sound.js?v=5c656d3c81" defer></script>
-<script src="js/shared/settings.js?v=9322ec293e" defer></script>
-<script src="js/shared/navigation.js?v=10ac83f571" defer></script>
+<meta name="spacs-glossary" content="data/glossary.json?v=b5e1aa9e97">
+<script src="js/shared/platform.js?v=b0b59b318a" defer></script>
+<script src="js/shared/sound.js?v=4e81b57a2a" defer></script>
+<script src="js/shared/settings.js?v=3b716b0230" defer></script>
+<script src="js/shared/navigation.js?v=529ffec748" defer></script>
 <script src="js/shared/update-check.js?v=111ba0cf59" defer></script>
-<script src="js/sim/data.js?v=b2846351fc" defer></script>
-<script src="js/sim/core.js?v=16d89bae3d" defer></script>
-<script src="js/sim/state.js?v=3d172bf580" defer></script>
-<script src="js/sim/telemetry.js?v=a50d694c60" defer></script>
+<script src="js/sim/data.js?v=09e96b29ec" defer></script>
+<script src="js/sim/core.js?v=0a9e764f34" defer></script>
+<script src="js/sim/state.js?v=af0efde422" defer></script>
+<script src="js/sim/telemetry.js?v=d542fac1f0" defer></script>
 <script src="js/sim/help.js?v=193fb4642c" defer></script>
-<script src="js/sim/discoveries.js?v=45156da1d2" defer></script>
+<script src="js/sim/discoveries.js?v=5f1142408a" defer></script>
 <script src="js/sim/audio.js?v=b886793ade" defer></script>
-<script src="js/sim/physics.js?v=e4c5f49afa" defer></script>
-<script src="js/sim/render.js?v=ca8e880bb8" defer></script>
-<script src="js/sim/readouts.js?v=75afe27046" defer></script>
-<script src="js/sim/charts.js?v=fd3aa6cfaa" defer></script>
-<script src="js/sim/export.js?v=f1d2e68026" defer></script>
+<script src="js/sim/physics.js?v=3f7623f887" defer></script>
+<script src="js/sim/render.js?v=5c43183bfc" defer></script>
+<script src="js/sim/readouts.js?v=4849df4896" defer></script>
+<script src="js/sim/charts.js?v=7ee7dfa26d" defer></script>
+<script src="js/sim/export.js?v=6636ca8198" defer></script>
 <script src="js/sim/quality.js?v=9f10394415" defer></script>
-<script src="js/sim/controls.js?v=93ae0b5dc7" defer></script>
-<script src="js/acceleration/beam.js?v=d5e4dcd977" defer></script>
-<script src="js/acceleration/draw.js?v=75cbfaacdf" defer></script>
-<script src="js/acceleration/mode.js?v=4d5a1760df" defer></script>
-<script src="js/sim/main.js?v=4a02b460b8" defer></script>
+<script src="js/sim/controls.js?v=025ae2135f" defer></script>
+<script src="js/acceleration/beam.js?v=01de111ab0" defer></script>
+<script src="js/acceleration/draw.js?v=c6b39311bc" defer></script>
+<script src="js/acceleration/mode.js?v=7c6e12e5cd" defer></script>
+<script src="js/sim/main.js?v=65df26e5ce" defer></script>
 </head>
-<body data-page="acceleration" data-mode="acceleration">
+<body data-page="acceleration" data-mode="acceleration" class="is-loading">
 <div class="app-shell">
 <!-- BEGIN SHARED: topbar -->
   <!-- TOP CONTROL BAR -->
@@ -94,7 +135,7 @@
       <button id="btnHome" class="btn btn-home" type="button" title="Home: choose Acceleration or Colliding" aria-label="Home">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.5v-5.5h3V20H18V9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="brand-title" title="2D Synchrotron Particle Accelerator & Collider Simulation">⚛ <span>2D SPAC<span class="sim-accent-s" title="Simulation">S</span></span></div>
+      <h1 class="brand-title" title="2D Synchrotron Particle Accelerator & Collider Simulation">⚛ <span>2D SPAC<span class="sim-accent-s" title="Simulation">S</span></span></h1>
       <div class="brand-sub" title="R = 4,000 m | C = 25.13 km">R = 4,000 m | C = 25.13 km</div>
     </div>
     <div class="mode-tabs" role="group" aria-label="Simulator mode">
@@ -137,11 +178,11 @@
 
         <!-- Particle Beam Sub-Panel -->
         <div id="subPanelParticle">
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Select Particle Preset</label>
+          <label for="selParticlePreset" style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Select Particle Preset</label>
           <select id="selParticlePreset" class="dropdown"></select>
           <div style="margin-top:8px;">
             <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;">
-              <span>Particle Quantity (N)</span>
+              <label for="sldParticleN">Particle Quantity (N)</label>
               <span id="lblParticleN" style="color:var(--cyan);font-weight:700;">120</span>
             </div>
             <input id="sldParticleN" type="range" min="1" max="1000" step="1" value="120">
@@ -157,11 +198,11 @@
 
         <!-- Material Sphere Sub-Panel -->
         <div id="subPanelMaterial" class="hidden">
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Select Material Preset (<span data-count="material-categories">8</span> Categories)</label>
+          <label for="selMaterialPreset" style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Select Material Preset (<span data-count="material-categories">8</span> Categories)</label>
           <select id="selMaterialPreset" class="dropdown"></select>
           <div style="margin-top:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;">
-              <span>Custom Mass Override</span>
+              <label for="sldCustomMass">Custom Mass Override</label>
               <button id="btnUsePresetMass" class="btn sm" type="button" style="min-height:26px;padding:0 8px;">Use Preset</button>
             </div>
             <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--cyan);margin-top:2px;">
@@ -197,9 +238,9 @@
         </div>
         <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;">
           <span>Target β = v/c</span>
-          <span id="lblGoalBeta" style="color:var(--cyan);font-weight:700;">0.99000000 c</span>
+          <span id="lblGoalBeta" style="color:var(--cyan);font-weight:700;">99.000000% c</span>
         </div>
-        <input id="sldGoalSpeed" type="range" min="0" max="1" step="0.0005" value="0.5357">
+        <input id="sldGoalSpeed" type="range" min="0" max="1" step="0.0005" value="0.5417" aria-label="Goal Speed" aria-valuetext="99.000000% c">
         <div class="pill-row">
           <button class="pill v-pill" data-beta="0.10" type="button">0.10c</button>
           <button class="pill v-pill" data-beta="0.50" type="button">0.50c</button>
@@ -296,9 +337,9 @@
         <div id="thermalMarker" class="thermal-marker" style="left:0%;"></div>
       </div>
       <div class="tele-sub" style="font-size:10px;color:var(--muted);">
-        <span>300 K (#0a1652)</span>
+        <span>300 K</span>
         <span id="teleThermalState">Ambient</span>
-        <span>Peak (#ff2010)</span>
+        <span>Peak</span>
       </div>
     </div>
     <div id="teleRadCard" class="tele-card">
@@ -309,7 +350,7 @@
           <button class="chart-icon-btn" data-chart="rad" type="button" title="Open Radiation Dosimeter (RAD) × Time Diagram" aria-label="Open Radiation Dosimeter (RAD) × Time Diagram"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polyline points="1,9.5 4,6 6.8,7.5 11,2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+      <div class="rad-row">
         <div id="teleRadMain" class="tele-main" style="color:#34d399;">0.12 µSv/h</div>
         <span id="teleRadStatus" class="rad-status-tag">NOMINAL</span>
       </div>
@@ -338,7 +379,6 @@
   </footer>
 </div>
 <!-- END SHARED: status-footer -->
-</div>
 
 <!-- BEGIN SHARED: help-and-chart-popups -->
 <!-- SCIENCE HELP MODAL POPUP -->

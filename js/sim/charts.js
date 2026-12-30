@@ -153,8 +153,16 @@ function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceS
 
   // Extract metric values
   const rawVals = history.map(pt => cfg.getValue(pt));
-  const logEpsilon = 1e-12;
-  const transVal = v => scaleMode === "log" ? Math.log10(Math.max(logEpsilon, v)) : v;
+  // A logarithmic axis has no zero, but a run starts at rest: it begins at the smallest value above zero then, at
+  // most ten powers of ten below the largest
+  let smallest = Infinity, largest = 0;
+  for (const v of rawVals) {
+    if (v > 0 && v < smallest) smallest = v;
+    if (v > largest) largest = v;
+  }
+  let logFloor = largest > 0 ? smallest : 1e-12;
+  if (rawVals.some(v => v <= 0)) logFloor = Math.max(logFloor, largest * 1e-10);
+  const transVal = v => scaleMode === "log" ? Math.log10(Math.max(logFloor, v)) : v;
 
   let yMin = Infinity, yMax = -Infinity;
   for (const v of rawVals) {
@@ -208,7 +216,7 @@ function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceS
     ctx.fillText(lbl, plotX - 6, gy + 3);
   }
 
-  const xTicks = 5;
+  const xTicks = Math.max(2, Math.min(5, Math.floor(plotW / 58))); // a time label is up to 48 px wide
   for (let i = 0; i <= xTicks; i++) {
     const frac = i / xTicks;
     const gx = plotX + frac * plotW;
@@ -218,8 +226,9 @@ function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceS
     ctx.stroke();
 
     const tDisp = (frac * maxT * tUnit.mult);
+    const label = `${tDisp < 10 ? tDisp.toFixed(2) : tDisp.toFixed(1)} ${tUnit.unit}`;
     ctx.textAlign = "center";
-    ctx.fillText(`${tDisp < 10 ? tDisp.toFixed(2) : tDisp.toFixed(1)} ${tUnit.unit}`, gx, plotY + plotH + 15);
+    ctx.fillText(label, Math.min(gx, boxX + boxW - ctx.measureText(label).width / 2 - 1), plotY + plotH + 15);
   }
 
   // Axis Title Stamp
@@ -228,7 +237,7 @@ function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceS
   ctx.font = "600 9.5px monospace";
   ctx.fillText(`t_sim (${tUnit.unit}) • ${scaleMode === "log" ? "Log10 Y" : "Linear Y"}`, plotX + plotW, boxY + 14);
 
-  // Draw Key Moments Vertical Dashed Lines & Compact Pill Labels
+  // Draw Key Moments Vertical Dashed Lines & Compact Pill Labels (all lines first, so that none crosses a label)
   for (let mIdx = 0; mIdx < state.keyMoments.length; mIdx++) {
     const km = state.keyMoments[mIdx];
     if (km.t > maxT * 1.02) continue;
@@ -242,14 +251,22 @@ function drawMetricGraphOnContext(ctx, boxX, boxY, boxW, boxH, metricKey, forceS
     ctx.lineTo(kx, plotY + plotH);
     ctx.stroke();
     ctx.restore();
+  }
+  const pillRows = [[], [], []]; // where each row of labels is taken: [left, right]
+  for (let mIdx = 0; mIdx < state.keyMoments.length; mIdx++) {
+    const km = state.keyMoments[mIdx];
+    if (km.t > maxT * 1.02) continue;
+    const kx = mapX(km.t);
 
-    // Compact staggered pill label at top of plot
-    const rowStagger = (mIdx % 3) * 15;
-    const pillY = plotY + 4 + rowStagger;
+    // Compact staggered pill label at top of plot, in a row where it covers no other (else the line stands alone)
     ctx.font = "700 9.5px monospace";
     const txt = km.label.length > 24 ? km.label.slice(0, 22) + "…" : km.label;
     const tw = ctx.measureText(txt).width + 8;
     const pillX = Math.max(plotX + 2, Math.min(plotX + plotW - tw - 2, kx - tw * 0.5));
+    const row = [0, 1, 2].map(i => (mIdx + i) % 3).find(r => pillRows[r].every(([left, right]) => pillX > right + 2 || pillX + tw < left - 2));
+    if (row === undefined) continue;
+    pillRows[row].push([pillX, pillX + tw]);
+    const pillY = plotY + 4 + row * 15;
     ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
     ctx.fillRect(pillX, pillY, tw, 13);
     ctx.strokeStyle = km.color || "#fbbf24";
@@ -343,7 +360,7 @@ function renderMetricChartCanvas() {
   const rect = wrap.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(200, rect.width);
-  const h = Math.max(180, rect.height);
+  const h = Math.max(150, rect.height);
   if (cChart.width !== Math.floor(w * dpr) || cChart.height !== Math.floor(h * dpr)) {
     cChart.width = Math.floor(w * dpr);
     cChart.height = Math.floor(h * dpr);

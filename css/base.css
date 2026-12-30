@@ -87,7 +87,8 @@
     padding: 0 10px;
     font-size: 11.5px;
   }
-  /* POPUPS (info, charts, export, settings) */
+  /* POPUPS (info, charts, export, settings). None is higher than the screen: what does not fit scrolls inside it
+     (in the help texts only the text itself, so the title and the ✕ stay in view). */
   .science-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -97,7 +98,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+  }
+  .science-modal-card, .chart-modal-card {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .science-modal-card {
     background: var(--panel);
@@ -112,6 +118,7 @@
     flex-direction: column;
     gap: 10px;
   }
+  .science-modal-card > * { flex-shrink: 0; } /* scrolled, not squeezed (only a help text is lower than its content) */
   .science-modal-cat {
     display: inline-flex;
     align-self: flex-start;
@@ -157,9 +164,18 @@
     color: var(--red);
   }
   .science-modal-body {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     font-size: 13px;
     line-height: 1.55;
     color: var(--text);
+  }
+  @media (max-height: 480px) { /* a phone held sideways: less frame, more content */
+    .science-modal-backdrop { padding: max(8px, var(--safe-top)) max(16px, var(--safe-right)) max(8px, var(--safe-bottom)) max(16px, var(--safe-left)); }
+    .science-modal-card, .science-modal-backdrop > .chart-modal-card { padding: 10px 14px; gap: 6px; }
+    .science-modal-hdr { padding-bottom: 6px; }
   }
   .hidden { display: none !important; }
 
@@ -180,7 +196,7 @@
     color: var(--muted);
   }
   .btn-icon:hover, .btn-icon:focus-visible { color: var(--text); }
-  .settings-card { max-width: 460px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; } /* scrolls on short phone screens */
+  .settings-card { max-width: 460px; }
   .settings-heading {
     margin-top: 2px;
     font-family: var(--mono);
@@ -192,8 +208,9 @@
   }
   .sound-options {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(max(28%, 9ch), 1fr)); /* three side by side; fewer with very large text */
     gap: 8px;
+    font-size: 11.5px;
   }
   .quality-options {
     display: flex;

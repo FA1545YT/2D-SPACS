@@ -18,6 +18,9 @@ function mainLoop(now) {
     loopAsleep = true;
     return;
   }
+  // The next frame is asked for first, so that an error while this one is drawn does not stop the run. A paused
+  // frame is followed by one idle check, after which the loop sleeps.
+  scheduleFrame();
   const continuousRun = state.running && lastFrameWasRunning; // frame-rate samples only from an ongoing run
   needsRender = false;
   lastFrameWasRunning = state.running;
@@ -38,8 +41,6 @@ function mainLoop(now) {
     updateTelemetryUI(tel);
   }
   if (continuousRun) qualityFrameSample(rawDt * 1000.0, performance.now() - workStart);
-
-  scheduleFrame(); // a paused frame is followed by one idle check, after which the loop sleeps
 }
 
 // Leaving the app (another tab or app, Telegram minimized, phone locked) pauses a running simulation
@@ -58,6 +59,7 @@ pageHooks.restartMode = resetSimulationState;
 
 function startSimulator() {
   appStarted = true;
+  document.body.classList.remove("is-loading");
   const restored = restoreSession(); // selections from the other mode or an earlier visit in this tab
   restoreDiscoveries();
   pageHooks.telegramReady = syncDiscoveriesWithCloud; // inside Telegram: the same discoveries on every phone
@@ -74,6 +76,7 @@ function startSimulator() {
   showDiscoveries();
   initBackgroundPause();
   watchPopupsForCloseAnimation();
+  initPopupFocus();
   initNavigation();
   initTelegram();
   scheduleFrame();

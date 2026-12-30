@@ -13,6 +13,10 @@ const pageHooks = {
   telegramReady() {}                  // inside Telegram, once its script is ready (the mode pages sync discoveries)
 };
 
+// True when obj itself has this key. (obj[key] alone also finds the words every object has, such as "constructor";
+// Object.hasOwn is missing on iPhones before iOS 15.4.)
+const hasKey = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
 // ---- Storage --------------------------------------------------------------------------------------
 // localStorage is kept across visits (graphics quality, sound); sessionStorage only while the app stays open in
 // this tab or Telegram window, across its three pages (selections, discoveries, the page change under way).
@@ -58,6 +62,34 @@ function closeAllModals() {
     if (close) close();
     else el.classList.add("hidden");
   }
+}
+
+// A popup that opens starts at its top and takes the keyboard, its ✕ first. The page behind it is "inert" (Tab and
+// screen readers skip it) until the last popup has closed; then the keyboard is back where it was before.
+function initPopupFocus() {
+  const pageParts = Array.from(document.body.children).filter(el => !MODAL_ELEMENTS.includes(el) && el.tagName !== "SCRIPT");
+  const openPopups = new Set();
+  let focusBefore = null;
+  const watcher = new MutationObserver(() => {
+    const wasOpen = openPopups.size > 0;
+    for (const el of MODAL_ELEMENTS) {
+      const isOpen = !el.classList.contains("hidden");
+      if (isOpen === openPopups.has(el)) continue;
+      if (!isOpen) {
+        openPopups.delete(el);
+        continue;
+      }
+      if (openPopups.size === 0) focusBefore = document.activeElement;
+      openPopups.add(el);
+      el.querySelectorAll(".science-modal-card, .chart-modal-card, .science-modal-body").forEach(part => { part.scrollTop = 0; });
+      el.querySelector(".science-modal-close").focus({ preventScroll: true });
+    }
+    const nowOpen = openPopups.size > 0;
+    if (nowOpen === wasOpen) return;
+    for (const part of pageParts) part.inert = nowOpen;
+    if (!nowOpen) focusBefore?.focus({ preventScroll: true });
+  });
+  for (const el of MODAL_ELEMENTS) watcher.observe(el, { attributes: true, attributeFilter: ["class"] });
 }
 
 // ---- Animations. Visual only: the state changes at once, exactly as without them. ----
@@ -119,7 +151,9 @@ function launchedInsideTelegram() {
   if (/[#?&]tgWebApp(Data|Version|Platform)=/.test(location.href)) return true;
   if (typeof window.TelegramWebviewProxy !== "undefined" || window.Telegram?.WebApp?.initData) return true;
   try {
-    return Boolean(sessionStorage.getItem("__telegram__initParams")); // kept by telegram-web-app.js across reloads
+    // telegram-web-app.js keeps the launch data across reloads. In an ordinary browser it keeps an empty "{}", so
+    // only the data themselves count, not that the entry is there (index.html has the same test).
+    return /"tgWebApp(Data|Version|Platform)"/.test(sessionStorage.getItem("__telegram__initParams") || "");
   } catch (err) {
     return false;
   }

@@ -5,6 +5,8 @@
 // detector shows a collision that left tracks.
 
 const TG_EXPORT_WORKER_URL = "https://spacs2d-app.feuacrobat1545yt.workers.dev/";
+const TG_EXPORT_TIME_LIMIT_MS = 90000; // without an answer by then, the sending is given up
+let sendingExport = false;             // one sending at a time; its popup may be closed and opened again meanwhile
 
 function getPostRunSummaryStats() {
   const hist = state.telemetryHistory.length > 0 ? state.telemetryHistory : [computeCurrentSnapshotValues()];
@@ -44,12 +46,14 @@ function openExportRunModal() {
   const tgTitle = document.getElementById("lblSendTelegramTitle");
   const tgStatus = document.getElementById("lblSendTelegramStatus");
   if (tgBtn && tgTitle && tgStatus) {
-    tgBtn.disabled = false;
-    tgTitle.textContent = "✈ Send Files to My Telegram Chat";
-    tgTitle.style.color = "#38bdf8";
-    tgStatus.textContent = withCollision
-      ? "Delivers the 1200×1400 Charts PNG, the full Telemetry CSV and the Collision PNG (the detector view) directly to your Telegram chat."
-      : "Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.";
+    if (!sendingExport) {
+      tgBtn.disabled = false;
+      tgTitle.textContent = "✈ Send Files to My Telegram Chat";
+      tgTitle.style.color = "#38bdf8";
+      tgStatus.textContent = withCollision
+        ? "Delivers the 1200×1400 Charts PNG, the full Telemetry CSV and the Collision PNG (the detector view) directly to your Telegram chat."
+        : "Delivers both the 1200×1400 Charts PNG and full Telemetry CSV directly to your Telegram chat.";
+    }
     if (window.Telegram?.WebApp?.initData) {
       tgBtn.classList.remove("hidden");
     } else {
@@ -87,7 +91,7 @@ function buildPostRunCSVBlob() {
     const evStr = (momentMap.get(i) || pt.keyEvent || "").replace(/"/g, '""');
     lines.push([
       pt.t.toExponential(6),
-      pt.velocityBeta.toFixed(9),
+      pt.velocityBeta.toFixed(15), // down to 1 − 10⁻¹³
       pt.gamma.toExponential(6),
       pt.energyMeV.toExponential(6),
       pt.tempK.toExponential(5),
@@ -184,18 +188,20 @@ function renderPostRunReportCanvas() {
     ctx.fillText("No threshold or breakup/collision milestones triggered during this run.", 44, logY + 48);
   } else {
     ctx.font = "600 11.5px monospace";
-    const maxCols = 3;
+    const maxCols = 3, maxRows = 5; // as many as the box holds
     const colW = (W - 96) / maxCols;
-    const shown = state.keyMoments.slice(0, 12);
-    for (let i = 0; i < shown.length; i++) {
-      const km = shown[i];
-      const col = i % maxCols;
-      const row = Math.floor(i / maxCols);
-      const kx = 44 + col * colW;
-      const ky = logY + 46 + row * 22;
+    const total = state.keyMoments.length;
+    const shown = total <= maxCols * maxRows ? total : maxCols * maxRows - 1; // the last place then says how many are left out
+    const place = i => [44 + (i % maxCols) * colW, logY + 46 + Math.floor(i / maxCols) * 22];
+    for (let i = 0; i < shown; i++) {
+      const km = state.keyMoments[i];
       const tStamp = `${(km.t * tU.mult).toFixed(2)} ${tU.unit}`;
       ctx.fillStyle = km.color || "#fbbf24";
-      ctx.fillText(`• [${tStamp}] ${km.label}`, kx, ky);
+      ctx.fillText(`• [${tStamp}] ${km.label}`, ...place(i));
+    }
+    if (shown < total) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`… and ${total - shown} more (all of them are in the CSV)`, ...place(shown));
     }
   }
 
@@ -243,8 +249,11 @@ async function sendExportViaTelegram() {
   const tgTitle = document.getElementById("lblSendTelegramTitle");
   const tgStatus = document.getElementById("lblSendTelegramStatus");
   const initData = window.Telegram?.WebApp?.initData || "";
-  if (!initData || !tgBtn) return;
+  if (!initData || !tgBtn || sendingExport) return;
 
+  sendingExport = true;
+  const giveUp = new AbortController();
+  const timeLimit = setTimeout(() => giveUp.abort(), TG_EXPORT_TIME_LIMIT_MS);
   tgBtn.disabled = true;
   tgTitle.textContent = "Sending to Telegram...";
   tgTitle.style.color = "#fbbf24";
@@ -269,35 +278,41 @@ async function sendExportViaTelegram() {
     if (collisionBlob) fd.append("collision", collisionBlob, `2d-spacs-collision-${ts}.png`);
     fd.append("summary", stats.plainSummary);
 
-    const res = await fetch(TG_EXPORT_WORKER_URL, {
-      method: "POST",
-      body: fd
-    });
-
-    let payload = null;
+    let res = null, payload = null;
     try {
+      res = await fetch(TG_EXPORT_WORKER_URL, {
+        method: "POST",
+        body: fd,
+        signal: giveUp.signal
+      });
       payload = await res.json();
-    } catch (_) {}
+    } catch (_) {
+      if (giveUp.signal.aborted) throw new Error("The bot's server did not answer in time. Look into your chat: if no files arrive, try again.");
+      if (!res) throw new Error("The bot's server could not be reached. Check the internet connection and try again.");
+    }
 
-    if (!res.ok || (payload && payload.ok === false)) {
-      const errMsg = (payload && (payload.error || payload.message)) || `HTTP ${res.status}`;
+    // Only the server's own "ok" counts: some networks answer every address with a page of their own
+    if (!res.ok || !payload || payload.ok !== true) {
+      const errMsg = (payload && (payload.error || payload.message)) || `The bot's server did not answer as it should (HTTP ${res.status}). Try again later.`;
       throw new Error(errMsg);
     }
 
     tgTitle.textContent = "✅ Sent to your Telegram chat!";
     tgTitle.style.color = "#34d399";
     // The bot's server says which files it sent; one from before December 2026 knows only the PNG and the CSV
-    const sentCollision = Boolean(payload && Array.isArray(payload.sent) && payload.sent.includes("collision"));
+    const sentCollision = Array.isArray(payload.sent) && payload.sent.includes("collision");
     tgStatus.textContent = sentCollision
       ? "The PNG lab report, the CSV telemetry data and the collision picture were delivered to your chat."
       : collisionBlob
         ? "The PNG lab report and CSV telemetry data were delivered. The collision picture needs the updated bot server: use 💥 Download Collision meanwhile."
         : "Both the PNG lab report and CSV telemetry data were delivered to your chat.";
-    tgBtn.disabled = false;
   } catch (err) {
     tgTitle.textContent = "⚠ Telegram Export Failed";
     tgTitle.style.color = "#fb7185";
     tgStatus.textContent = err && err.message ? err.message : "Could not reach Telegram export worker.";
+  } finally {
+    clearTimeout(timeLimit);
+    sendingExport = false;
     tgBtn.disabled = false;
   }
 }

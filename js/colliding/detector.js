@@ -15,7 +15,7 @@ function drawCollidingRingBeams({ tel, cx, cy, R_px, thetaDrawA, drawBeamMarker 
   ctxA.stroke();
   ctxA.fillStyle = "#fb7185";
   ctxA.font = "700 10.5px monospace";
-  ctxA.fillText("IP1 (COLLISION VERTEX)", ipX - 64, ipY - 18);
+  ctxA.fillText("IP1 (COLLISION VERTEX)", ipX - 64, Math.max(10, ipY - 18));
 
   if (state.collidePhase === "PHASE_1_RAMP") {
     drawBeamMarker(thetaDrawA, 1, "#38bdf8", `A: ${spA.symbol}`);
@@ -77,14 +77,15 @@ function detectorViewActive() {
 // The Replay Impact button over the detector view
 function updateCollidingViewportBButtons(viewKey) {
   setHidden(byId("btnReplayImpact"), viewKey !== "detector");
+  updateExportButtonVisibility(); // the collision picture
 }
 
 const DETECTOR_LAYERS = [
-  { rIn: DETECTOR_RADII_M.solenoidOut, rOut: DETECTOR_RADII_M.muonOut, fill:"rgba(168,85,247,0.07)", stroke:"#a855f7", label:"4. Outer Muon Chambers (-2.0 T)" },
-  { rIn: DETECTOR_RADII_M.hcalOut, rOut: DETECTOR_RADII_M.solenoidOut, fill:"rgba(148,163,184,0.14)", stroke:"#94a3b8", label:"3.8 T Solenoid Coil" },
-  { rIn: DETECTOR_RADII_M.hcalIn, rOut: DETECTOR_RADII_M.hcalOut, fill:"rgba(249,115,22,0.09)", stroke:"#f97316", label:"3. Hadron Calorimeter (HCAL)" },
-  { rIn: DETECTOR_RADII_M.ecalIn, rOut: DETECTOR_RADII_M.ecalOut, fill:"rgba(34,197,94,0.10)", stroke:"#22c55e", label:"2. EM Calorimeter (ECAL)" },
-  { rIn: DETECTOR_RADII_M.beampipe, rOut: DETECTOR_RADII_M.tracker, fill:"rgba(56,189,248,0.06)", stroke:"#38bdf8", label:"1. Inner Vertex Tracker (+3.8 T)" }
+  { rIn: DETECTOR_RADII_M.solenoidOut, rOut: DETECTOR_RADII_M.muonOut, fill:"rgba(168,85,247,0.07)", stroke:"#a855f7", label:"4. Outer Muon Chambers (-2.0 T)", short:"4. Muon Chambers" },
+  { rIn: DETECTOR_RADII_M.hcalOut, rOut: DETECTOR_RADII_M.solenoidOut, fill:"rgba(148,163,184,0.14)", stroke:"#94a3b8", label:"3.8 T Solenoid Coil", short:"3.8 T Solenoid" },
+  { rIn: DETECTOR_RADII_M.hcalIn, rOut: DETECTOR_RADII_M.hcalOut, fill:"rgba(249,115,22,0.09)", stroke:"#f97316", label:"3. Hadron Calorimeter (HCAL)", short:"3. HCAL", beside: 0.7 },
+  { rIn: DETECTOR_RADII_M.ecalIn, rOut: DETECTOR_RADII_M.ecalOut, fill:"rgba(34,197,94,0.10)", stroke:"#22c55e", label:"2. EM Calorimeter (ECAL)", short:"2. ECAL", beside: 0.7 },
+  { rIn: DETECTOR_RADII_M.beampipe, rOut: DETECTOR_RADII_M.tracker, fill:"rgba(56,189,248,0.06)", stroke:"#38bdf8", label:"1. Inner Vertex Tracker (+3.8 T)", short:"1. Tracker", beside: 0.35 }
 ];
 
 // Viewport B detector background: the 4 cylindrical layers + solenoid with their labels
@@ -103,10 +104,31 @@ function paintDetectorLayer(ctx, dpr, w, h, pxPerM) {
     ctx.strokeStyle = L.stroke;
     ctx.lineWidth = 1.2;
     ctx.stroke();
+  }
 
+  // The names stand at the top of their rings. Where they do not fit (phones) short ones are used, and those of the
+  // three inner rings go beside the coil, clear of the tracks: a line leads to each ring (beside: how high it starts)
+  ctx.font = "600 10px monospace";
+  const fits = DETECTOR_LAYERS.every(L => cx + 6 + ctx.measureText(L.label).width <= w - 4);
+  const xBeside = cx + DETECTOR_RADII_M.solenoidOut * pxPerM + 8;
+  let yBeside = -Infinity;
+  for (const L of DETECTOR_LAYERS) {
+    const r = L.rOut * pxPerM;
     ctx.fillStyle = L.stroke;
-    ctx.font = "600 10px monospace";
-    ctx.fillText(L.label, cx + 6, cy - L.rOut * pxPerM + 12);
+    if (fits || !L.beside) {
+      ctx.fillText(fits ? L.label : L.short, cx + 6, cy - r + 12);
+      continue;
+    }
+    yBeside = Math.max(yBeside + 12, -L.beside * r);
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.sqrt(Math.max(0, r * r - yBeside * yBeside)), cy + yBeside);
+    ctx.lineTo(xBeside - 3, cy + yBeside);
+    ctx.strokeStyle = L.stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+    ctx.fillText(L.short, xBeside, cy + yBeside + 3.5);
   }
 }
 
@@ -436,7 +458,7 @@ function renderCollisionReportCanvas() {
   const legend = [
     { color: "#38bdf8", text: "positive charge" },
     { color: "#f472b6", text: "negative charge" },
-    { color: "#fef08a", text: "photons, electrons (ECAL)", dashed: true },
+    { color: "#fef08a", text: "photons (ECAL)", dashed: true },
     { color: "#fb923c", text: "neutral hadrons (HCAL)", dashed: true },
     { color: "#c084fc", text: "muons" },
     { color: "#fde047", text: "fusion product" }

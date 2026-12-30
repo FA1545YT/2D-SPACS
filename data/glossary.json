@@ -39,7 +39,7 @@
     "cat": "Beam Radiation",
     "color": "#fbbf24",
     "title": "e⁺e⁻ Pair — Matter-Antimatter Pair Production",
-    "body": "When a photon carries more than <strong style='color:#fbbf24;'>1.022 MeV</strong> of energy (2 × electron mass) near an atomic nucleus, pure light converts directly into a real <strong style='color:#f472b6;'>electron (e⁻)</strong> and its antimatter twin, a <strong style='color:#38bdf8;'>positron (e⁺)</strong>."
+    "body": "When a photon carries more than <strong style='color:#fbbf24;'>1.022 MeV</strong> of energy (2 × electron mass) near an atomic nucleus, pure light converts directly into a real <strong style='color:#60a5fa;'>electron (e⁻)</strong> and its antimatter twin, a <strong style='color:#f472b6;'>positron (e⁺)</strong>."
   },
   "em_strip": {
     "cat": "Beam Radiation",
@@ -57,10 +57,12 @@
       "• <strong style='color:#38bdf8;'>Dashed Orbit & Core</strong>: The horizontal dashed line marks the ideal magnetic path, while the central <strong style='color:#38bdf8;'>cyan bunch</strong> (or <strong style='color:#fb923c;'>stretching material oval</strong>) shows your primary accelerated particles.",
       "• <strong style='color:#fb7185;'>Thermal Background</strong>: Shifts smoothly from <strong style='color:#38bdf8;'>dark blue (300 K cool)</strong> to <strong style='color:#fb7185;'>bright red (extreme relativistic heat)</strong> as beam energy climbs.",
       "• <strong style='color:#fbbf24;'>Flying Colored Streaks</strong>: Secondary radiation and debris shedding off the beam:",
-      "  — <strong style='color:#38bdf8;'>Cyan / Blue</strong>: Synchrotron light (<strong style='color:#38bdf8;'>γ</strong>) and knocked-loose delta electrons (<strong style='color:#67e8f9;'>e⁻</strong>).",
-      "  — <strong style='color:#fde047;'>Yellow / Gold</strong>: Bremsstrahlung braking gamma rays (<strong style='color:#fde047;'>γ</strong>).",
-      "  — <strong style='color:#f472b6;'>Pink</strong>: High-energy pions/muons (<strong style='color:#fb7185;'>π±, μ±</strong>) and matter-antimatter pairs (<strong style='color:#f472b6;'>e⁺e⁻</strong>).",
-      "  — <strong style='color:#c084fc;'>Grey / Purple</strong>: Stray spallation neutrons (<strong style='color:#fbbf24;'>n</strong>) and low-energy photo-cloud electrons (<strong style='color:#22d3ee;'>e⁻</strong>)."
+      "  — <strong style='color:#38bdf8;'>Cyan / Blue</strong>: Synchrotron light (<strong style='color:#38bdf8;'>γ</strong>) and all electrons (<strong style='color:#67e8f9;'>e⁻</strong>): knocked-loose delta rays, the low-energy photo-cloud, those stripped off a material and those of e⁺e⁻ pairs.",
+      "  — <strong style='color:#fef08a;'>Pale Yellow</strong>: Bremsstrahlung braking gamma rays (<strong style='color:#fef08a;'>γ</strong>).",
+      "  — <strong style='color:#fb7185;'>Pink</strong>: High-energy pions (<strong style='color:#fb7185;'>π±</strong>; the neutral <strong style='color:#ffffff;'>π⁰</strong> is white) and the positrons (<strong style='color:#f472b6;'>e⁺</strong>) of e⁺e⁻ pairs.",
+      "  — <strong style='color:#c084fc;'>Purple</strong>: Muons (<strong style='color:#c084fc;'>μ±</strong>).",
+      "  — <strong style='color:#fbbf24;'>Gold</strong>: Stray spallation neutrons (<strong style='color:#fbbf24;'>n</strong>).",
+      "  — <strong style='color:#fb923c;'>Orange</strong>: Charged fragments of a material."
     ]
   },
   "detector_overview": {
@@ -82,7 +84,7 @@
     "cat": "Detector Ring",
     "color": "#fb7185",
     "title": "Center Fireball — Primary Collision Vertex",
-    "body": "The heart of the collision inside the <strong style='color:#38bdf8;'>2.9 cm vacuum beam pipe</strong> where counter-rotating beams smash together. The collision energy (<strong style='color:#fbbf24;'>√s</strong>) converts into a superheated fireball (<strong style='color:#fb7185;'>up to 10¹³ Kelvin</strong>) that spawns new particles, quarks, and heavy bosons."
+    "body": "The heart of the collision inside the <strong style='color:#38bdf8;'>2.9 cm vacuum beam pipe</strong> where counter-rotating beams smash together. The collision energy (<strong style='color:#fbbf24;'>√s</strong>) converts into a superheated fireball (<strong style='color:#fb7185;'>up to about 4 × 10¹² Kelvin</strong>) that spawns new particles, quarks, and heavy bosons."
   },
   "det_tracker": {
     "cat": "Detector Ring",
@@ -321,7 +323,7 @@
       "To fuse two positively charged nuclei into a new heavier element (<strong style='color:#fde047;'>Z_new = Z₁ + Z₂</strong>), the collision energy must hit the narrow <strong style='color:#fbbf24;'>Coulomb-Barrier Fusion Window (3.5–9.5 MeV/u)</strong>:",
       "",
       "• <strong style='color:#38bdf8;'>Too Slow (&lt; 3.5 MeV/u)</strong>: Electrostatic repulsion pushes the two nuclei apart before they touch.",
-      "• <strong style='color:#fde047;'>Goldilocks Fusion Window (~0.087c–0.14c Fixed-Target / ~0.043c–0.071c Head-On)</strong>: The nuclei overcome the Coulomb barrier and merge into an excited <strong style='color:#fde047;'>compound nucleus</strong>, cooling down by evaporating <strong style='color:#34d399;'>up to 3 neutrons (n⁰)</strong> and <strong style='color:#fde047;'>gamma rays (γ)</strong>.",
+      "• <strong style='color:#fde047;'>Goldilocks Fusion Window (~0.086c–0.14c Fixed-Target / ~0.043c–0.071c Head-On)</strong>: The nuclei overcome the Coulomb barrier and merge into an excited <strong style='color:#fde047;'>compound nucleus</strong>, cooling down by evaporating <strong style='color:#34d399;'>up to 3 neutrons (n⁰)</strong> and <strong style='color:#fde047;'>gamma rays (γ)</strong>.",
       "• <strong style='color:#fb7185;'>Too Fast (&gt; 9.5 MeV/u, above ~0.14c Fixed-Target)</strong>: The nuclei hit too hard and shatter into fragments instead of fusing.",
       "",
       "Real superheavy-element experiments work in a much narrower band just above the barrier, about <strong style='color:#fbbf24;'>4.8–5.7 MeV/u</strong> (<strong style='color:#38bdf8;'>⁴⁸Ca</strong> beams at about 5 MeV/u): a hotter compound nucleus almost always splits in two (fission) before it can cool down."

@@ -31,17 +31,22 @@ const DATA_FILE_TARGETS = {
   "discoveries": data => { DISCOVERIES = data; }
 };
 
-function fetchJSON(url) {
+function fetchJSON(url, reviver) {
   return fetch(url, { credentials: "same-origin" }).then(response => {
     if (!response.ok) throw new Error(`${url.split("?")[0]}: HTTP ${response.status}`);
-    return response.json();
-  });
+    return response.text();
+  }).then(text => JSON.parse(text, reviver));
 }
+
+// The texts of the catalogs are put into the page's HTML. build.js refuses < > and " in them; if a file is uploaded
+// without that check, look-alikes take their place, so that a text can never run as code. (The help texts contain HTML.)
+const HTML_LOOKALIKES = { "<": "‹", ">": "›", "\"": "”" };
+const plainTexts = (key, value) => (typeof value === "string" ? value.replace(/[<>"]/g, c => HTML_LOOKALIKES[c]) : value);
 
 // Resolves once every data file of this page has been loaded
 function loadSimulatorData() {
   const links = Array.from(document.querySelectorAll("link[data-spacs-data]"));
-  return Promise.all(links.map(link => fetchJSON(link.href).then(data => {
+  return Promise.all(links.map(link => fetchJSON(link.href, plainTexts).then(data => {
     DATA_FILE_TARGETS[link.dataset.spacsData](data);
   }))).then(() => {
     ALL_SPECIES = [...PARTICLE_PRESETS, ...MATERIAL_PRESETS];
@@ -77,7 +82,7 @@ function showLoadError(err) {
   buttonRow.append(reload);
   box.append(title, text, hint, buttonRow);
   // The top bar stays (Home and the mode tabs work); its run controls would do nothing
-  document.body.classList.add("load-failed");
+  document.body.classList.replace("is-loading", "load-failed");
   document.querySelector(".workspace").replaceChildren(box);
   appStarted = true;
   initBackgroundPause();
